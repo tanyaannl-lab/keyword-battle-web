@@ -42,10 +42,8 @@
     if (basis === 'official') return [{type:'actual',label:'业务日报',text:'美国站销售与流量业务报告的已订购商品销售额。'}];
     if (basis === 'mixed') flags.push({type:'unknown',label:'多种来源',text:'所选日期使用业务日报和订单数据。'});
     if (basis === 'pending') flags.push({type:'estimate',label:'日报待更新',text:'当前显示订单暂计金额，日报发布后更新。'});
-    if (basis === 'confirmed') flags.push({type:'unknown',label:'待付款小计待同步',text:'当前仅汇总已取得的订单商品金额。'});
-    if (count(row.pending_subtotal_rows) > 0) flags.push({type:'estimate',label:'含待付款',text:`已计入 ${row.pending_subtotal_rows} 条待付款商品明细的小计，付款确认后按订单更新。`});
     const includedEstimates = row.sales_basis === 'mixed' ? row.included_estimated_rows : row.estimated_rows;
-    if (basis !== 'confirmed' && count(includedEstimates) > 0) flags.push({ type: 'estimate', label: '含估算', text: '缺价商品按自家售价 × 订购数量估算，取得订单实际金额后替换。' });
+    if (count(includedEstimates) > 0) flags.push({ type: 'estimate', label: '含估算', text: '缺价商品按自家售价 × 订购数量估算，取得订单实际金额后替换。' });
     if (count(row.missing_price_rows) > 0) flags.push({ type: 'missing', label: '有缺价', text: `${row.missing_price_rows} 条商品明细尚无价格，当前销售额未包含这部分金额。` });
     if (count(row.legacy_unknown_price_rows) > 0) flags.push({ type: 'unknown', label: '待核价', text: '部分历史商品金额的来源尚待核实。' });
     if ([row.estimated_rows, row.missing_price_rows, row.legacy_unknown_price_rows].some(value => value === null || value === undefined)) {
@@ -71,7 +69,7 @@
     const publishedDay = snapshot?.generated_at ? pacificDate(snapshot.generated_at) : null;
     return reportTimezoneMatches(snapshot) && Array.isArray(data.daily_rows) && DATE_PATTERN.test(String(date)) &&
       DATE_PATTERN.test(String(data.period?.start_date)) && DATE_PATTERN.test(String(data.period?.end_date)) &&
-      data.period.start_date <= date && date <= data.period.end_date && (['official','today_subtotal'].includes(data.sales_basis_by_date?.[date]) || !!publishedDay && date <= publishedDay);
+      data.period.start_date <= date && date <= data.period.end_date && (data.sales_basis_by_date?.[date] === 'official' || !!publishedDay && date <= publishedDay);
   }
 
   function parentChildren(snapshot, parentAsin, includeAds = false) {
@@ -99,8 +97,7 @@
   function rowForAbsent(snapshot, date, asin) {
     if (!coveredDate(snapshot,date)) return unknownRow(date,asin);
     const basis = snapshot.payload.sales_basis_by_date?.[date];
-    return {...zeroRow(date,asin), estimated_sales_amount:'0.00', sales_basis:basis, pending_subtotal_rows:0,
-      units:basis === 'today_subtotal' && !snapshot.payload.native_order_dates?.[date] ? null : 0,
+    return {...zeroRow(date,asin), estimated_sales_amount:'0.00', sales_basis:basis,
       orders_count:snapshot.payload.native_order_dates?.[date] === false ? null : 0};
   }
 
@@ -363,27 +360,21 @@
     result.currency = currencies.size > 1 ? 'MIXED' : [...currencies][0] || 'USD';
     let cents = 0n;
     let amountAvailable = result.currency !== 'MIXED';
-    let hasAmount = false;
     for (const row of rows) {
       const match = typeof row.sales_amount === 'string' || typeof row.sales_amount === 'number'
         ? String(row.sales_amount).match(/^(-?)(\d+)(?:\.(\d{1,2})0*)?$/) : null;
-      if (!match) {
-        if (row.sales_basis !== 'today_subtotal' || !(row.missing_price_rows > 0)) amountAvailable = false;
-        continue;
-      }
-      hasAmount = true;
+      if (!match) { amountAvailable = false; continue; }
       const value = BigInt(match[2]) * 100n + BigInt((match[3] || '').padEnd(2, '0'));
       cents += match[1] ? -value : value;
     }
     const absolute = cents < 0n ? -cents : cents;
-    result.sales_amount = amountAvailable && hasAmount
+    result.sales_amount = amountAvailable
       ? `${cents < 0n ? '-' : ''}${absolute / 100n}.${String(absolute % 100n).padStart(2, '0')}` : null;
     const labels = new Set(rows.map(row=>row.sales_basis).filter(Boolean));
     if (labels.size) {
       result.sales_basis = labels.size === 1 ? [...labels][0] : 'mixed';
       result.included_estimated_rows = rows.reduce((total,row) => total +
-        (row.sales_basis === 'confirmed' ? 0 : Number(row.included_estimated_rows ?? row.estimated_rows ?? 0)),0);
-      result.pending_subtotal_rows = rows.reduce((sum,row) => sum + (row.pending_subtotal_rows || 0),0);
+        Number(row.included_estimated_rows ?? row.estimated_rows ?? 0),0);
     }
     // Product counts cannot be added across dates. Derive them from published rows
     // for the selected scope in the page, while preserving the summary order total.
@@ -490,7 +481,7 @@
       return {
         units: metrics.units, sales_amount: metrics.sales_amount, currency: metrics.currency,
         sales_basis:metrics.sales_basis || data.range_summary?.sales_basis, estimated_sales_amount:metrics.estimated_sales_amount,
-        pending_subtotal_rows:metrics.pending_subtotal_rows, included_estimated_rows:metrics.included_estimated_rows,
+        included_estimated_rows:metrics.included_estimated_rows,
         orders_count: ordersIncomplete ? null : metrics.orders_count, estimated_rows: metrics.estimated_rows,
         missing_price_rows: metrics.missing_price_rows, legacy_unknown_price_rows: metrics.legacy_unknown_price_rows,
         asin: group.asin, title: sample?.title || null, group_type: group.type,

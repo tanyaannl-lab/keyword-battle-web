@@ -378,7 +378,7 @@
     $('todaySummaryStatus').textContent = missing.length
       ? `${missing.join('、')}全店汇总尚未发布，卡片显示“—”；订单量不会由各 ASIN 订单量相加推算。`
       : '销售额和件数按全店统计，ASIN 搜索仅筛选下方列表。';
-    const updatedAt = currentSnapshot?.payload?.today_order_amounts_at;
+    const updatedAt = todaySummary?.sales_basis === 'orders' ? currentSnapshot.generated_at : null;
     if (updatedAt) $('todaySummaryStatus').textContent += ` 今天的销售额更新于 ${time(updatedAt)}。`;
   }
   function rangeLabel() {
@@ -394,7 +394,7 @@
 
   function coverageText(counts) {
     if (!counts) return '';
-    return [['official','亚马逊业务日报'],['today_subtotal','今日订单'],['confirmed','待付款小计待同步'],['pending','日报待更新'],
+    return [['official','亚马逊业务日报'],['orders','今日订单'],['pending','日报待更新'],
       ['legacy','历史订单'],['unavailable','暂无数据']]
       .filter(([key]) => counts[key] > 0)
       .map(([key,label]) => `${label} ${fmt(counts[key])} 天`).join('，');
@@ -414,8 +414,7 @@
     const parts = [coverageText(counts)];
     if (counts.pending) parts.push('等待日报的日期先显示订单暂计值，可能包含估算。');
     if (counts.unavailable) parts.push('合计只计入已有数据的日期。');
-    if (counts.confirmed) parts.push('今天的待付款小计尚未同步，暂时只显示已取得的订单商品金额。');
-    if (counts.today_subtotal) parts.push(`今天的销售额含已取得的待付款商品小计，更新于 ${time(data.today_order_amounts_at)}。`);
+    if (counts.orders) parts.push('今天优先采用订单商品金额，缺价时按自家售价 × 订购数量估算。');
     if (data.official_totals_difference_days > 0) parts.push(`有 ${fmt(data.official_totals_difference_days)} 天的日报全店合计与子 ASIN 加总存在差异。卡片按全店合计，表格按子 ASIN 明细。`);
     if (data.latest_official_report_at) parts.push(`最近日报生成于 ${time(data.latest_official_report_at)}。`);
     setNotice(parts.join(' '), counts.pending || counts.unavailable ? 'warn' : '');
@@ -669,9 +668,7 @@
   async function loadHistoryRange({force = false, retry = false} = {}) {
     if (!onHistory() || !currentSnapshot || !model.reportTimezoneMatches(currentSnapshot) || !historyRange) return;
     const {start, end} = historyRange;
-    const liveVersion = start <= model.pacificDate() && model.pacificDate() <= end
-      ? currentSnapshot.payload.today_order_amounts_at : null;
-    const version = [start,end,currentSnapshot.generated_at,currentSnapshot.payload.latest_official_report_at,liveVersion].join('/');
+    const version = [start,end,currentSnapshot.generated_at,currentSnapshot.payload.latest_official_report_at].join('/');
     if (historyRequest?.version === version) return;
     if (!force && historySourceVersion === version && (historySnapshot || !retry)) return;
     historyRequest?.controller.abort();
@@ -771,8 +768,7 @@
     const stale = !Number.isFinite(ageMinutes) ? '发布时间未提供。' : ageMinutes > 90 ? '数据已超过 90 分钟未发布，页面显示上次发布结果。' : '';
     const counts = data.official_basis_counts;
     const details = coverageText(counts);
-    const note = counts?.confirmed ? '今天的待付款小计尚未同步，暂时只显示已取得的订单商品金额。'
-      : '今天的销售额按订单商品金额和已取得的待付款商品小计合计。已结束的日期优先使用亚马逊业务日报。';
+    const note = '今天优先采用订单商品金额，缺价时按自家售价 × 订购数量估算，取得实际金额后替换。已结束的日期优先使用亚马逊业务日报。';
     snapshotNotice = {text: [stale, note, details].filter(Boolean).join(' '),
       state: stale || counts?.pending || counts?.unavailable ? 'warn' : ''};
     renderScopeNotice();
