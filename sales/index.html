@@ -8,6 +8,13 @@
   <link rel="stylesheet" href="../assets/sales.css?v=20261127-date-range">
   <link rel="stylesheet" href="../assets/sales-history-chart.css?v=20261127-date-range">
   <link rel="stylesheet" href="../assets/workspace-nav.css?v=20261126-ads">
+  <style>
+    .sales-value-date { font-size: 11px; font-weight: 500; line-height: 1.6; letter-spacing: normal; white-space: nowrap; }
+    .sales-today-table .sales-pair { gap: 14px; }
+    @media (max-width: 700px) {
+      .sales-today-table .sales-pair { flex-direction: column; align-items: flex-end; gap: 5px; }
+    }
+  </style>
 </head>
 <body>
 <div class="shell workspace-shell workspace-sales" id="appShell" hidden>
@@ -121,10 +128,10 @@
     <div id="viewToday" class="sales-view" aria-label="今日数据" hidden>
       <div class="sales-summary-head"><div><h2>今日 / 昨日数据看板</h2><p>显示全店销售额、件数及去重订单数。ASIN 搜索只筛选下方列表。</p></div></div>
       <section class="sales-kpis sales-summary-kpis" aria-label="今日与昨日销售汇总">
-        <article class="card sales-kpi"><div class="sales-kpi-label">销量（件）</div><div id="todayUnits" class="sales-kpi-value">—</div><div class="sales-kpi-note">今日 / 昨日 · 订购件数</div></article>
-        <article class="card sales-kpi"><div class="sales-kpi-label">销售额</div><div id="todayAmount" class="sales-kpi-value">—</div><div class="sales-kpi-note">今日估算单列，昨日金额按标注来源显示</div></article>
+        <article class="card sales-kpi"><div class="sales-kpi-label">销量（件）</div><div id="todayUnits" class="sales-kpi-value">—</div><div class="sales-kpi-note">订购件数</div></article>
+        <article class="card sales-kpi"><div class="sales-kpi-label">销售额</div><div id="todayAmount" class="sales-kpi-value">—</div><div class="sales-kpi-note">待付款商品按已取得的小计计入</div></article>
         <article class="card sales-kpi"><div class="sales-kpi-label">已识别商品订单量</div><div id="todayOrders" class="sales-kpi-value">—</div><div class="sales-kpi-note">全店按订单号去重，含待付款</div></article>
-        <article class="card sales-kpi"><div class="sales-kpi-label" id="todayProductLabel">有记录的子 ASIN 数</div><div id="todayProducts" class="sales-kpi-value">—</div><div class="sales-kpi-note" id="todayProductNote">今日 / 昨日 · 按当前统计维度</div></article>
+        <article class="card sales-kpi"><div class="sales-kpi-label" id="todayProductLabel">有记录的子 ASIN 数</div><div id="todayProducts" class="sales-kpi-value">—</div><div class="sales-kpi-note" id="todayProductNote">按当前统计维度</div></article>
       </section>
       <p class="sales-summary-status" id="todaySummaryStatus" role="status"></p>
       <section class="card table-card" aria-labelledby="todayHeading">
@@ -132,13 +139,13 @@
           <div><h2 id="todayHeading">今日 / 昨日子 ASIN 数据</h2><p id="todayDescription">同一子 ASIN 的多个 SKU 合并显示；按今日销量排序。</p></div>
           <div class="sales-detail-filters"><button class="btn btn-secondary btn-sm sales-export-btn" id="todayExportBtn" disabled>导出 CSV</button><label for="todayAsinFilter"><span id="todayFilterLabel">子 ASIN</span><input id="todayAsinFilter" type="search" placeholder="搜索子 ASIN" autocomplete="off"></label></div>
         </div>
-        <div class="sales-comparison-legend"><span class="sales-today">斜杠前：今日 <strong id="todayDate">—</strong></span><span class="sales-legend-slash" aria-hidden="true">/</span><span class="sales-yesterday">斜杠后：昨日 <strong id="yesterdayDate">—</strong></span><span class="sales-comparison-partial">今日为截至数据发布时间的累计值</span></div>
+        <div class="sales-comparison-legend"><span class="sales-today">今天 <strong id="todayDate">—</strong></span><span class="sales-legend-slash" aria-hidden="true">/</span><span class="sales-yesterday">昨天 <strong id="yesterdayDate">—</strong></span><span class="sales-comparison-partial">今日为截至数据发布时间的累计值</span></div>
         <div class="sales-comparison-status" id="todayStatus" role="status"></div>
         <p class="sales-ads-status" id="todayAdsStatus" role="status">SP 广告花费：正在加载…</p>
         <div class="sales-detail-summary" id="todayCount">正在加载明细…</div>
         <div class="table-scroll">
           <table class="sales-today-table">
-            <thead><tr><th scope="col" id="todayAsinHeading">商品 / 子 ASIN</th><th scope="col" class="sales-number">销量（件）<small>今日 / 昨日</small></th><th scope="col" class="sales-number">销售额<small>今日 / 昨日</small></th><th scope="col" class="sales-number">订单量<small>今日 / 昨日</small></th><th scope="col" class="sales-number sales-sp-ad-cost">SP 广告花费（USD）<small>今日 / 昨日</small></th></tr></thead>
+            <thead><tr><th scope="col" id="todayAsinHeading">商品 / 子 ASIN</th><th scope="col" class="sales-number">销量（件）</th><th scope="col" class="sales-number">销售额</th><th scope="col" class="sales-number">订单量</th><th scope="col" class="sales-number sales-sp-ad-cost">SP 广告花费（USD）</th></tr></thead>
             <tbody id="todayRows"><tr><td class="empty" colspan="5">正在加载…</td></tr></tbody>
           </table>
         </div>
@@ -193,10 +200,10 @@
 <script src="../assets/config.js"></script>
 <script src="../assets/auth-client.js"></script>
 <script src="../assets/app.js"></script>
-<script src="../assets/sales-client.js?v=20261128-sales-official"></script>
-<script src="../assets/sales-model.js?v=20261128-sales-official"></script>
+<script src="../assets/sales-client.js?v=20261130-pending-subtotal"></script>
+<script src="../assets/sales-model.js?v=20261130-pending-subtotal"></script>
 <script src="../assets/sales-history-chart.js?v=20261127-date-range"></script>
-<script src="../assets/sales-official.js?v=20261128-sales-official"></script>
-<script src="../assets/sales-page.js?v=20261128-sales-official"></script>
+<script src="../assets/sales-official.js?v=20261130-pending-subtotal"></script>
+<script src="../assets/sales-page.js?v=20261130-pending-subtotal"></script>
 </body>
 </html>

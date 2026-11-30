@@ -197,6 +197,19 @@
     return all;
   }
 
+  async function getTodayAmounts(auth,start,end,today,signal) {
+    if (today < start || today > end) return null;
+    try {
+      const result = await rangeRpc(auth,'mc_sales_today_read',{},signal);
+      return result?.date === today ? result : null;
+    } catch (error) {
+      if (signal?.aborted || error.status === 401 || error.status === 403) throw error;
+      // Keep confirmed order amounts and the original snapshot available when
+      // the optional same-day feed has not been published or is unavailable.
+      return null;
+    }
+  }
+
   function rawSnapshot(snapshot) { return snapshots.get(snapshot) || snapshot; }
 
   async function getSnapshot(auth) {
@@ -210,8 +223,10 @@
     // from being read. The original generation remains the order timestamp.
     const period = end < today ? {start_date:shiftDay(today,-14),end_date:today} : raw.payload.period;
     const base = period === raw.payload.period ? raw : {...raw,payload:{...raw.payload,period}};
-    const reports = await getOfficial(auth,period.start_date,period.end_date);
-    const result = window.KBSalesOfficial.apply(base,reports,today,false);
+    const [reports,amounts] = await Promise.all([getOfficial(auth,period.start_date,period.end_date),
+      getTodayAmounts(auth,period.start_date,period.end_date,today)]);
+    const result = window.KBSalesOfficial.apply({...base,payload:{...base.payload,today_order_amounts:amounts}},
+      reports,today,false);
     snapshots.set(result,raw);
     return result;
   }
@@ -239,13 +254,15 @@
         return await getOrderRange(auth,first,last,options);
       }
     };
-    const [orders,reports] = await Promise.all([fetchOrders(),getOfficial(auth,start,end,options.signal)]);
-    if (!orders && !reports.length) throw new Error('所选日期尚无可读取的历史数据。');
+    const today = window.KBSalesModel.pacificDate();
+    const [orders,reports,amounts] = await Promise.all([fetchOrders(),getOfficial(auth,start,end,options.signal),
+      getTodayAmounts(auth,start,end,today,options.signal)]);
+    if (!orders && !reports.length && !amounts) throw new Error('所选日期尚无可读取的历史数据。');
     const base = orders || {generated_at:new Date().toISOString(),payload:{schema_version:1,
       report_timezone:'America/Los_Angeles',period:{start_date:start,end_date:end},
       daily_rows:[],parent_daily_rows:[],sales_daily_summaries:[],ranking:[],parent_ranking:[]}};
-    return window.KBSalesOfficial.apply({...base,payload:{...base.payload,period:{start_date:start,end_date:end}}},
-      reports,window.KBSalesModel.pacificDate(),true);
+    return window.KBSalesOfficial.apply({...base,payload:{...base.payload,period:{start_date:start,end_date:end},today_order_amounts:amounts}},
+      reports,today,true);
   }
 
   window.KBSales = {getSnapshot,getHistoryRange,rawSnapshot};

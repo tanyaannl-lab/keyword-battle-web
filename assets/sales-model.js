@@ -42,7 +42,8 @@
     if (basis === 'official') return [{type:'actual',label:'业务日报',text:'美国站销售与流量业务报告的已订购商品销售额。'}];
     if (basis === 'mixed') flags.push({type:'unknown',label:'多种来源',text:'所选日期使用业务日报和订单数据。'});
     if (basis === 'pending') flags.push({type:'estimate',label:'日报待更新',text:'当前显示订单暂计金额，日报发布后更新。'});
-    if (basis === 'confirmed') flags.push({type:'actual',label:'已取得金额',text:'订单商品已取得的金额，估算部分单列。'});
+    if (basis === 'confirmed') flags.push({type:'unknown',label:'待付款小计待同步',text:'当前仅汇总已取得的订单商品金额。'});
+    if (count(row.pending_subtotal_rows) > 0) flags.push({type:'estimate',label:'含待付款',text:`已计入 ${row.pending_subtotal_rows} 条待付款商品明细的小计，付款确认后按订单更新。`});
     const includedEstimates = row.sales_basis === 'mixed' ? row.included_estimated_rows : row.estimated_rows;
     if (basis !== 'confirmed' && count(includedEstimates) > 0) flags.push({ type: 'estimate', label: '含估算', text: '缺价商品按自家售价 × 订购数量估算，取得订单实际金额后替换。' });
     if (count(row.missing_price_rows) > 0) flags.push({ type: 'missing', label: '有缺价', text: `${row.missing_price_rows} 条商品明细尚无价格，当前销售额未包含这部分金额。` });
@@ -70,7 +71,7 @@
     const publishedDay = snapshot?.generated_at ? pacificDate(snapshot.generated_at) : null;
     return reportTimezoneMatches(snapshot) && Array.isArray(data.daily_rows) && DATE_PATTERN.test(String(date)) &&
       DATE_PATTERN.test(String(data.period?.start_date)) && DATE_PATTERN.test(String(data.period?.end_date)) &&
-      data.period.start_date <= date && date <= data.period.end_date && (data.sales_basis_by_date?.[date] === 'official' || !!publishedDay && date <= publishedDay);
+      data.period.start_date <= date && date <= data.period.end_date && (['official','today_subtotal'].includes(data.sales_basis_by_date?.[date]) || !!publishedDay && date <= publishedDay);
   }
 
   function parentChildren(snapshot, parentAsin, includeAds = false) {
@@ -98,7 +99,8 @@
   function rowForAbsent(snapshot, date, asin) {
     if (!coveredDate(snapshot,date)) return unknownRow(date,asin);
     const basis = snapshot.payload.sales_basis_by_date?.[date];
-    return {...zeroRow(date,asin), estimated_sales_amount:'0.00', sales_basis:basis,
+    return {...zeroRow(date,asin), estimated_sales_amount:'0.00', sales_basis:basis, pending_subtotal_rows:0,
+      units:basis === 'today_subtotal' && !snapshot.payload.native_order_dates?.[date] ? null : 0,
       orders_count:snapshot.payload.native_order_dates?.[date] === false ? null : 0};
   }
 
@@ -361,32 +363,27 @@
     result.currency = currencies.size > 1 ? 'MIXED' : [...currencies][0] || 'USD';
     let cents = 0n;
     let amountAvailable = result.currency !== 'MIXED';
+    let hasAmount = false;
     for (const row of rows) {
       const match = typeof row.sales_amount === 'string' || typeof row.sales_amount === 'number'
         ? String(row.sales_amount).match(/^(-?)(\d+)(?:\.(\d{1,2})0*)?$/) : null;
-      if (!match) { amountAvailable = false; continue; }
+      if (!match) {
+        if (row.sales_basis !== 'today_subtotal' || !(row.missing_price_rows > 0)) amountAvailable = false;
+        continue;
+      }
+      hasAmount = true;
       const value = BigInt(match[2]) * 100n + BigInt((match[3] || '').padEnd(2, '0'));
       cents += match[1] ? -value : value;
     }
     const absolute = cents < 0n ? -cents : cents;
-    result.sales_amount = amountAvailable
+    result.sales_amount = amountAvailable && hasAmount
       ? `${cents < 0n ? '-' : ''}${absolute / 100n}.${String(absolute % 100n).padStart(2, '0')}` : null;
     const labels = new Set(rows.map(row=>row.sales_basis).filter(Boolean));
     if (labels.size) {
       result.sales_basis = labels.size === 1 ? [...labels][0] : 'mixed';
       result.included_estimated_rows = rows.reduce((total,row) => total +
         (row.sales_basis === 'confirmed' ? 0 : Number(row.included_estimated_rows ?? row.estimated_rows ?? 0)),0);
-      // Only today's estimates are presented separately. Amounts for closed
-      // provisional days already include their estimates in sales_amount.
-      const estimates = rows.filter(row => row.sales_basis === 'confirmed' || row.sales_basis === 'mixed')
-        .map(row => row.separate_estimated_amount ?? row.estimated_sales_amount);
-      const parsed = estimates.map(value => typeof value === 'number' || typeof value === 'string'
-        ? String(value).match(/^(\d+)(?:\.(\d{1,2})0*)?$/) : null);
-      const total = parsed.every(Boolean) ? parsed.reduce((sum,part) =>
-        sum+BigInt(part[1])*100n+BigInt((part[2] || '').padEnd(2,'0')),0n) : null;
-      result.separate_estimated_amount = estimates.length && total !== null
-        ? String(total/100n)+'.'+String(total%100n).padStart(2,'0') : null;
-      if (result.sales_basis === 'confirmed') result.estimated_sales_amount = result.separate_estimated_amount;
+      result.pending_subtotal_rows = rows.reduce((sum,row) => sum + (row.pending_subtotal_rows || 0),0);
     }
     // Product counts cannot be added across dates. Derive them from published rows
     // for the selected scope in the page, while preserving the summary order total.
@@ -493,7 +490,7 @@
       return {
         units: metrics.units, sales_amount: metrics.sales_amount, currency: metrics.currency,
         sales_basis:metrics.sales_basis || data.range_summary?.sales_basis, estimated_sales_amount:metrics.estimated_sales_amount,
-        separate_estimated_amount:metrics.separate_estimated_amount, included_estimated_rows:metrics.included_estimated_rows,
+        pending_subtotal_rows:metrics.pending_subtotal_rows, included_estimated_rows:metrics.included_estimated_rows,
         orders_count: ordersIncomplete ? null : metrics.orders_count, estimated_rows: metrics.estimated_rows,
         missing_price_rows: metrics.missing_price_rows, legacy_unknown_price_rows: metrics.legacy_unknown_price_rows,
         asin: group.asin, title: sample?.title || null, group_type: group.type,
@@ -649,7 +646,7 @@
     if (periodTable) spendFields.push('SP已知小计（USD）', 'SP花费有值天数', '所选天数', 'SP花费含暂定日报');
     return csvDocument([...dates, '统计时区', '统计方式', '统计维度', '分组类型', 'ASIN', '父ASIN', '商品标题',
       '销量', '销售额', '币种', '订单量', '子ASIN数', '估算明细数', '缺价明细数', '待核价明细数', '金额口径',
-      ...(mode === 'daily' || periodTable ? spendFields : []), '另列估算金额（USD）'], rows.map(row => [
+      ...(mode === 'daily' || periodTable ? spendFields : [])], rows.map(row => [
       ...(periodTable ? [] : mode === 'daily' ? [row.date, row.date] : [period?.start_date, period?.end_date]), REPORT_TIMEZONE,
       mode === 'daily' ? '每日明细' : '期间汇总', dimension === 'parent' ? '父ASIN' : '子ASIN',
       row.group_type === 'parent' ? '父ASIN' : dimension === 'parent' ? '未匹配子ASIN' : '子ASIN',
@@ -657,8 +654,7 @@
       row.child_asins_count, row.estimated_rows, row.missing_price_rows, row.legacy_unknown_price_rows, priceBasis(row),
       ...(mode === 'daily' || periodTable ? [spAdsAmount(row.sp_ads_spend_cents)] : []),
       ...(periodTable ? [spAdsAmount(row.sp_ads_known_cents), row.sp_ads_known_days, row.range_days,
-        row.sp_ads_known_days ? (row.sp_ads_provisional ? '是' : '否') : null] : []),
-      row.separate_estimated_amount ?? (row.sales_basis === 'confirmed' ? row.estimated_sales_amount : null)
+        row.sp_ads_known_days ? (row.sp_ads_provisional ? '是' : '否') : null] : [])
     ]));
   }
   function todayCsv(rows, dates, dimension) {
@@ -667,12 +663,11 @@
       row.missing_price_rows, row.legacy_unknown_price_rows, priceBasis(row)] : Array(metrics.length).fill(null);
     return csvDocument(['今日日期', '昨日日期', '统计时区', '统计维度', '分组类型', 'ASIN', '父ASIN',
       ...metrics.map(label => `今日${label}`), ...metrics.map(label => `昨日${label}`),
-      '今日SP广告花费（USD）', '昨日SP广告花费（USD）', '今日另列估算金额（USD）'], rows.map(row => [
+      '今日SP广告花费（USD）', '昨日SP广告花费（USD）'], rows.map(row => [
       dates?.today, dates?.yesterday, REPORT_TIMEZONE, dimension === 'parent' ? '父ASIN' : '子ASIN',
       row.group_type === 'parent' ? '父ASIN' : dimension === 'parent' ? '未匹配子ASIN' : '子ASIN',
       row.asin, row.parent_asin, ...values(row.today), ...values(row.yesterday),
-      spAdsAmount(row.today?.sp_ads_spend_cents), spAdsAmount(row.yesterday?.sp_ads_spend_cents),
-      row.today?.estimated_sales_amount
+      spAdsAmount(row.today?.sp_ads_spend_cents), spAdsAmount(row.yesterday?.sp_ads_spend_cents)
     ]));
   }
 

@@ -40,8 +40,37 @@
         confirmed = amount((value + divisor / 2n) / divisor);
       }
     }
-    return {...row, sales_basis:'confirmed', sales_amount:confirmed,
-      estimated_sales_amount: row.currency === 'USD' ? estimated : null};
+    const missing = row.estimated_rows != null && row.missing_price_rows != null
+      ? Number(row.estimated_rows) + Number(row.missing_price_rows) : null;
+    return {...row, sales_basis:'confirmed', sales_amount:confirmed === '0.00' && missing > 0 ? null : confirmed,
+      estimated_rows:0, missing_price_rows:missing};
+  }
+
+  // A single monetary snapshot replaces all three scopes together. Sales totals
+  // must never combine values from two different pulls of an order in transition.
+  function readTodayAmounts(data, today) {
+    if (!data || data.date !== today || !Number.isFinite(Date.parse(data.generated_at)) ||
+        !Array.isArray(data.rows) || !Array.isArray(data.total) || data.total.length !== 4 ||
+        !data.total.every(validCount)) return null;
+    const byChild = new Map();
+    const sum = [0,0,0,0];
+    for (const row of data.rows) {
+      if (!Array.isArray(row) || row.length !== 5 || !ASIN.test(row[0]) || byChild.has(row[0])) return null;
+      const values = row.slice(1);
+      if (!values.every(validCount) || values[1] > values[3] || (values[0] > 0 && !values[3])) return null;
+      byChild.set(row[0], values);
+      values.forEach((value, index) => { sum[index] += value; });
+    }
+    if (!sum.every((value, index) => validCount(value) && value === data.total[index])) return null;
+    return {byChild, total:data.total, generatedAt:data.generated_at};
+  }
+
+  function todayFields(values) {
+    const [cents, provisional, missing, known] = values || [];
+    return {sales_basis:'today_subtotal', currency:'USD',
+      sales_amount:values && (known || !missing) ? amount(cents) : null,
+      pending_subtotal_rows:provisional ?? null, missing_price_rows:missing ?? null,
+      estimated_rows:0, legacy_unknown_price_rows:0};
   }
 
   function byDate(rows) {
@@ -63,6 +92,7 @@
     const base = snapshot.payload;
     const period = base.period;
     const rawSummaries = new Map((base.sales_daily_summaries || []).map(row => [row.date,row]));
+    const live = readTodayAmounts(base.today_order_amounts, today);
     const rawChildren = byDate(base.daily_rows), rawParents = byDate(base.parent_daily_rows);
     const oldParents = {};
     const membership = new Map();
@@ -84,7 +114,7 @@
     const saleParentsByDate = {...base.sale_parent_by_date};
     const published = new Map(reports.map(day => [day.date,day]));
     const dayBasis = {}, nativeOrderDays = {}, soldChildren = new Set(), soldGroups = new Set();
-    const counts = {official:0,confirmed:0,pending:0,legacy:0,unavailable:0};
+    const counts = {official:0,confirmed:0,today_subtotal:0,pending:0,legacy:0,unavailable:0};
     let lastOfficial = null;
     let unmatchedTotalsDays = 0;
     for (let date = period.start_date; date <= period.end_date; date = shift(date, 1)) {
@@ -92,6 +122,45 @@
       const report = published.get(date);
       const childRows = rawChildren.get(date) || [], parentRows = rawParents.get(date) || [];
       nativeOrderDays[date] = native?.orders_count != null;
+      if (live && date === today) {
+        dayBasis[date] = 'today_subtotal';
+        counts.today_subtotal++;
+        summaries.push({date, ...native, ...todayFields(live.total)});
+        const existingChildren = new Map(childRows.map(row => [row.asin, row]));
+        const existingParents = new Map(parentRows.map(row => [groupKey(row.asin,row.group_type),row]));
+        const groups = new Map();
+        const dated = {...saleParentsByDate[date]};
+        for (const asin of new Set([...existingChildren.keys(), ...live.byChild.keys()])) {
+          const source = existingChildren.get(asin);
+          const values = live.byChild.get(asin);
+          let parent = Object.hasOwn(dated, asin) ? dated[asin] : source?.parent_asin || oldParents[asin] || null;
+          if (parent === asin) parent = null;
+          dated[asin] = parent;
+          member(parent,asin);
+          children.push({date, asin, ...source, parent_asin:parent, ...todayFields(values)});
+          if (Number(source?.units) > 0) soldChildren.add(asin);
+          const key = groupKey(parent || asin, parent ? 'parent' : 'child');
+          if (!groups.has(key)) groups.set(key, {asin:parent || asin, parent, image:asin, values:[0,0,0,0], rows:0});
+          const group = groups.get(key);
+          if (values) {
+            group.rows++;
+            values.forEach((value, index) => { group.values[index] += value; });
+          }
+        }
+        for (const [key, group] of groups) {
+          const source = existingParents.get(key);
+          existingParents.delete(key);
+          parents.push({date, asin:group.asin, group_type:group.parent ? 'parent' : 'child',
+            parent_asin:group.parent, image_asin:group.image, ...source, ...todayFields(group.rows ? group.values : null)});
+          if (Number(source?.units) > 0) soldGroups.add(key);
+        }
+        for (const [key, source] of existingParents) {
+          parents.push({...source, ...todayFields(null)});
+          if (Number(source.units) > 0) soldGroups.add(key);
+        }
+        saleParentsByDate[date] = dated;
+        continue;
+      }
       if (!report) {
         const summary = native && orderRow(native, today);
         if (summary) summaries.push(summary);
@@ -179,7 +248,8 @@
       parent_children_available:hasParent, parent_asin_available:hasParent, sale_parent_by_date:saleParentsByDate,
       parent_child_asins:Object.fromEntries([...membership].map(([key,values])=>[key,[...values].sort()])),
       official_basis_counts:counts, sales_basis_by_date:dayBasis, native_order_dates:nativeOrderDays,
-      latest_official_report_at:lastOfficial, official_totals_difference_days:unmatchedTotalsDays};
+      latest_official_report_at:lastOfficial, official_totals_difference_days:unmatchedTotalsDays,
+      today_order_amounts_at:live?.generatedAt || null};
     if (isRange) {
       const dates = summaries.map(row=>row.date);
       const summary = model.sumSummaries(summaries);

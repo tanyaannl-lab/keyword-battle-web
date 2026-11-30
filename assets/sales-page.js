@@ -195,16 +195,15 @@
     heading.textContent = `${view === 'history' ? '所选期间' : '近 15 天'}有记录的子 ASIN · ${fmt(childCount)} 个`;
     const note = document.createElement('p');
     note.className = 'sales-child-note';
-    note.textContent = view === 'today' ? '蓝色为今日，橙色为昨日。广告花费按已同步报表显示。'
+    note.textContent = view === 'today' ? '广告花费按已同步报表显示。'
       : view === 'history' ? '各子 ASIN 按所选期间汇总。同一订单购买多个子 ASIN 时，父 ASIN 的订单量按订单号去重。'
       : '按子 ASIN 汇总近 15 天；同一订单含多个子 ASIN 时，子级订单量相加可能高于父级去重订单量。';
     const table = document.createElement('table');
     table.className = `sales-child-table ${view === 'today' ? 'sales-today-table' : ''}`;
     const head = document.createElement('thead');
     const header = document.createElement('tr');
-    const suffix = view === 'today' ? '（今日 / 昨日）' : '';
-    const labels = ['商品 / 子 ASIN', `销量（件）${suffix}`, `销售额${suffix}`, `订单量${suffix}`];
-    if (view !== 'home') labels.push(`SP 广告花费（USD）${suffix}`);
+    const labels = ['商品 / 子 ASIN', '销量（件）', '销售额', '订单量'];
+    if (view !== 'home') labels.push('SP 广告花费（USD）');
     for (const [index, label] of labels.entries()) {
       const th = document.createElement('th');
       th.scope = 'col';
@@ -215,7 +214,7 @@
     head.appendChild(header);
     const childBody = document.createElement('tbody');
     let rows;
-    if (view === 'today') rows = model.childrenTodayComparison(currentSnapshot, entry.asin, new Date());
+    if (view === 'today') rows = model.childrenTodayComparison(currentSnapshot, entry.asin, comparison.today + 'T12:00:00Z');
     else if (view === 'history') rows = model.historyProductChildren(historySnapshot, entry.asin);
     else rows = model.childrenPeriodRows(KBSales.rawSnapshot(currentSnapshot), entry.asin);
     for (const row of rows) {
@@ -258,14 +257,6 @@
       badge.setAttribute('aria-label', `${flag.label}：${flag.text}`);
       badges.appendChild(badge);
     }
-    const directEstimate = row.sales_basis === 'confirmed';
-    if (directEstimate || row.separate_estimated_amount != null) {
-      const estimate = document.createElement('span');
-      estimate.className = 'sales-price-badge estimate';
-      const subtotal = directEstimate ? row.estimated_sales_amount : row.separate_estimated_amount;
-      estimate.textContent = `另列估算 ${money(subtotal, 'USD')}`;
-      badges.appendChild(estimate);
-    }
     container.appendChild(badges);
   }
   function amountCell(tr, row) {
@@ -301,18 +292,15 @@
       ? `所选期间有 ${fmt(row.sp_ads_known_days)} / ${fmt(row.range_days)} 天可核算该商品的 SP 花费，完整合计暂缺。`
       : row.sp_ads_provisional ? '所选期间的 SP 广告花费合计，含暂计数据。' : '所选期间的 SP 广告花费合计。';
   }
+  function comparisonDate(side) {
+    const today = comparison?.today || model.pacificDate();
+    return side === 'today' ? today : comparison?.yesterday || model.previousDate(today);
+  }
   function pairCell(tr, entry, metric) {
     const cell = addCell(tr, '', 'sales-number');
     const pair = document.createElement('div');
     pair.className = 'sales-pair';
     for (const side of ['today', 'yesterday']) {
-      if (side === 'yesterday') {
-        const slash = document.createElement('span');
-        slash.className = 'sales-pair-slash';
-        slash.textContent = '/';
-        slash.setAttribute('aria-hidden', 'true');
-        pair.appendChild(slash);
-      }
       const column = document.createElement('span');
       column.className = `sales-pair-side sales-${side}`;
       const value = document.createElement('span');
@@ -324,10 +312,13 @@
         column.title = spendTip(comparison?.[side], data?.[metric]);
         column.classList.add('sales-sp-ad-cost');
       }
-      const accessibleLabel = document.createElement('span');
-      accessibleLabel.className = 'sales-sr-only';
-      accessibleLabel.textContent = side === 'today' ? '今日：' : '昨日：';
-      column.append(accessibleLabel, value);
+      const label = document.createElement('time');
+      const date = comparisonDate(side);
+      label.dateTime = date;
+      label.className = 'sales-value-date';
+      label.textContent = `${side === 'today' ? '今天' : '昨天'}（${date.slice(5).replace('-', '/')}）`;
+      label.title = date + ' 美国太平洋时间';
+      column.append(label, value);
       if (metric === 'sales_amount' && data) appendPriceFlags(column, data);
       pair.appendChild(column);
     }
@@ -382,11 +373,13 @@
     $('todayProducts').replaceChildren(...temporaryRow.firstElementChild.childNodes);
     $('todayProductLabel').textContent = dimension === 'parent' ? '商品分组数' : '售出 ASIN 数';
     $('todayProductNote').textContent = dimension === 'parent'
-      ? '父 ASIN 分组，包含单独展示的未匹配子 ASIN' : '今日 / 昨日 · 多个 SKU 合并';
+      ? '父 ASIN 分组，包含单独展示的未匹配子 ASIN' : '同一子 ASIN 的多个 SKU 合并';
     const missing = [!todaySummary && '今日', !yesterdaySummary && '昨日'].filter(Boolean);
     $('todaySummaryStatus').textContent = missing.length
       ? `${missing.join('、')}全店汇总尚未发布，卡片显示“—”；订单量不会由各 ASIN 订单量相加推算。`
-      : '蓝色为今日，橙色为昨日。销售额和件数按全店统计，ASIN 搜索仅筛选下方列表。';
+      : '销售额和件数按全店统计，ASIN 搜索仅筛选下方列表。';
+    const updatedAt = currentSnapshot?.payload?.today_order_amounts_at;
+    if (updatedAt) $('todaySummaryStatus').textContent += ` 今天的销售额更新于 ${time(updatedAt)}。`;
   }
   function rangeLabel() {
     return historyRange ? `${historyRange.start} 至 ${historyRange.end}` : '尚未选择';
@@ -401,7 +394,7 @@
 
   function coverageText(counts) {
     if (!counts) return '';
-    return [['official','亚马逊业务日报'],['confirmed','今日订单'],['pending','日报待更新'],
+    return [['official','亚马逊业务日报'],['today_subtotal','今日订单'],['confirmed','待付款小计待同步'],['pending','日报待更新'],
       ['legacy','历史订单'],['unavailable','暂无数据']]
       .filter(([key]) => counts[key] > 0)
       .map(([key,label]) => `${label} ${fmt(counts[key])} 天`).join('，');
@@ -421,7 +414,8 @@
     const parts = [coverageText(counts)];
     if (counts.pending) parts.push('等待日报的日期先显示订单暂计值，可能包含估算。');
     if (counts.unavailable) parts.push('合计只计入已有数据的日期。');
-    if (counts.confirmed) parts.push('今日销售额仅计已取得的订单商品金额。');
+    if (counts.confirmed) parts.push('今天的待付款小计尚未同步，暂时只显示已取得的订单商品金额。');
+    if (counts.today_subtotal) parts.push(`今天的销售额含已取得的待付款商品小计，更新于 ${time(data.today_order_amounts_at)}。`);
     if (data.official_totals_difference_days > 0) parts.push(`有 ${fmt(data.official_totals_difference_days)} 天的日报全店合计与子 ASIN 加总存在差异。卡片按全店合计，表格按子 ASIN 明细。`);
     if (data.latest_official_report_at) parts.push(`最近日报生成于 ${time(data.latest_official_report_at)}。`);
     setNotice(parts.join(' '), counts.pending || counts.unavailable ? 'warn' : '');
@@ -675,7 +669,9 @@
   async function loadHistoryRange({force = false, retry = false} = {}) {
     if (!onHistory() || !currentSnapshot || !model.reportTimezoneMatches(currentSnapshot) || !historyRange) return;
     const {start, end} = historyRange;
-    const version = [start,end,currentSnapshot.generated_at,currentSnapshot.payload.latest_official_report_at].join('/');
+    const liveVersion = start <= model.pacificDate() && model.pacificDate() <= end
+      ? currentSnapshot.payload.today_order_amounts_at : null;
+    const version = [start,end,currentSnapshot.generated_at,currentSnapshot.payload.latest_official_report_at,liveVersion].join('/');
     if (historyRequest?.version === version) return;
     if (!force && historySourceVersion === version && (historySnapshot || !retry)) return;
     historyRequest?.controller.abort();
@@ -775,7 +771,8 @@
     const stale = !Number.isFinite(ageMinutes) ? '发布时间未提供。' : ageMinutes > 90 ? '数据已超过 90 分钟未发布，页面显示上次发布结果。' : '';
     const counts = data.official_basis_counts;
     const details = coverageText(counts);
-    const note = '今日销售额按订单已取得金额统计，估算另列。已结束的日期优先使用亚马逊业务日报。';
+    const note = counts?.confirmed ? '今天的待付款小计尚未同步，暂时只显示已取得的订单商品金额。'
+      : '今天的销售额按订单商品金额和已取得的待付款商品小计合计。已结束的日期优先使用亚马逊业务日报。';
     snapshotNotice = {text: [stale, note, details].filter(Boolean).join(' '),
       state: stale || counts?.pending || counts?.unavailable ? 'warn' : ''};
     renderScopeNotice();
