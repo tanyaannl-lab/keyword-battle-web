@@ -301,6 +301,13 @@
     const pair = document.createElement('div');
     pair.className = 'sales-pair';
     for (const side of ['today', 'yesterday']) {
+      if (side === 'yesterday') {
+        const slash = document.createElement('span');
+        slash.className = 'sales-pair-slash';
+        slash.textContent = '/';
+        slash.setAttribute('aria-hidden', 'true');
+        pair.appendChild(slash);
+      }
       const column = document.createElement('span');
       column.className = `sales-pair-side sales-${side}`;
       const value = document.createElement('span');
@@ -315,9 +322,8 @@
       const label = document.createElement('time');
       const date = comparisonDate(side);
       label.dateTime = date;
-      label.className = 'sales-value-date';
+      label.className = 'sales-sr-only';
       label.textContent = `${side === 'today' ? '今天' : '昨天'}（${date.slice(5).replace('-', '/')}）`;
-      label.title = date + ' 美国太平洋时间';
       column.append(label, value);
       if (metric === 'sales_amount' && data) appendPriceFlags(column, data);
       pair.appendChild(column);
