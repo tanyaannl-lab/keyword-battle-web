@@ -22,9 +22,87 @@
     }
   }
 
-  function orderRow(row, today) {
+  function rawOrder(row) {
+    if (!Object.hasOwn(row, 'order_gross_sales_amount')) return row;
+    const {order_gross_sales_amount, discounted_rows, discount_unknown_rows, discount_unverified, ...raw} = row;
+    return {...raw, sales_amount:order_gross_sales_amount};
+  }
+
+  function usdCents(value) {
+    const match = /^(\d+)(?:\.(\d{1,2})0*)?$/.exec(String(value));
+    return match ? BigInt(match[1]) * 100n + BigInt((match[2] || '').padEnd(2, '0')) : null;
+  }
+
+  function todayDiscounts(base, date, summary, children, parents, datedParents) {
+    const feed = base.today_applied_discount;
+    if (!summary || feed?.date !== date || !Array.isArray(feed.rows) || !feed.generated_at ||
+        root.KBSalesModel.pacificDate(feed.generated_at) !== date || feed.rows.length !== children.length) return null;
+
+    const matches = new Map();
+    const perChild = new Map(), perGroup = new Map();
+    const empty = () => ({gross:0n, net:0n, priced:false, units:0, discounted:0, unknown:0});
+    const total = empty();
+    function merge(target, part) {
+      target.gross += part.gross;
+      target.net += part.net;
+      target.priced ||= part.priced;
+      target.units += part.units;
+      target.discounted += part.discounted;
+      target.unknown += part.unknown;
+    }
+    function match(row, part) {
+      if (row.currency !== 'USD' || row.units == null || row.units === '' ||
+          !validCount(Number(row.units)) || Number(row.units) !== part.units) return false;
+      const raw = row.sales_amount;
+      if (usdCents(raw) !== part.gross &&
+          !(raw == null && !part.priced && Number(row.missing_price_rows) > 0)) return false;
+      // A null source subtotal can coexist with the order publisher's SUM of
+      // zero for entirely unpriced lines. Keep the original missing-price flag.
+      if (!part.priced && part.units > 0 && !(Number(row.missing_price_rows) > 0)) return false;
+      matches.set(row, part);
+      return true;
+    }
+    for (const entry of feed.rows) {
+      if (!Array.isArray(entry) || entry.length !== 6) return null;
+      const [asin, gross, net, discounted, unknown, units] = entry;
+      if (!ASIN.test(asin) || perChild.has(asin) || ![units, discounted, unknown].every(validCount) ||
+          discounted > units || (gross === null) !== (net === null) ||
+          (gross !== null && (!validCount(gross) || !validCount(net) || net > gross)) ||
+          (discounted > 0) !== (gross !== null && net < gross)) return null;
+      perChild.set(asin, {gross:BigInt(gross ?? 0), net:BigInt(net ?? 0),
+        priced:gross !== null, units, discounted, unknown});
+    }
+    for (const row of children) {
+      const part = perChild.get(row.asin);
+      if (!part || !match(row, part)) return null;
+      perChild.delete(row.asin);
+      merge(total, part);
+      const parent = datedParents[row.asin];
+      const key = groupKey(parent || row.asin, parent && parent !== row.asin ? 'parent' : 'child');
+      if (!perGroup.has(key)) perGroup.set(key, empty());
+      merge(perGroup.get(key), part);
+    }
+    if (perChild.size || !match(summary, total)) return null;
+    if (base.parent_asin_available || parents.length) {
+      for (const row of parents) {
+        const key = groupKey(row.asin, row.group_type);
+        const part = perGroup.get(key);
+        if (!part || !match(row, part)) return null;
+        perGroup.delete(key);
+      }
+      if (perGroup.size) return null;
+    }
+    return matches;
+  }
+
+  function orderRow(row, today, discounts) {
     const basis = row.date === today ? 'orders' : row.date < startDate ? 'legacy' : 'pending';
-    return {...row, sales_basis:basis};
+    if (basis !== 'orders') return {...row, sales_basis:basis};
+    const gross = row.sales_amount;
+    const match = discounts?.get(row);
+    return {...row, sales_basis:basis, order_gross_sales_amount:gross,
+      sales_amount:match?.priced ? amount(match.net) : gross, discounted_rows:match?.discounted ?? 0,
+      discount_unknown_rows:match?.unknown ?? null, discount_unverified:!match};
   }
 
   function byDate(rows) {
@@ -45,8 +123,9 @@
     if (!model.reportTimezoneMatches(snapshot)) return snapshot;
     const base = snapshot.payload;
     const period = base.period;
-    const rawSummaries = new Map((base.sales_daily_summaries || []).map(row => [row.date,row]));
-    const rawChildren = byDate(base.daily_rows), rawParents = byDate(base.parent_daily_rows);
+    const rawSummaries = new Map((base.sales_daily_summaries || []).map(row => [row.date,rawOrder(row)]));
+    const rawChildren = byDate((base.daily_rows || []).map(rawOrder));
+    const rawParents = byDate((base.parent_daily_rows || []).map(rawOrder));
     const oldParents = {};
     const membership = new Map();
     function member(parent, child) {
@@ -76,18 +155,21 @@
       const childRows = rawChildren.get(date) || [], parentRows = rawParents.get(date) || [];
       nativeOrderDays[date] = native?.orders_count != null;
       if (!report) {
-        const summary = native && orderRow(native, today);
-        if (summary) summaries.push(summary);
         if (childRows.length && !Object.hasOwn(saleParentsByDate,date)) {
           saleParentsByDate[date] = Object.fromEntries(childRows.map(row =>
-            [row.asin,row.parent_asin || oldParents[row.asin] || null]));
+            [row.asin,Object.hasOwn(row,'parent_asin') ? row.parent_asin : oldParents[row.asin] || null]));
         }
+        const datedParents = saleParentsByDate[date] || {};
+        const discounts = date === today && todayDiscounts(base,date,native,childRows,parentRows,datedParents);
+        const summary = native && orderRow(native, today, discounts);
+        if (summary) summaries.push(summary);
         for (const row of childRows) {
-          children.push(orderRow(row, today));
+          children.push(orderRow(row, today, discounts));
+          if (datedParents[row.asin]) member(datedParents[row.asin],row.asin);
           if (Number(row.units) > 0) soldChildren.add(row.asin);
         }
         for (const row of parentRows) {
-          parents.push(orderRow(row, today));
+          parents.push(orderRow(row, today, discounts));
           if (Number(row.units) > 0) soldGroups.add(groupKey(row.asin,row.group_type));
         }
         dayBasis[date] = summary?.sales_basis || 'unavailable';

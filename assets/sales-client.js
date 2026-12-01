@@ -2,7 +2,7 @@
   const cfg = window.KB_CONFIG;
   if (!cfg) throw new Error('KB_CONFIG 未加载');
 
-  async function getOrderSnapshot(auth) {
+  async function getOrderSnapshot(auth, signal) {
     const token = auth?.session?.access_token;
     if (!token) throw new Error('登录状态已失效，请重新登录。');
 
@@ -15,6 +15,7 @@
     const response = await fetch(url.toString(), {
       method: 'GET',
       cache: 'no-store',
+      signal,
       headers: {
         apikey: cfg.SUPABASE_PUBLISHABLE_KEY,
         Authorization: `Bearer ${token}`
@@ -240,13 +241,42 @@
       }
     };
     const today = window.KBSalesModel.pacificDate();
-    const [orders,reports] = await Promise.all([fetchOrders(),getOfficial(auth,start,end,today,options.signal)]);
-    if (!orders && !reports.length) throw new Error('所选日期尚无可读取的历史数据。');
+    const includesToday = start <= today && today <= end;
+    const [orders,reports,current] = await Promise.all([
+      fetchOrders(), getOfficial(auth,start,end,today,options.signal),
+      includesToday ? recent || getOrderSnapshot(auth,options.signal).catch(error => {
+        if (options.signal?.aborted || error.status === 401 || error.status === 403) throw error;
+        return null;
+      }) : null
+    ]);
+    // A long date range can come from an older archive. Use today's order
+    // rows and their discount evidence from the same publication.
+    const feed = current?.payload?.today_applied_discount;
+    const currentDay = includesToday && !short && feed?.date === today &&
+      window.KBSalesModel.recentHistoryRange(current,today,today)?.payload;
+    const replaceToday = currentDay?.sales_daily_summaries?.some(row => row.date === today);
+    if (!orders && !reports.length && !replaceToday) throw new Error('所选日期尚无可读取的历史数据。');
     const base = orders || {generated_at:new Date().toISOString(),payload:{schema_version:1,
       report_timezone:'America/Los_Angeles',period:{start_date:start,end_date:end},
       daily_rows:[],parent_daily_rows:[],sales_daily_summaries:[],ranking:[],parent_ranking:[]}};
-    return window.KBSalesOfficial.apply({...base,payload:{...base.payload,period:{start_date:start,end_date:end}}},
-      reports,today,true);
+    const payload = {...base.payload,period:{start_date:start,end_date:end}};
+    if (replaceToday) {
+      for (const key of ['sales_daily_summaries','daily_rows','parent_daily_rows']) {
+        payload[key] = [...(payload[key] || []).filter(row => row.date !== today), ...currentDay[key]];
+      }
+      let parents = currentDay.sale_parent_by_date?.[today];
+      if (!parents) {
+        parents = {};
+        for (const [parent,children] of Object.entries(currentDay.parent_child_asins || {})) {
+          for (const child of children) parents[child] = Object.hasOwn(parents,child) && parents[child] !== parent ? null : parent;
+        }
+        for (const row of currentDay.daily_rows) if (Object.hasOwn(row,'parent_asin')) parents[row.asin] = row.parent_asin;
+      }
+      payload.sale_parent_by_date = {...payload.sale_parent_by_date,[today]:parents};
+      payload.parent_asin_available ||= currentDay.parent_asin_available;
+    }
+    if (includesToday && (short || replaceToday) && feed?.date === today) payload.today_applied_discount = feed;
+    return window.KBSalesOfficial.apply({...base,payload},reports,today,true);
   }
 
   window.KBSales = {getSnapshot,getHistoryRange,rawSnapshot};

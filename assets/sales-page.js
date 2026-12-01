@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id);
   const model = KBSalesModel;
   const PAGE_SIZE = 50;
+  const todayAmountNote = '今天按订单商品金额汇总。缺少商品金额时，用自家 SKU 单价 × 数量估算。只扣订单已确认的商品优惠。折扣待核实时，先按原金额计。';
   const fmt = value => value === null || value === undefined ? '—' : new Intl.NumberFormat('zh-CN').format(Number(value) || 0);
   const time = value => {
     if (!value) return '—';
@@ -420,7 +421,7 @@
     const parts = [coverageText(counts)];
     if (counts.pending) parts.push('等待日报的日期先显示订单暂计值，可能包含估算。');
     if (counts.unavailable) parts.push('合计只计入已有数据的日期。');
-    if (counts.orders) parts.push('今天优先采用订单商品金额，缺价时按自家售价 × 订购数量估算。');
+    if (counts.orders) parts.push(todayAmountNote);
     if (data.official_totals_difference_days > 0) parts.push(`有 ${fmt(data.official_totals_difference_days)} 天的日报全店合计与子 ASIN 加总存在差异。卡片按全店合计，表格按子 ASIN 明细。`);
     if (data.latest_official_report_at) parts.push(`最近日报生成于 ${time(data.latest_official_report_at)}。`);
     setNotice(parts.join(' '), counts.pending || counts.unavailable ? 'warn' : '');
@@ -774,7 +775,7 @@
     const stale = !Number.isFinite(ageMinutes) ? '发布时间未提供。' : ageMinutes > 90 ? '数据已超过 90 分钟未发布，页面显示上次发布结果。' : '';
     const counts = data.official_basis_counts;
     const details = coverageText(counts);
-    const note = '今天优先采用订单商品金额，缺价时按自家售价 × 订购数量估算，取得实际金额后替换。已结束的日期优先使用亚马逊业务日报。';
+    const note = todayAmountNote + ' 昨天和历史日期优先使用亚马逊业务日报。';
     snapshotNotice = {text: [stale, note, details].filter(Boolean).join(' '),
       state: stale || counts?.pending || counts?.unavailable ? 'warn' : ''};
     renderScopeNotice();

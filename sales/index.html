@@ -123,7 +123,7 @@
       <div class="sales-comparison-legend"><span class="sales-today">斜杠前：今天 <strong id="todayDate">—</strong></span><span class="sales-legend-slash" aria-hidden="true">/</span><span class="sales-yesterday">斜杠后：昨天 <strong id="yesterdayDate">—</strong></span><span class="sales-comparison-partial">美国太平洋时间</span></div>
       <section class="sales-kpis sales-summary-kpis" aria-label="今日与昨日销售汇总">
         <article class="card sales-kpi"><div class="sales-kpi-label">销量（件）</div><div id="todayUnits" class="sales-kpi-value">—</div><div class="sales-kpi-note">订购件数</div></article>
-        <article class="card sales-kpi"><div class="sales-kpi-label">销售额</div><div id="todayAmount" class="sales-kpi-value">—</div><div class="sales-kpi-note">今日优先用订单金额，缺价时按自家售价估算</div></article>
+        <article class="card sales-kpi"><div class="sales-kpi-label">销售额</div><div id="todayAmount" class="sales-kpi-value">—</div><div class="sales-kpi-note">今天扣除已确认的商品优惠，昨天取业务日报</div></article>
         <article class="card sales-kpi"><div class="sales-kpi-label">已识别商品订单量</div><div id="todayOrders" class="sales-kpi-value">—</div><div class="sales-kpi-note">全店按订单号去重，含待付款</div></article>
         <article class="card sales-kpi"><div class="sales-kpi-label" id="todayProductLabel">有记录的子 ASIN 数</div><div id="todayProducts" class="sales-kpi-value">—</div><div class="sales-kpi-note" id="todayProductNote">按当前统计维度</div></article>
       </section>
@@ -193,10 +193,10 @@
 <script src="../assets/config.js"></script>
 <script src="../assets/auth-client.js"></script>
 <script src="../assets/app.js"></script>
-<script src="../assets/sales-client.js?v=20261130-order-today"></script>
-<script src="../assets/sales-model.js?v=20261130-order-today"></script>
+<script src="../assets/sales-client.js?v=20261130-applied-discount"></script>
+<script src="../assets/sales-model.js?v=20261130-applied-discount"></script>
 <script src="../assets/sales-history-chart.js?v=20261127-date-range"></script>
-<script src="../assets/sales-official.js?v=20261130-order-today"></script>
-<script src="../assets/sales-page.js?v=20261130-slash"></script>
+<script src="../assets/sales-official.js?v=20261130-applied-discount"></script>
+<script src="../assets/sales-page.js?v=20261130-applied-discount"></script>
 </body>
 </html>

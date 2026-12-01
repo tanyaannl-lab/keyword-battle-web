@@ -45,6 +45,11 @@
     const includedEstimates = row.sales_basis === 'mixed' ? row.included_estimated_rows : row.estimated_rows;
     if (count(includedEstimates) > 0) flags.push({ type: 'estimate', label: '含估算', text: '缺价商品按自家售价 × 订购数量估算，取得订单实际金额后替换。' });
     if (count(row.missing_price_rows) > 0) flags.push({ type: 'missing', label: '有缺价', text: `${row.missing_price_rows} 条商品明细尚无价格，当前销售额未包含这部分金额。` });
+    if (row.discounted_rows > 0) flags.push({type:'actual', label:'已扣优惠',
+      text:`销售额已扣除 ${row.discounted_rows} 条订单商品明细中可核实的商品优惠。`});
+    if (row.discount_unverified || row.discount_unknown_rows > 0) flags.push({type:'unknown', label:'折扣待核实',
+      text:row.discount_unverified ? '该次订单汇总缺少可匹配的优惠明细，按原订单口径展示。'
+        : `${row.discount_unknown_rows} 条明细的商品优惠金额尚未核实，等订单更新后再计入优惠。`});
     if (count(row.legacy_unknown_price_rows) > 0) flags.push({ type: 'unknown', label: '待核价', text: '部分历史商品金额的来源尚待核实。' });
     if ([row.estimated_rows, row.missing_price_rows, row.legacy_unknown_price_rows].some(value => value === null || value === undefined)) {
       flags.push({ type: 'unknown', label: '口径待核实', text: '本次发布未提供完整的估算与缺价说明。' });
@@ -376,6 +381,13 @@
       result.included_estimated_rows = rows.reduce((total,row) => total +
         Number(row.included_estimated_rows ?? row.estimated_rows ?? 0),0);
     }
+    const discounts = rows.filter(row => Object.hasOwn(row,'discount_unknown_rows'));
+    if (discounts.length) {
+      result.discounted_rows = discounts.reduce((total,row) => total + row.discounted_rows,0);
+      result.discount_unverified = discounts.some(row => row.discount_unverified || row.discount_unknown_rows == null);
+      result.discount_unknown_rows = result.discount_unverified ? null :
+        discounts.reduce((total,row) => total + row.discount_unknown_rows,0);
+    }
     // Product counts cannot be added across dates. Derive them from published rows
     // for the selected scope in the page, while preserving the summary order total.
     return result;
@@ -482,6 +494,8 @@
         units: metrics.units, sales_amount: metrics.sales_amount, currency: metrics.currency,
         sales_basis:metrics.sales_basis || data.range_summary?.sales_basis, estimated_sales_amount:metrics.estimated_sales_amount,
         included_estimated_rows:metrics.included_estimated_rows,
+        discounted_rows:metrics.discounted_rows, discount_unknown_rows:metrics.discount_unknown_rows,
+        discount_unverified:metrics.discount_unverified,
         orders_count: ordersIncomplete ? null : metrics.orders_count, estimated_rows: metrics.estimated_rows,
         missing_price_rows: metrics.missing_price_rows, legacy_unknown_price_rows: metrics.legacy_unknown_price_rows,
         asin: group.asin, title: sample?.title || null, group_type: group.type,
@@ -598,6 +612,9 @@
       daily_rows: childRows, parent_daily_rows: parentRows, parent_ranking: [], ranking: [],
       parent_asin_available: parentAvailable, parent_children_available: data.parent_children_available === true,
       parent_child_asins: mappings, product_images: data.product_images,
+      sale_parent_by_date: Object.fromEntries(Object.entries(data.sale_parent_by_date || {}).filter(([day]) => within(day))),
+      today_applied_discount: data.today_applied_discount && within(data.today_applied_discount.date)
+        ? data.today_applied_discount : undefined,
       sp_ads_spend: ads && {...ads, days: Object.fromEntries(Object.entries(ads.days || {}).filter(([day]) => within(day)))},
       sales_daily_summaries: selected, range_summary: summary,
       range_coverage: { recorded_start_date: recorded[0] || null, recorded_end_date: recorded.at(-1) || null,
