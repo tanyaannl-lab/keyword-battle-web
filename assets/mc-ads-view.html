@@ -57,7 +57,16 @@ main{padding:25px 0 35px}.hero{border-radius:17px;background:linear-gradient(106
 html[data-hier-demo="true"] .hero{background:linear-gradient(106deg,#24374b,#34536b);border-color:#294453}html[data-hier-demo="true"] #hier-level{font-weight:650;color:#ffe7a8}html[data-hier-demo="true"] .hier-coverage{border-left-color:#e6c777;color:#edf2f4}html[data-hier-demo="true"] .daybtn{background:#334f61;border-color:#6b8797}html[data-hier-demo="true"] .daybtn[aria-pressed=true]{background:#f6d7a1;border-color:#f6d7a1}html[data-hier-demo="true"] .cal-head,html[data-hier-demo="true"] .daybtn span{color:#dfe8ec}html[data-hier-demo="true"] .daybtn[aria-pressed=true] span{color:#334236}html[data-hier-demo="true"] .hero-sub{color:#ecf2f5}
 .app-name{border-left:1px solid var(--line);padding-left:18px;color:var(--muted);font-size:14px}.nav-inner{gap:18px}
 .review-console{margin-top:15px;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}.review-filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:14px 19px}.review-filters label{display:grid;gap:3px;font-size:13px;color:#4b645a;font-weight:620;min-width:130px}.review-filters label:nth-child(2){min-width:min(250px,100%)}.review-filters select,.diag-controls select,.diag-controls input{max-width:100%;border:1px solid #bfd0c7;border-radius:6px;background:#fff;min-height:34px;color:var(--ink);padding:3px 8px;font:500 14px/1.5 var(--font)}.review-filters label select{width:100%}.review-filters button{margin-left:auto;align-self:end;min-height:34px}.review-filters :focus-visible,#review-tabs button:focus-visible{outline:3px solid #b77e36;outline-offset:1px}
-#review-tabs{display:flex;flex-wrap:wrap;padding:0 12px;border-top:1px solid var(--line);background:#f7faf8;gap:4px}#review-tabs button{color:#476055;font:600 15px/1.5 var(--font);border:0;border-bottom:3px solid transparent;background:transparent;padding:10px 18px 8px}#review-tabs button[aria-pressed=true]{color:#075b47;border-bottom-color:#19735d;background:#eaf4ee}#review-tabs button:hover{background:#edf4ef}
+#review-tabs{display:flex;flex-wrap:wrap;padding:0 12px;border-top:1px solid var(--line);background:#f7faf8;gap:4px}#review-tabs :is(button,.hourly-link){color:#476055;font:600 15px/1.5 var(--font);border:0;border-bottom:3px solid transparent;background:transparent;padding:10px 18px 8px}#review-tabs button[aria-pressed=true]{color:#075b47;border-bottom-color:#19735d;background:#eaf4ee}#review-tabs :is(button,.hourly-link):hover{background:#edf4ef}
+#review-tabs .hourly-link{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;color:var(--brand)}
+#review-tabs .hourly-link:focus-visible{outline:3px solid #b77e36;outline-offset:-3px}
+@media(min-width:1144px) and (max-width:1440px){#review-tabs :is(button,.hourly-link){padding-inline:clamp(6px,calc((100vw - 1000px)/24),18px)}}
+@media(min-width:701px) and (max-width:1143px){
+  #review-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:0}
+  #review-tabs :is(button,.hourly-link){padding-inline:0}
+  #review-tabs .hier-up{grid-area:1/7/3/8}
+}
+@media(max-width:700px){#review-tabs .hourly-link{padding:9px 3px 7px}}
 #page-daily{margin-top:16px}#page-effects .section-line{margin-top:18px}#page-method .audit{padding:18px 22px}#page-method .audit h2{margin-bottom:15px}#page-method .definitions{padding:0;line-height:1.8}#page-method .definitions p{padding:10px 0;border-top:1px solid var(--line)}#review-diagnosis,#review-drafts{display:grid;gap:14px;margin-top:16px}#review-comparison{margin-top:15px}.diag-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.diag-meta,.diag-copy{font-size:14px;color:var(--muted);line-height:1.6}#review-diagnosis .hier-action,#review-drafts .hier-action{cursor:pointer}.review-panel{min-width:0}.review-panel p{line-height:1.6}
 @media(max-width:700px){.review-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;padding:12px;gap:9px}.review-filters label,.review-filters label:nth-child(2){min-width:0}.review-filters .outline{margin:0;justify-self:stretch}#review-tabs{gap:0;padding:0 6px}#review-tabs button{flex:1;padding:9px 3px 7px;white-space:nowrap}.app-name{padding-left:9px}.review-filters select{min-width:0}}
 @media print{.review-console{display:none}#page-method .audit{display:block!important}}
@@ -445,6 +454,7 @@ body.aba-active :is(.calendar,.review-filters label[for="filter-time"],#hd-start
     <button type="button" data-page="drafts" aria-controls="page-drafts" aria-pressed="false">调整草稿</button>
     <button type="button" data-page="method" aria-controls="page-method" aria-pressed="false">数据口径</button>
     <button type="button" data-page="daily" aria-controls="page-daily" aria-pressed="false">每日明细</button>
+    <a class="hourly-link" href="../sales/ads-hourly.html" target="_blank" rel="noopener noreferrer" title="在新标签页打开广告分时数据" aria-label="分时数据（在新标签页打开）">分时数据<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
     <a id="hier-up" class="hier-up" hidden><span aria-hidden="true">←</span> 返回上一级</a>
   </div>
 </section>
@@ -3557,9 +3567,25 @@ function setFilterOptions(select,options,value){
   select.value=value;
 }
 
+// The independent hourly report accepts one date and the Amazon IDs of the selected branch.
+function syncHourlyLink(view,path){
+  const link=document.querySelector('#review-tabs .hourly-link');
+  const params=new URLSearchParams();
+  if(!view.demo){
+    if(Number.isInteger(state.selection))params.set('date',reportWeek.iso(state.selection));
+    if(path.portfolio && reviewPage!=='pair'){
+      params.set('portfolio',path.portfolio.portfolioId||'none');
+      if(path.campaign?.campaignId)params.set('campaign',path.campaign.campaignId);
+      if(path.adgroup?.adGroupId)params.set('group',path.adgroup.adGroupId);
+    }
+  }
+  link.search=params.toString();
+}
+
 function syncReviewWorkspace(view){
   document.body.classList.toggle('aba-active',reviewPage==='aba');
   const path=scopeAncestors(view);
+  syncHourlyLink(view,path);
   const operators=mcSourceChildren(path.store.id);
   const products=(path.operator?[path.operator]:operators).flatMap(operator=>mcSourceChildren(operator.id));
   const ops=operators.map(n=>[n.id,n.label]);
