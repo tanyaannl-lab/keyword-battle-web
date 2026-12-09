@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>广告分时数据 · MC 美国站</title>
+<style>*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:#f4f7f5;color:#173731;margin:0;font:14px/1.55 "Microsoft Yahei","PingFang SC",system-ui,sans-serif}
+main,.nav{width:min(1360px,calc(100% - 50px));margin:auto}
+header.bar{background:#fff;border-bottom:1px solid #dce7e2}
+.nav,.nav-right{display:flex;align-items:center;gap:14px}
+.nav{padding:14px 0}
+.nav strong{background:#0e604e;color:white;letter-spacing:.8px;border-radius:9px;padding:6px 8px}
+.nav b{font-size:17px}
+.nav .demo{margin-left:auto;color:#95530a;background:#fff3df;border-radius:6px;padding:4px 10px;font-size:13px}
+.nav .minor{color:#60786f;font-weight:400;font-size:14px;border-left:1px solid #d0ddd9;padding-left:13px}
+.nav-right{margin-left:auto;color:#58706a;font-size:13px}
+.nav-right a,.signin a{color:#086b54;font-weight:600;text-decoration:none}
+.nav-right a:hover,.signin a:hover{text-decoration:underline}
+.nav-right button,.signin button{font:inherit;color:#173731;padding:6px 12px;border:1px solid #c8d8d2;border-radius:7px;cursor:pointer;background:#fff}
+.signin{margin:76px auto 0;max-width:520px;border:1px solid #dce7e2;border-radius:14px;background:white;padding:28px}
+.signin strong{font-size:20px}.signin p{margin:10px 0 18px;color:#536b63}.signin button{margin-left:16px}
+@media(max-width:690px){main,.nav{width:calc(100% - 24px)}.nav .minor,#account{display:none}.nav,.nav-right{gap:8px}.nav .demo{font-size:11px}.nav b{font-size:15px}}
+
+#page-hourly{--hr-ink:#173731;--hr-muted:#58706a;--hr-line:#dce7e2;--hr-green:#0c725d;--hr-b:#f4f8f6;font:14px/1.55 Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--hr-ink);font-variant-numeric:tabular-nums;margin:0 auto 32px}
+#page-hourly *{box-sizing:border-box}
+#page-hourly [hidden],#page-hourly[hidden]{display:none!important}
+#page-hourly h2,#page-hourly h3,#page-hourly p{margin:0;color:var(--hr-ink);letter-spacing:normal}
+#page-hourly h2{font-size:25px;font-weight:750}#page-hourly h3{font-size:17px;font-weight:700}
+#page-hourly button,#page-hourly input,#page-hourly select{font:inherit;font-size:13px;padding:0 10px;min-height:34px;height:34px;border:1px solid #bfd3cb;border-radius:7px;background:white;color:var(--hr-ink);cursor:pointer;margin:0;max-width:100%;box-shadow:none}
+#page-hourly button{font-weight:600;white-space:nowrap}
+#page-hourly button:hover:not(:disabled){background:#edf8f3;border-color:#84ad9f}
+#page-hourly button:disabled{opacity:.48;cursor:default}
+#page-hourly button:focus-visible,#page-hourly select:focus-visible,#page-hourly input:focus-visible{outline:2px solid #158b70;outline-offset:2px}
+#page-hourly #hr-export{background:var(--hr-green);border-color:var(--hr-green);color:white;padding:0 15px}
+#page-hourly #hr-prev,#page-hourly #hr-next{font-size:21px;min-width:32px;padding:0 5px;line-height:1}
+#page-hourly .hr-box,#page-hourly .hr-stat{background:#fff;border:1px solid var(--hr-line);border-radius:12px;min-width:0}
+#page-hourly .hr-top,#page-hourly .hr-row,#page-hourly .hr-actions,#page-hourly .hr-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#page-hourly .hr-top{margin:19px 0 14px}
+#page-hourly .hr-actions{justify-content:flex-start;gap:6px}
+#page-hourly .hr-note,#page-hourly .hr-row>span,#page-hourly .hr-top span,#page-hourly .hr-stat>span{color:var(--hr-muted);font-size:13px;font-weight:400}
+#page-hourly .hr-filter{padding:15px 18px 12px}
+#page-hourly .hr-controls{align-items:flex-end;justify-content:flex-start;gap:12px}
+#page-hourly .hr-controls>label{flex:1 1 126px;min-width:0}
+#page-hourly .hr-controls label{display:flex;flex-direction:column;gap:4px;font-weight:600;color:#35534b;font-size:13px}
+#page-hourly .hr-controls label[for]{margin-bottom:4px}
+#page-hourly .hr-controls select,#page-hourly .hr-controls input{font-weight:400;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#page-hourly #hr-date{width:145px}
+#page-hourly .hr-note{margin-top:10px;font-size:12px}
+#page-hourly #hr-message:not(:empty){padding:9px 12px;margin-top:12px;background:#fff7e9;color:#80531b;border:1px solid #f4ddb7;border-radius:8px}
+#page-hourly .hr-summary{margin:19px 0 9px}
+#page-hourly #hr-stats{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#page-hourly .hr-stat{padding:14px 18px;display:grid;gap:3px}
+#page-hourly .hr-stat b{font-size:clamp(20px,2vw,27px);letter-spacing:-.6px;overflow-wrap:anywhere;line-height:1.35}
+#page-hourly .hr-stat:first-child{background:#e7f5ee;border-color:#c5e4d7;color:#095e4f}
+#page-hourly .hr-stat small{color:var(--hr-muted);font-size:12px}
+#page-hourly .hr-plot{margin:15px 0;padding:16px 19px 12px}
+#page-hourly .hr-switch{display:flex;gap:2px;padding:3px;background:#eef4f0;border-radius:8px}
+#page-hourly .hr-switch button{height:29px;min-height:29px;background:none;border:1px solid transparent;color:var(--hr-muted);padding:0 13px}
+#page-hourly .hr-switch button[aria-pressed=true]{background:#fff;color:var(--hr-green);border-color:#d6e6e0;box-shadow:0 1px 3px #12362810}
+#page-hourly #hr-metric{height:30px;min-height:30px;margin-left:6px}
+#page-hourly #hr-chart-scroll,#page-hourly .hr-scroll{overflow:auto}
+#page-hourly #hr-chart{position:relative;height:202px;min-width:740px;margin:18px 10px 0 76px}
+#page-hourly .hr-guide{position:absolute;left:0;right:0;border-top:1px solid #e5eee9;color:var(--hr-muted);font-size:11px}
+#page-hourly .hr-guide>span{position:absolute;right:calc(100% + 9px);top:-10px;white-space:nowrap}
+#page-hourly .hr-guide.zero{border-color:#bccfc7}
+#page-hourly .hr-bars{display:grid;position:absolute;left:0;right:0;top:0;bottom:30px;gap:0}
+#page-hourly button.hr-point{position:relative;background:transparent;border:0;height:100%;padding:0;border-radius:3px;width:100%;min-width:0;font-size:11px;color:#536d65;font-weight:400}
+#page-hourly .hr-point>i{position:absolute;left:22%;width:56%;border-radius:3px 3px 0 0;background:#20846c}
+#page-hourly .hr-point>span{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);font-size:11px}
+#page-hourly .hr-point:hover,#page-hourly .hr-point.hr-focus{background:#1673590e}
+#page-hourly .hr-point.hr-focus>i{background:#075545}
+#page-hourly .hr-legend{padding-top:6px;min-height:29px}
+#page-hourly .hr-legend span,#page-hourly .hr-legend b{font-size:12px}
+#page-hourly .hr-legend i{display:inline-block;vertical-align:middle;width:9px;height:9px;border-radius:2px;background:#20846c;margin-right:5px}
+#page-hourly i.hr-warn{background:#d38b38!important}#page-hourly i.hr-miss{background:#d6e2dd!important}
+#page-hourly .hr-detail{overflow:hidden}
+#page-hourly .hr-detail>.hr-row{padding:15px 18px}
+#page-hourly .hr-scroll{max-height:610px}
+#page-hourly table{table-layout:auto;border-spacing:0;border-collapse:separate;width:100%;min-width:1110px;font:inherit;font-size:13px;white-space:nowrap;margin:0;color:inherit}
+#page-hourly th,#page-hourly td{position:static;background:white;padding:10px 11px;text-align:right;border:0;border-bottom:1px solid #e6eeea;font-size:13px;vertical-align:middle;box-shadow:none;height:auto}
+#page-hourly th:nth-child(-n+3),#page-hourly td:nth-child(-n+3){text-align:left}
+#page-hourly th{position:sticky;top:0;z-index:2;color:#49645c;background:#f3f8f5;font-weight:600}
+#page-hourly th:first-child,#page-hourly td:first-child{position:sticky;left:0;z-index:1;padding-left:18px;font-weight:600}
+#page-hourly th:first-child{z-index:3}
+#page-hourly tr:hover td,#page-hourly tr.hr-picked td{background:#eff9f3}
+#page-hourly td.hr-dash{color:#92a59f}
+#page-hourly td.hr-negative{color:#a1590a;font-weight:600}
+#page-hourly .hr-tag{background:#edf3f0;color:#637770;font-size:12px;display:inline-block;padding:2px 7px;border-radius:5px}
+#page-hourly .hr-tag.good{background:#e6f5ed;color:#086b54}
+#page-hourly .hr-tag.warn{background:#fff1de;color:#925516}
+#page-hourly details{font-size:13px;padding:13px 18px;color:var(--hr-muted)}
+#page-hourly summary{cursor:pointer;color:var(--hr-green);font-weight:600}
+#page-hourly details p{margin-top:8px;line-height:1.8}
+@media(max-width:850px){#page-hourly #hr-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#page-hourly .hr-stat{padding:10px}#page-hourly .hr-stat b{font-size:19px}#page-hourly .hr-filter{padding:12px}}
+@media(max-width:550px){#page-hourly #hr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#page-hourly .hr-stat:first-child{grid-column:1/-1}#page-hourly .hr-controls>div{width:100%}#page-hourly #hr-date{flex:1}#page-hourly .hr-plot{padding:13px}#page-hourly .hr-top h2{font-size:22px}#page-hourly .hr-controls>label{flex-basis:115px}}
+#page-hourly .hr-filter{padding:15px 18px 12px}
+#page-hourly .hr-controls{display:grid;grid-template-columns:minmax(293px,1fr) minmax(185px,1fr) minmax(190px,1fr);column-gap:16px;row-gap:11px}
+#page-hourly .hr-controls>.hr-picker,#page-hourly .hr-controls>label{min-width:0}
+#page-hourly .hr-controls .hr-actions{flex-wrap:nowrap}
+#page-hourly #hr-clear{color:#13705c;border:1px solid #d9e6e0;padding:0 11px;height:28px;min-height:28px;margin-left:5px}
+#page-hourly .hr-info,#page-hourly .hr-description,#page-hourly .hr-side{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;font-size:12px;color:#526e65}
+#page-hourly .hr-info{margin-top:13px;justify-content:space-between;border-top:1px solid #e8efec;padding-top:11px}
+#page-hourly .hr-description b{background:#e7f5ee;color:#08644f;padding:3px 8px;border-radius:5px;font-weight:600}
+#page-hourly .hr-side>span:not(:empty)+span:not(:empty){border-left:1px solid #d3e1da;padding-left:10px}
+#page-hourly #hr-portfolio-id{font-weight:500;color:#375c50}
+#page-hourly #hr-current{font-size:14px;color:#48665d;font-weight:500;overflow-wrap:anywhere}
+#page-hourly #hr-toast{min-width:150px;max-width:calc(100% - 25px);position:fixed;top:70px;left:50%;transform:translateX(-50%);border-radius:8px;background:#184f43;color:white;padding:10px 18px;z-index:10;word-break:break-all;box-shadow:0 3px 12px #15392e21}
+#page-hourly .hr-top{margin:21px 0 17px}
+#page-hourly .hr-top .hr-actions{gap:9px}
+#page-hourly .hr-summary h3{min-width:0}
+#page-hourly .hr-actions #hr-date{flex:1;width:130px}
+#page-hourly .hr-controls select:disabled{background:#f5f8f7;color:#71847e;opacity:1}
+#page-hourly .hr-side{font-size:12px}
+#page-hourly .hr-info{row-gap:8px}
+#page-hourly .hr-info .hr-description{line-height:1.65}
+@media(max-width:860px){
+#page-hourly .hr-filter{padding:12px}
+#page-hourly .hr-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#page-hourly .hr-controls>div,#page-hourly .hr-picker{grid-column:1/-1}
+#page-hourly .hr-controls>div .hr-actions{flex:1}
+#page-hourly .hr-actions #hr-date{min-width:0;max-width:200px;padding:0 4px}
+#page-hourly .hr-top .hr-actions{justify-content:flex-start;flex-wrap:wrap}
+#page-hourly .hr-top{gap:12px}
+#page-hourly .hr-info{gap:9px}
+#page-hourly .hr-side{width:100%}
+#page-hourly .hr-side #hr-clear{margin-left:auto}
+}
+</style></head>
+<body><header class="bar"><div class="nav"><strong>MC</strong><b>经营分析</b><span class="minor">广告分时</span><div class="nav-right"><a href="./ads-dashboard.html">返回广告看板</a><span id="account"></span><button id="sign-out" hidden>退出</button></div></div></header>
+<main><div class="signin" id="signin" hidden><strong id="login-status">请先登录工作台</strong><p>在新窗口完成登录后，回到这里继续查看广告组合。</p><a href="../index.html?next=ads-dashboard" target="_blank" rel="noopener">打开登录页 ↗</a><button id="retry-login">我已登录，重新读取</button></div><section id="page-hourly" aria-labelledby="hr-title" hidden>
+  <header class="hr-top">
+    <div><h2 id="hr-title">广告分时数据</h2><span>美国站 · 商品推广 SP　/　美西时间 · 美元</span></div>
+    <div class="hr-actions"><button id="hr-link" type="button" disabled>复制层级链接</button><button id="hr-reload" type="button">刷新</button><button type="button" id="hr-export" disabled>导出 CSV</button></div>
+  </header>
+  <section class="hr-box hr-filter">
+    <div class="hr-controls">
+      <div><label for="hr-date">统计日期</label><div class="hr-actions">
+        <button type="button" id="hr-prev" aria-label="前一天">‹</button>
+        <input type="date" id="hr-date" required>
+        <button type="button" id="hr-next" aria-label="后一天">›</button><button type="button" id="hr-today">今天</button>
+      </div></div>
+      <label class="hr-op-label">运营人员<select id="hr-op" aria-label="运营人员"><option value="">全部运营</option></select></label>
+      <label class="hr-product-label">产品<select id="hr-product" aria-label="产品"><option value="">全部产品</option></select></label>
+      <label class="hr-picker">广告组合<select id="hr-portfolio" aria-label="广告组合"></select></label>
+      <label class="hr-picker">广告活动<select id="hr-campaign" aria-label="广告活动"></select></label>
+      <label class="hr-picker">广告组<select id="hr-group" aria-label="广告组"></select></label>
+    </div>
+    <div class="hr-info">
+      <div class="hr-description"><b id="hr-level">整个广告组合</b><span id="hr-range-note">运营人员和产品只用于查找组合。选择广告活动或广告组可查看对应数据。</span></div>
+      <div class="hr-side"><span id="hr-scope"></span><span id="hr-rel"></span><span id="hr-portfolio-id"></span><button type="button" id="hr-clear">清空筛选</button></div>
+    </div>
+  </section>
+  <div id="hr-toast" role="status" hidden></div><div id="hr-message" role="status" aria-live="polite"></div>
+  <div class="hr-row hr-summary"><h3>当日累计<span id="hr-current"></span></h3><span id="hr-cut"></span></div>
+  <div id="hr-stats"></div>
+  <section class="hr-box hr-plot">
+    <div class="hr-row">
+      <div class="hr-actions"><h3>分时趋势</h3><select id="hr-metric" aria-label="趋势指标"><option value="2">广告花费</option><option value="0">曝光量</option><option value="1">点击量</option><option value="3">广告订单</option><option value="4">广告销售额</option></select></div>
+      <div class="hr-switch" role="group" aria-label="趋势和明细的统计方式"><button type="button" id="hr-diff" aria-pressed="true">相邻变化</button><button type="button" id="hr-total" aria-pressed="false">当日累计</button></div>
+    </div>
+    <div id="hr-desc" class="hr-note"></div>
+    <div id="hr-chart-scroll"><div id="hr-chart" aria-label="逐小时趋势"></div></div>
+    <div class="hr-row hr-legend"><span><i></i><span id="hr-key">相邻变化</span>　<i class="hr-warn"></i>负向修正　<i class="hr-miss"></i>无可用值</span><b id="hr-hint" aria-live="polite"></b></div>
+  </section>
+  <section class="hr-box hr-detail">
+    <div class="hr-row"><h3 id="hr-table-title">小时明细</h3><span id="hr-coverage"></span></div>
+    <div class="hr-scroll" tabindex="0" aria-label="按美西时间排列的每小时数据">
+      <table aria-labelledby="hr-table-title"><thead><tr><th>请求小时</th><th>收到报表</th><th>记录状态</th><th>曝光量</th><th>点击量</th><th>点击率</th><th>花费</th><th>CPC</th><th>订单</th><th>广告销售额</th><th>转化率</th><th>ACOS</th><th>ROAS</th></tr></thead><tbody id="hr-rows"></tbody></table>
+    </div>
+    <details><summary>查看时间与计算口径</summary><p>按当天推广商品和产品目录的对应关系查找广告组合，同一组合关联多个产品时只列一次。运营和产品只用于定位组合。默认包含整个组合，选中活动后只统计该活动，选中广告组后只统计该组。旧记录没有对应明细时显示「—」。以请求报表的美西小时记录当日累计值，收到时间为服务器读到结果的时间。相邻变化等于本次累计减去上次累计，可能包含延迟归因和修正，不能视为该小时实际发生的投放。每日首份有效记录只作基准，跨小时返回、缺采或无匹配的前后两次不计算差值。负数保留，含负向修正的差值不计算比率。</p><p>点击率 = 点击量 ÷ 曝光量，CPC = 花费 ÷ 点击量，转化率 = 订单 ÷ 点击量，ACOS = 花费 ÷ 广告销售额，ROAS = 广告销售额 ÷ 花费。分母为零或无数据时显示「—」。金额单位为美元。夏令时切换日按实际小时数展示。</p></details>
+  </section>
+</section>
+</main><noscript>请开启 JavaScript 后重新载入本页。</noscript>
+<script src="../assets/config.js"></script>
+<script src="../assets/auth-client.js"></script>
+<script>
+window.MCAdHourPanel=(()=>{
+'use strict';
+const H=3600000;
+const zoned=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hourCycle:'h23',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});
+function parts(at){
+  const p=Object.fromEntries(zoned.formatToParts(new Date(at)).map(q=>[q.type,q.value]));
+  return {day:p.year+'-'+p.month+'-'+p.day,time:p.hour+':'+p.minute,zone:p.timeZoneName};
+}
+function shift(day,n){return new Date(Date.parse(day+'T00:00:00Z')+24*n*H).toISOString().slice(0,10)}
+function slots(day){
+  const start=Date.parse(day+'T00:00:00Z'), daySlots=[];
+  for(let n=6;n<=33;n++){
+    const at=start+n*H, p=parts(at);
+    if(p.day===day)daySlots.push({at,label:p.time,zone:p.zone});
+  }
+  return daySlots;
+}
+function timeline(day,reports,predicate,mode,now=Date.now()){
+  const indexed=new Map(reports.map(it=>[Date.parse(it.slot),it]));
+  let last=null,seen=false;
+  return slots(day).map(slot=>{
+    const item=indexed.get(slot.at),t={...slot,item,total:null,values:null,status:'',late:false,tone:''};
+    if(item){
+      t.late=Date.parse(item.captured)>=slot.at+H;
+      for(const row of item.rows){
+        if(!predicate(row))continue;
+        if(!t.total)t.total=[0,0,0,0,0];
+        for(let k=0;k<5;k++){
+          t.total[k]+=row[k+2];
+          if(!Number.isSafeInteger(t.total[k]))throw Error('汇总数据超出可用范围。');
+        }
+      }
+    }
+    if(!item)t.status=slot.at>now?'未到时间':slot.at+H>now?'待采集':'未采集';
+    else if(!t.total)t.status=item.missingBreakdown?'无层级明细':campaign||item.rows.length?'无匹配':'空报表';
+    else if(t.late){t.status='跨时返回';t.tone='warn';}
+    else if(!seen)t.status='首份基准';
+    else if(!last||!last.total||last.late){t.status=last?.late?'上次跨时':last?.item?'上次无值':'上次缺采';t.tone='warn';}
+    else{
+      const d=t.total.map((v,k)=>v-last.total[k]);
+      const corrected=d.some(v=>v<0);
+      t.status=corrected?'含修正':'已记录';t.tone=corrected?'warn':'good';
+      if(mode==='diff')t.values=d;
+    }
+    if(mode==='total')t.values=t.total;
+    if(t.total)seen=true;
+    last=t;
+    return t;
+  });
+}
+const el=id=>document.getElementById('hr-'+id);
+const number=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const nice=(value,k)=>value==null?'—':k===2||k===4?currency.format(value/100):number.format(value);
+const format=(v,kind)=>v==null?'—':kind==='pct'?(v*100).toFixed(2)+'%':kind==='roas'?v.toFixed(2)+'×':kind==='money'?currency.format(v/100):number.format(v);
+const kinds=['count','count','pct','money','money','count','money','pct','pct','roas'];
+function derived(v){
+  if(!v)return Array(10).fill(null);
+  const [i,c,f,o,s]=v, negative=v.some(n=>n<0),ratio=(x,y)=>!negative&&y?x/y:null;
+  return [i,c,ratio(c,i),f,ratio(f,c),o,s,ratio(o,c),ratio(f,s),ratio(s,f)];
+}
+function dateLabel(s,day){
+  if(!s)return '—';
+  const p=parts(s);return (p.day===day?'':p.day.slice(5)+' ')+p.time+' '+p.zone;
+}
+const panel=document.getElementById('page-hourly');
+const demo=panel.dataset.preview==='1';
+const params=new URLSearchParams(location.search);
+const initial=params.get('portfolio');
+let key=initial==='none'?'':/^[1-9]\d{0,29}$/.test(initial||'')?initial:null;
+let day='',reports=[],lines=[],mode='diff',serial=0,ctrl=null,timer=null,active=false,loaded=false,busy=false,issue='',pinnedName='',followToday=!demo,toastTimer=null;
+let labels=new Map(),operator='',product='',visibleIds=new Set();
+const validId=s=>typeof s==='string'&&/^[1-9]\d{0,29}$/.test(s);
+let campaign='',group='',campaigns=new Map(),groups=new Map();
+function readPath(url){
+  campaign=key!==null&&validId(url.get('campaign'))?url.get('campaign'):'';
+  group=campaign&&validId(url.get('group'))?url.get('group'):'';
+}
+readPath(params);
+function campaignLabel(){return campaigns.get(campaign)||('广告活动 '+campaign)}
+function groupLabel(){return groups.get(group)||('广告组 '+group)}
+function scopeLabel(){return group?'所选广告组':campaign?'所选广告活动':'整个广告组合'}
+function fullPath(){
+  return [currentLabel(),campaign&&campaignLabel(),group&&groupLabel()].filter(Boolean).join('  /  ');
+}
+function clearChildren(){campaign='';group=''}
+function scopedReports(){
+  if(!campaign)return reports;
+  return reports.map(t=>{
+    const row=t.rows.find(selected());
+    const detail=(row?.[8]||[]).filter(x=>x[0]===campaign&&(!group||x[2]===group));
+    return {...t,rows:detail.map(x=>[row[0],row[1],...x.slice(4)]),missingBreakdown:!!row&&!row[8]?.length};
+  });
+}
+function replaceContent(node,items){
+  if(node.replaceChildren)node.replaceChildren(...items);
+  else {node.textContent='';for(const item of items)node.append(item)}
+}
+function currentLabel(){
+  return key===null?'':labels.get(key)||pinnedName||(key?'广告组合 '+key:'未分配广告组合');
+}
+// Only the selected ID participates in calculations. Directory associations are a finder.
+function selected(){return r=>key!==null&&r[0]===key}
+function validate(day,items){
+  if(!Array.isArray(items)||items.length>25)throw Error('返回的分时记录格式异常。');
+  let previous=-Infinity;
+  for(const t of items){
+    const at=Date.parse(t?.slot),req=Date.parse(t?.requested),end=Date.parse(t?.captured);
+    if(![at,req,end].every(Number.isFinite)||at%H!==0||at<=previous||parts(at).day!==day||req<at||req>=at+H||end<req||!Array.isArray(t.rows))throw Error('分时记录日期或时间异常。');
+    previous=at;
+    const ids=new Set();
+    for(const row of t.rows){
+      if(!Array.isArray(row)||![7,8,9].includes(row.length)||typeof row[0]!=='string'||row[0]!==''&&!/^[1-9]\d{0,29}$/.test(row[0])||ids.has(row[0])||typeof row[1]!=='string'||!row[1].trim()||!row.slice(2,7).every(x=>Number.isSafeInteger(x)&&x>=0))throw Error('组合数据不完整或重复，请重新读取。');
+      if(row.length>=8&&(!Array.isArray(row[7])||!row[7].every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(text=>typeof text==='string'&&text.trim()))))throw Error('运营和产品归属格式有误。');
+      if(row.length===9){
+        if(!Array.isArray(row[8]))throw Error('广告活动和广告组层级异常。');
+        const seen=new Set(),sum=[0,0,0,0,0];
+        for(const x of row[8]){
+          if(!Array.isArray(x)||x.length!==9||!validId(x[0])||!validId(x[2])||
+            ![x[1],x[3]].every(v=>typeof v==='string'&&v.trim())||
+            !x.slice(4).every(v=>Number.isSafeInteger(v)&&v>=0)||seen.has(x[0]+':'+x[2]))
+            throw Error('广告活动或广告组数据不完整或重复。');
+          seen.add(x[0]+':'+x[2]);
+          for(let k=0;k<5;k++)sum[k]+=x[k+4];
+        }
+        if(seen.size&&sum.some((v,i)=>v!==row[i+2]))throw Error('广告组数据与组合合计不符。');
+      }
+      ids.add(row[0]);
+    }
+  }
+  return items;
+}
+function fill(id,items,value,unavailable){
+  const select=el(id);
+  replaceContent(select,items);select.value=value;select.disabled=unavailable;
+}
+function childControls(cmp){
+  campaigns=new Map();groups=new Map();
+  for(const t of reports){
+    const row=t.rows.find(selected());
+    for(const [cid,cn,gid,gn] of row?.[8]||[]){
+      campaigns.set(cid,cn);
+      if(cid===campaign)groups.set(gid,gn);
+    }
+  }
+  function menu(id,prefix,names,chosen,empty,kind){
+    const items=[new Option(empty,'')];
+    const sorted=Array.from(names).sort((a,b)=>cmp(a[1],b[1])||cmp(a[0],b[0]));
+    for(const [num,label] of sorted)items.push(new Option(label===num?kind+' '+num:label+'　· '+num,prefix+num));
+    if(chosen&&!names.has(chosen))items.push(new Option(kind+' '+chosen+(loaded?' · 暂无记录':''),prefix+chosen));
+    fill(id,items,chosen?prefix+chosen:'',!names.size&&!chosen);
+  }
+  menu('campaign','c',campaigns,campaign,loaded&&visibleIds.has(key)&&!campaigns.size?'仅有组合汇总':'全部广告活动','广告活动');
+  menu('group','g',groups,group,campaign?'全部广告组':'请先选择广告活动','广告组');
+  el('level').textContent=scopeLabel();
+  el('range-note').textContent=group?'只统计当前广告组下的全部产品。选择「全部广告组」返回活动汇总。':
+    campaign?'统计当前活动下的全部广告组。选择「全部广告活动」返回组合汇总。':
+    '运营人员和产品只用于查找组合。选择广告活动或广告组可查看对应数据。';
+}
+function controls(reason='read'){
+  // Union across the requested date so early receipts remain visible even when
+  // a product first appears later or one receipt had no directory mapping.
+  const oldKey=key;
+  const spend=new Map(),bindings=new Map(),owners=new Set(),products=new Map();
+  labels=new Map();
+  for(const entry of reports)for(const r of entry.rows){
+    labels.set(r[0],r[0]?r[1]:'未分配广告组合');spend.set(r[0],r[4]);
+    if(!bindings.has(r[0]))bindings.set(r[0],new Map());
+    for(const pair of (r[7]||[])){
+      const [op,prod]=pair;
+      owners.add(op);
+      bindings.get(r[0]).set(JSON.stringify(pair),[op,prod]);
+    }
+  }
+  const cmp=(a,b)=>a.localeCompare(b,'zh-CN',{numeric:true});
+  const options=[new Option('全部运营','')];
+  for(const name of [...owners].sort(cmp))options.push(new Option(name,name));
+  if(operator&&!owners.has(operator))options.push(new Option(operator+(loaded?' · 暂无记录':''),operator));
+  fill('op',options,operator,!operator&&!owners.size);
+  for(const group of bindings.values())for(const [code,pair] of group){
+    if(!operator||operator===pair[0])products.set(code,pair);
+  }
+  const prodOptions=[new Option('全部产品','')];
+  const same=new Map();
+  for(const [,p] of products.values())same.set(p,(same.get(p)||0)+1);
+  for(const [code,[op,p]] of [...products].sort((a,b)=>cmp(a[1][1],b[1][1])||cmp(a[1][0],b[1][0]))){
+    prodOptions.push(new Option(same.get(p)>1?p+' · '+op:p,code));
+  }
+  if(product&&!products.has(product))prodOptions.push(new Option(JSON.parse(product)[1]+(loaded?' · 暂无记录':''),product));
+  fill('product',prodOptions,product,!product&&!products.size);
+  const ids=Array.from(labels.keys()).filter(id=>{
+    if(!operator&&!product)return true;
+    const pairs=bindings.get(id);
+    if(product)return pairs.has(product)&&(!operator||pairs.get(product)[0]===operator);
+    return Array.from(pairs.values()).some(pair=>pair[0]===operator);
+  }).sort((a,b)=>a===''?1:b===''?-1:spend.get(b)-spend.get(a)||cmp(labels.get(a),labels.get(b))||cmp(a,b));
+  visibleIds=new Set(ids);
+  const useFilter=!!(operator||product);
+  if(loaded&&!visibleIds.has(key)&&(useFilter&&!campaign||reason==='filter')){
+    key=null;pinnedName='';
+  }
+  if(key===null&&ids.length)key=ids[0];
+  if(oldKey!==key)clearChildren();
+  if(labels.has(key))pinnedName=labels.get(key);
+  const menu=ids.map(id=>new Option(labels.get(id)+(id?'　· '+id:''),'p'+id));
+  if(key!==null&&!visibleIds.has(key))menu.unshift(new Option(currentLabel()+(loaded?'　· 暂无记录':''),'p'+key));
+  if(!menu.length)menu.push(new Option(loaded?(useFilter?'没有匹配的广告组合':'当天暂无组合记录'):'等待读取',''));
+  fill('portfolio',menu,key===null?'':'p'+key,!ids.length);
+  childControls(cmp);
+  el('portfolio-id').textContent=group?'组 ID '+group:campaign?'活动 ID '+campaign:key===null?'':key?'组合 ID '+key:'未分配广告组合';
+  el('scope').textContent=loaded?(useFilter?'匹配 ':'可选 ')+ids.length+' 个组合':'正在读取';
+  const related=bindings.get(key);
+  el('rel').textContent=related?.size?'关联 '+related.size+' 个产品':(loaded&&reports.length&&key!==null?'暂无产品映射':'');
+  el('clear').disabled=!useFilter&&!campaign;
+  el('link').disabled=key===null||!visibleIds.has(key)||!!campaign&&!campaigns.has(campaign)||!!group&&!groups.has(group);
+}
+function pinnedURL(){
+  const url=new URL(location.href);
+  url.hash='';url.search='';url.searchParams.set('portfolio',key||'none');
+  if(campaign)url.searchParams.set('campaign',campaign);
+  if(group)url.searchParams.set('group',group);
+  return url;
+}
+function remember(){
+  if(demo)return;
+  const url=pinnedURL();
+  if(key===null)url.searchParams.delete('portfolio');
+  if(!followToday)url.searchParams.set('date',day);
+  try{history.replaceState(null,'',url.href)}catch{}
+}
+
+function drawChart(){
+  const k=Number(el('metric').value),chart=el('chart'),hint=el('hint');
+  const vals=lines.map(row=>row.values?.[k]??null),actual=vals.filter(v=>v!==null);
+  const low=Math.min(0,...actual),high=Math.max(0,...actual);
+  const ref=Math.max(1,high,-low),base=10**Math.floor(Math.log10(ref/4));
+  const step=Math.max(1,Math.ceil([1,2,2.5,5,10].map(x=>x*base).find(x=>x>=ref/4)||ref));
+  const upper=high?Math.ceil(high/step)*step:low?0:step*4,lower=Math.floor(low/step)*step;
+  const scale=x=>172*(upper-x)/(upper-lower);
+  replaceContent(chart,[]);hint.textContent='';
+  for(let v=lower;v<=upper+.00001;v+=step){
+    const guide=document.createElement('div'),tag=document.createElement('span');
+    guide.className='hr-guide'+(v===0?' zero':'');guide.style.top=scale(v)+'px';
+    tag.textContent=nice(v,k);guide.append(tag);chart.append(guide);
+  }
+  const bars=document.createElement('div');bars.className='hr-bars';bars.style.gridTemplateColumns='repeat('+lines.length+',minmax(0,1fr))';chart.append(bars);
+  let lastIndex=-1;
+  lines.forEach((r,i)=>{
+    const v=vals[i],b=document.createElement('button'),bar=document.createElement('i'),label=document.createElement('span');
+    b.type='button';b.className='hr-point';bar.className=v===null?'hr-miss':v<0?'hr-warn':'';
+    const height=v===null?3:Math.max(2,Math.abs(scale(v)-scale(0)));
+    bar.style.top=(v!=null&&v<0?scale(0):scale(0)-height)+'px';bar.style.height=height+'px';
+    label.textContent=r.label.slice(0,2)+(lines.length===25&&r.label==='01:00'?(r.zone==='PDT'?'a':'b'):'');
+    const title=r.label+' '+r.zone+' · '+(v==null?r.status:el('metric').selectedOptions[0].textContent+' '+nice(v,k));
+    b.setAttribute('aria-label',title);b.title=title;b.append(bar,label);bars.append(b);
+    function mark(){hint.textContent=title;for(const node of bars.children)node.classList.toggle('hr-focus',node===b)}
+    b.onmouseenter=mark;b.onfocus=mark;b.onclick=()=>{
+      mark();const tr=el('rows').children[i];if(!tr)return;
+      for(const node of el('rows').children)node.classList.toggle('hr-picked',node===tr);
+      tr.scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+    if(v!==null)lastIndex=i;
+  });
+  if(lastIndex>=0)bars.children[lastIndex].onmouseenter();
+  else hint.textContent=mode==='diff'?'等待相邻两次有效记录':'暂无可用记录';
+}
+function draw(){
+  const diff=mode==='diff',name=diff?'相邻变化':'当日累计';
+  lines=timeline(day,scopedReports(),selected(),mode);
+  const latest=[...lines].reverse().find(x=>x.item),v=latest?.total,extra=derived(v);
+  el('current').textContent=key===null?'':' · '+fullPath();
+  el('cut').textContent=day+' · '+(latest?'最新请求 '+dateLabel(latest.item.requested,day)+' · 收到 '+dateLabel(latest.item.captured,day):'暂无快照');
+  const stats=[['广告花费',2,'CPC',4],['广告销售额',4,'ROAS',9],['广告订单',3,'转化率',7],['曝光量',0,'点击率',2],['点击量',1,'ACOS',8]];
+  el('stats').innerHTML=stats.map(([label,j,sub,k])=>'<div class="hr-stat"><span>'+label+'</span><b>'+nice(v?.[j],j)+'</b><small>'+sub+'　'+format(extra[k],kinds[k])+'</small></div>').join('');
+  el('diff').setAttribute('aria-pressed',String(diff));el('total').setAttribute('aria-pressed',String(!diff));
+  el('desc').textContent=diff?'按请求小时展示两次累计值之差，可能含延迟回传。首份、缺采和跨时返回不计算差值。':'每小时展示从美西当天 00:00 起的报表累计值。请勿将各小时相加。';
+  el('key').textContent=name;
+  el('table-title').textContent='小时明细 · '+name;
+  el('coverage').textContent=day+'　已记录 '+lines.filter(t=>t.total).length+' / '+lines.length+' 小时　可显示 '+lines.filter(t=>t.values).length+' 个小时';
+  const ready=loaded&&!busy;
+  el('message').textContent=issue||(busy?'正在读取广告组合数据…':!reports.length?'当天尚无快照。安装后从首次采集开始记录，过去未采集的小时无法补算。':key===null&&(operator||product)?'当天没有符合筛选条件的组合，请清空筛选或更换日期。':!lines.some(x=>x.total)?'当前层级当天没有记录，请切换筛选项或日期。':!v?'最新报表中无匹配数据。累计卡片显示「—」，下方保留此前记录。':diff&&!lines.some(x=>x.values)?'已收到报表，等待同日相邻两次有效记录。可切换到「当日累计」查看已收到的数据。':'');
+  el('export').disabled=!ready||!lines.some(t=>t.total)||!!issue;el('reload').disabled=busy;
+  el('rows').innerHTML=lines.map(t=>'<tr><td>'+t.label+' '+t.zone+'</td><td>'+dateLabel(t.item?.captured,day)+'</td><td><span class="hr-tag '+t.tone+'">'+(!t.item&&!loaded?(busy?'读取中':'未读取'):t.status)+'</span></td>'+derived(t.values).map((m,j)=>'<td class="'+(m==null?'hr-dash':m<0?'hr-negative':'')+'">'+format(m,kinds[j])+'</td>').join('')+'</tr>').join('');
+  drawChart();
+}
+function csv(){
+  if(el('export').disabled)return;
+  const quote=x=>{let s=String(x??'');if(typeof x==='string'&&/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const name=mode==='diff'?'相邻变化':'当日累计';
+  const file=[['美西日期','请求小时','时区','请求时间 UTC','收到时间 UTC','广告组合 ID','广告组合名称','广告活动 ID','广告活动名称','广告组 ID','广告组名称','统计范围','口径','状态','曝光量','点击量','点击率 (%)','花费 (USD)','CPC (USD)','订单','广告销售额 (USD)','转化率 (%)','ACOS (%)','ROAS','备注']];
+  for(const r of lines){
+    const values=derived(r.values).map((x,i)=>x==null?'':kinds[i]==='money'?Number((x/100).toFixed(2)):kinds[i]==='pct'?Number((x*100).toFixed(2)):Number(x.toFixed(2)));
+    const row=r.item?.rows.find(selected());
+    file.push([day,r.label,r.zone,r.item?.requested||'',r.item?.captured||'',key?'ID '+key:'未分配',row?.[1]||currentLabel(),campaign?'ID '+campaign:'',campaign?campaignLabel():'',group?'ID '+group:'',group?groupLabel():'',scopeLabel()+'（含全部产品）',name,r.status,...values,mode==='diff'?'相邻快照变化，可能含延迟回传或修正':'当日累计，各小时不可相加']);
+  }
+  const blob=new Blob(['\uFEFF'+file.map(row=>row.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=(demo?'演示-':'')+'SP-组合-'+(key||'未分配')+(campaign?'-活动-'+campaign:'')+(group?'-组-'+group:'')+'-'+day+'-'+name+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+async function load(){
+  const id=++serial;ctrl?.abort();ctrl=new AbortController();
+  const next=el('date').value,now=parts(Date.now()).day;
+  el('date').max=now;
+  if(!next||next>now||!el('date').validity.valid){el('date').value=day||now;busy=false;issue='请选择有效的美西日期，最晚可以选今天。';draw();return}
+  el('next').disabled=next>=now;el('today').disabled=next===now;
+  if(next!==day){day=next;reports=[];loaded=false;controls()}
+  busy=true;issue='';draw();
+  try{
+    const data=await window.MCPortfolioSource.read(day,ctrl.signal);
+    if(id!==serial||!active)return;
+    reports=validate(day,data);loaded=true;controls();if(operator||product)remember();
+  }catch(err){
+    if(id!==serial||!active)return;
+    if(err?.sessionExpired){hide();window.MCPortfolioSource.login(err.message);return}
+    issue=(loaded?'刷新失败，仍显示上次读取的记录。':'分时数据读取失败。')+(err?.message||'请稍后重试。');
+  }finally{if(id===serial&&active){busy=false;draw()}}
+}
+function jump(n){el('date').value=n?shift(day,n):parts(Date.now()).day;followToday=el('date').value===parts(Date.now()).day;load();remember()}
+el('prev').onclick=()=>jump(-1);el('next').onclick=()=>jump(1);el('today').onclick=()=>jump(0);
+el('date').onchange=()=>{followToday=el('date').value===parts(Date.now()).day;load();remember()};
+el('reload').onclick=load;el('export').onclick=csv;
+el('metric').onchange=drawChart;
+el('diff').onclick=()=>{mode='diff';draw()};el('total').onclick=()=>{mode='total';draw()};
+function findPortfolio(){
+  clearChildren();controls('filter');draw();remember();
+}
+el('op').onchange=()=>{
+  operator=el('op').value;
+  if(product&&operator&&JSON.parse(product)[0]!==operator)product='';
+  findPortfolio();
+};
+el('product').onchange=()=>{product=el('product').value;findPortfolio()};
+el('clear').onclick=()=>{operator='';product='';findPortfolio()};
+el('portfolio').onchange=()=>{
+  const value=el('portfolio').value;
+  if(!value.startsWith('p')||!visibleIds.has(value.slice(1)))return;
+  clearChildren();key=value.slice(1);pinnedName=labels.get(key);controls();draw();remember();
+};
+el('campaign').onchange=()=>{
+  const value=el('campaign').value;
+  if(value&&(!value.startsWith('c')||!campaigns.has(value.slice(1))))return;
+  campaign=value.slice(1);group='';controls();draw();remember();
+};
+el('group').onchange=()=>{
+  const value=el('group').value;
+  if(!campaign||value&&(!value.startsWith('g')||!groups.has(value.slice(1))))return;
+  group=value.slice(1);controls();draw();remember();
+};
+el('link').onclick=async()=>{
+  if(key===null||demo)return;
+  const href=pinnedURL().href;
+  let msg='已复制当前层级链接，打开时默认显示美西今天。';
+  try{await navigator.clipboard.writeText(href)}catch{msg='请复制此链接　'+href}
+  el('toast').textContent=msg;el('toast').hidden=false;clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el('toast').hidden=true,4500);
+};
+function tick(){
+  if(document.hidden||busy||!active)return;
+  const today=parts(Date.now()).day;
+  el('date').max=today;
+  if(followToday&&day!==today){el('date').value=today;load();remember();return}
+  if(day!==today&&loaded&&!issue&&day<shift(today,-1))return;
+  const last=reports[reports.length-1];
+  if(last&&Date.parse(last.slot)===Math.floor(Date.now()/H)*H&&!issue)return;
+  load();
+}
+function show(){
+  if(active)return;
+  active=true;panel.hidden=false;
+  const today=parts(Date.now()).day, date=params.get('date');
+  if(!day){
+    const valid=date&&/^20\d\d-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))&&shift(date,0)===date&&date<=today;
+    el('date').value=valid?date:demo?shift(today,-1):today;
+    followToday=el('date').value===today&&!valid;
+  }
+  load();
+  timer=setInterval(tick,300000);
+}
+function hide(){
+  active=false;serial++;ctrl?.abort();clearInterval(timer);clearTimeout(toastTimer);panel.hidden=true;busy=false;
+  reports=[];lines=[];loaded=false;issue='';const wanted=new URLSearchParams(location.search).get('portfolio');
+  key=wanted==='none'?'':/^[1-9]\d{0,29}$/.test(wanted||'')?wanted:null;
+  readPath(new URLSearchParams(location.search));campaigns.clear();groups.clear();pinnedName='';labels.clear();operator='';product='';visibleIds.clear();
+  el('toast').hidden=true;el('toast').textContent='';el('current').textContent='';el('portfolio-id').textContent='';
+  for(const id of ['stats','rows','op','product','portfolio','campaign','group','chart','hint','cut','coverage','rel','scope'])el(id).textContent='';
+}
+document.addEventListener('visibilitychange',tick);
+return {show,hide};
+})();
+
+</script>
+<script>
+(()=>{
+'use strict';
+const id=name=>document.getElementById(name),panel=window.MCAdHourPanel;
+const project='https://peykqsnlistkhrqsiulx.supabase.co';
+const cfg=window.KB_CONFIG,auth=window.KBAuth;
+let account='',generation=0,starting=false;
+function login(msg){
+  generation++;account='';panel.hide();id('account').textContent='';id('sign-out').hidden=true;
+  id('login-status').textContent=msg||'请先登录工作台';
+  id('signin').hidden=false;
+}
+async function session(){
+  let clock;
+  const stop=new Promise((_,reject)=>{clock=setTimeout(()=>reject(Error('登录验证超时，请重试。')),20000)});
+  try{return await Promise.race([auth.getValidSession(),stop])}finally{clearTimeout(clock)}
+}
+function expired(message){return Object.assign(new Error(message),{sessionExpired:true})}
+function check(user){
+  if(!account||!user?.session?.access_token||user.user?.id!==account)throw expired('登录状态已变化，请重新登录。');
+}
+async function start(){
+  if(starting)return;
+  starting=true;const run=++generation;
+  try{
+    if(!auth||!cfg||cfg.SUPABASE_URL?.replace(/\/$/,'')!==project||!cfg.SUPABASE_PUBLISHABLE_KEY){
+      login('请确认本站原有的登录和配置文件可用。');return;
+    }
+    const user=await session();
+    if(run!==generation)return;
+    if(!user?.user?.id||!user.session?.access_token){login();return}
+    account=user.user.id;id('account').textContent=user.user.email||'';
+    id('sign-out').hidden=false;id('signin').hidden=true;panel.show();
+  }catch(e){if(run===generation)login('登录验证失败，请重试。')}
+  finally{starting=false}
+}
+async function read(day,signal){
+  const timed=new AbortController(),abort=()=>timed.abort();
+  const timeout=setTimeout(abort,45000);
+  if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});
+  try{
+    const user=await session();
+    check(user);
+    const res=await fetch(project+'/rest/v1/rpc/mc_ads_portfolio_read',{
+      method:'POST',cache:'no-store',redirect:'error',signal:timed.signal,
+      headers:{'Content-Type':'application/json',apikey:cfg.SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+user.session.access_token},
+      body:JSON.stringify({p_day:day})
+    });
+    check(user);
+    if(res.status===401||res.status===403)throw expired(res.status===403?'该账号没有 MC 美国站广告看板权限。':'请重新登录工作台。');
+    if(res.status===404)throw Error('请先安装广告组合分时数据库更新。');
+    if(!res.ok)throw Error('服务器暂时不可用，请稍后再试。');
+    const data=await res.json();
+    check(user);
+    if(data?.day!==day||!Array.isArray(data.items))throw Error('日期或报表格式不符。');
+    return data.items;
+  }catch(e){
+    if(timed.signal.aborted&&!signal.aborted)throw Error('读取超时，请稍后再试。');
+    if(e instanceof TypeError||e instanceof SyntaxError)throw Error('网络或报表格式异常，请刷新。');
+    throw e;
+  }finally{clearTimeout(timeout);signal.removeEventListener('abort',abort)}
+}
+window.MCPortfolioSource=Object.freeze({read,login});
+id('retry-login').onclick=start;
+id('sign-out').onclick=async()=>{login();try{await auth.logout()}finally{location.replace('../index.html')}};
+window.addEventListener('storage',e=>{
+  if(e.key===null||e.key===cfg?.SESSION_KEY){
+    if(!e.newValue){login();return}
+    let next;
+    try{next=JSON.parse(e.newValue)}catch{login();return}
+    if(!account||next?.user?.id!==account){login();start()}
+  }
+});
+window.addEventListener('pagehide',()=>login());
+window.addEventListener('pageshow',e=>{if(e.persisted)start()});
+start();
+})();
+
+</script>
+</body></html>
