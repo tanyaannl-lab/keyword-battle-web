@@ -84,8 +84,10 @@ html[data-hier-demo="true"] .hero{background:linear-gradient(106deg,#24374b,#345
 .attr-navigation{display:flex;align-items:center;gap:12px;margin:16px 0 0;color:#486156;font-size:14px}.attr-navigation select{max-width:min(100%,540px)}.attr-navigation[hidden]{display:none}
 .attr-table .attr-text{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:8em;max-width:33ch}button.attr-root-link{border:0;background:none;padding:3px 0;text-align:left;font:inherit}.attr-table th{white-space:normal;line-height:1.35}.attr-table td:not(.attr-text){white-space:nowrap}.attr-summary{padding:0 22px 12px}.attr-tools{padding-top:6px;padding-bottom:12px}.attr-controls{padding:10px 22px}#review-attributes .hier-desc{white-space:normal}
 @media(max-width:600px){.attr-navigation{flex-wrap:wrap;gap:5px}.attr-navigation select{width:100%}.attr-controls,.attr-summary{padding-left:12px;padding-right:12px}}
-.scope-efficiency{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:10px 0 0;padding:12px 0;background:#f2f7f4;border:1px solid var(--line);border-radius:10px}.scope-efficiency>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 clamp(10px,2.2vw,30px)}.scope-efficiency>div+div{border-left:1px solid #cdded3}.scope-efficiency dt{color:#3a594d;font-size:14px}.scope-efficiency dd{margin:0;color:#204d3a;font-size:clamp(18px,2vw,25px);font-weight:650;font-variant-numeric:tabular-nums;line-height:1}
-@media(max-width:640px){.scope-efficiency>div{align-items:flex-start;flex-direction:column;gap:5px}.scope-efficiency dt{font-size:13px}}
+.scope-efficiency{display:grid;grid-template-columns:1.15fr 1.28fr 1fr 1fr 1fr;gap:0;margin:10px 0 0;padding:12px 0;background:#f2f7f4;border:1px solid var(--line);border-radius:10px}.scope-efficiency>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 clamp(10px,1.3vw,22px);white-space:nowrap}.scope-efficiency dd{letter-spacing:-.015em}.scope-efficiency>div+div{border-left:1px solid #cdded3}.scope-efficiency dt{color:#3a594d;font-size:14px}.scope-efficiency dd{margin:0;color:#204d3a;font-size:clamp(18px,2vw,25px);font-weight:650;font-variant-numeric:tabular-nums;line-height:1}
+@media(max-width:1110px){.scope-efficiency>div{align-items:flex-start;flex-direction:column;gap:6px}.scope-efficiency dt{font-size:13px}.scope-efficiency dd{font-size:clamp(16px,2.35vw,23px)}}
+@media(max-width:720px){.scope-efficiency{grid-template-columns:repeat(6,minmax(0,1fr));padding:0}.scope-efficiency>div{grid-column:span 2;padding:10px 12px}.scope-efficiency>div:nth-child(-n+2){grid-column:span 3;border-bottom:1px solid #dbe8df}.scope-efficiency>div:nth-child(3){border-left:0}.scope-efficiency dd{font-size:clamp(16px,4.6vw,21px)}}
+@media(max-width:385px){.scope-efficiency>div{padding:9px 6px}.scope-efficiency dd{font-size:15px}}
 #review-placements .pl-campaign-table{width:100%;min-width:875px;border-collapse:separate;border-spacing:0;table-layout:auto;font-variant-numeric:tabular-nums}
 .pl-campaign-table>thead>tr>th{background:#f5f8fa;color:#526779;white-space:nowrap}
 .pl-campaign-table>thead>tr>th:first-child{min-width:210px}
@@ -462,7 +464,7 @@ body.aba-active :is(.calendar,.review-filters label[for="filter-time"],#hd-start
 <section id="overview" aria-labelledby="overview-title"><div class="section-line"><div class="title-wrap"><h2 id="overview-title">投放概览</h2><span class="section-info date-context" id="period" aria-live="polite"></span></div>
 <div class="segment filters" id="ranges" role="group" aria-label="筛选数据范围"><button data-range="week" aria-pressed="true">全周</button><button data-range="work" aria-pressed="false">工作日</button><button data-range="end" aria-pressed="false">周末</button></div></div>
 <div id="kpis" class="kpis" data-performance></div>
-<dl class="scope-efficiency" data-performance aria-label="当前层级的投放效率"><div><dt>点击率</dt><dd id="scope-ctr">—</dd></div><div><dt>转化率</dt><dd id="scope-cvr">—</dd></div><div><dt>ROAS</dt><dd id="scope-roas">—</dd></div></dl></section>
+<dl class="scope-efficiency" data-performance aria-label="当前范围的投放总量与效率"><div><dt>总点击量</dt><dd id="scope-clicks">—</dd></div><div><dt>总展示量</dt><dd id="scope-impressions">—</dd></div><div><dt>点击率</dt><dd id="scope-ctr">—</dd></div><div><dt>转化率</dt><dd id="scope-cvr">—</dd></div><div><dt>ROAS</dt><dd id="scope-roas">—</dd></div></dl></section>
 <section id="hier-empty" class="hier-pending" aria-labelledby="hier-empty-title" hidden><div class="pending-mark" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 3.5v17h17M7 15l4-4m4 1 4-5"/><circle cx="13" cy="10" r="1.5"/></svg></div><div><h2 id="hier-empty-title">该层级的投放数据待接入</h2><p>接入对应广告报表后，这里可查看当前范围的花费、销售额、订单及每日趋势。</p></div></section>
 <div class="grid2" data-performance><section class="panel" aria-labelledby="trend-heading"><div class="panel-head"><h2 id="trend-heading">每日投放趋势</h2><span class="section-info">指标可多选</span></div>
 <div class="smallseg metric-picker" id="modes" role="group" aria-label="选择趋势指标，可多选">
@@ -1094,12 +1096,12 @@ function actualHierarchyNodes(){
   let unmapped;
   if(ACTUAL_META.unmatchedSkus){
     const operator=add('operator-unmapped','operator','未匹配目录',store.id,{
-      title:'未匹配目录的广告',unmapped:true,description:ACTUAL_META.unmatchedSkus+' 个卖家 SKU',
+      title:'未匹配目录的广告',unmapped:true,description:(ACTUAL_META.unmatchedSkusLowerBound?'至少 ':'')+ACTUAL_META.unmatchedSkus+' 个卖家 SKU',
       scopeLine:'MC 美国站 · 卖家 SKU 待核对',coverage:'本组广告已计入店铺合计，归属待产品目录确认。'
     });
     unmapped=add('product-unmapped','product','未匹配目录的 SKU',operator.id,{
-      unmapped:true,description:ACTUAL_META.unmatchedSkus+' 个卖家 SKU',
-      scopeLine:'SP 推广商品日报 · '+ACTUAL_META.unmatchedSkus+' 个卖家 SKU',coverage:'按报表保留这些 SKU 的实际广告表现。'
+      unmapped:true,description:(ACTUAL_META.unmatchedSkusLowerBound?'至少 ':'')+ACTUAL_META.unmatchedSkus+' 个卖家 SKU',
+      scopeLine:'SP 推广商品日报 · '+(ACTUAL_META.unmatchedSkusLowerBound?'至少 ':'')+ACTUAL_META.unmatchedSkus+' 个卖家 SKU',coverage:'按报表保留这些 SKU 的实际广告表现。'
     });
   }
   const metricKeys=['costC','adSalesC','adOrders','clicks','impressions'];
@@ -7806,6 +7808,9 @@ function render(){
   window.mcCampaignFilterUI?.refresh();
   updateSourceNotes(view);
   document.querySelectorAll('[data-performance]').forEach(el=>{el.hidden=!rows.length;});
+  if(!rows.length){
+    for(const field of ['clicks','impressions','ctr','cvr','roas'])$('scope-'+field).textContent='—';
+  }
   $('hier-empty').hidden=Boolean(rows.length);
   $('hier-empty-title').textContent=mcProjectedIds!==null?'没有符合条件的推广商品记录':'该层级的投放数据待接入';
   $('hier-empty').querySelector('p').textContent=mcProjectedIds!==null?'可调整活动条件或统计日期。':'接入对应广告报表后，这里可查看当前范围的花费、销售额、订单及每日趋势。';
@@ -7845,6 +7850,8 @@ function render(){
   if(view.kind==='adgroup'||view.kind==='keyword')syncHierarchyDraftControls();
   if(!rows.length)return;
   const t=totals(rows);
+  $('scope-clicks').textContent=countText(t.clicks);
+  $('scope-impressions').textContent=countText(t.impressions);
   $('scope-ctr').textContent=pct(t.clicks,t.impressions);
   $('scope-cvr').textContent=pct(t.adOrders,t.clicks);
   $('scope-roas').textContent=roas(t);
