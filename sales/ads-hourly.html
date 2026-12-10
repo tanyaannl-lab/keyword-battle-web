@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>广告分时数据 · MC 美国站</title>
-<meta name="application-version" content="MC-ads-hourly-v10">
+<meta name="application-version" content="MC-ads-hourly-v11">
 <style>*{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:#f4f7f5;color:#173731;margin:0;font:14px/1.55 "Microsoft Yahei","PingFang SC",system-ui,sans-serif}
@@ -224,6 +224,14 @@ header.bar{background:#fff;border-bottom:1px solid #dce7e2}
 #page-hourly #v7-hour-pick{margin-left:0}
 #page-hourly .v7-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+
+#page-hourly .v11-units{display:inline-block;font-size:12px;padding:5px 10px;border-radius:6px;color:#315f52;background:#eef6f1}
+#page-hourly .v9-head .v11-units{margin-left:0}
+#page-hourly .v9-read .v9-change,#page-hourly .v9-read .v9-compare td:last-child{white-space:nowrap}
+@media(max-width:690px){
+#page-hourly .v9-axes{grid-template-columns:1fr auto 1fr;line-height:1.3}
+#page-hourly .v9-axes b{max-width:148px;text-align:center}
+}
 #page-hourly .v8-tools,#page-hourly .v8-note,#page-hourly .v8-head,#page-hourly .v8-legend{display:flex;align-items:center;flex-wrap:wrap}
 #page-hourly .v8-tools{margin:6px 0 12px;gap:6px 12px}
 #page-hourly .v8-tools>span{font-size:12px;color:#537067;margin-left:10px}
@@ -399,7 +407,7 @@ header.bar{background:#fff;border-bottom:1px solid #dce7e2}
   <div id="hr-stats"></div>
   <section class="hr-box hr-plot">
     <div class="hr-row">
-      <div class="hr-actions"><h3>分时趋势</h3><select id="hr-metric" aria-label="趋势指标"><option value="2">广告花费</option><option value="0">曝光量</option><option value="1">点击量</option><option value="3">广告订单</option><option value="4">广告销售额</option></select></div>
+      <div class="hr-actions"><h3>分时趋势</h3><select id="hr-metric" aria-label="趋势指标"><option value="2">广告花费</option><option value="0">曝光量</option><option value="1">点击量</option><option value="3">广告订单</option><option value="4">广告销售额</option><option value="5">转化率</option><option value="6">ACOS</option><option value="7">ROAS</option><option value="8">CPC</option></select></div>
       <div class="hr-switch" role="group" aria-label="趋势和明细的统计方式"><button type="button" id="hr-diff" aria-pressed="true">相邻变化</button><button type="button" id="hr-total" aria-pressed="false">当日累计</button><button id="hr-week" type="button" aria-pressed="false">近7天</button></div>
     </div>
     <div id="hr-desc" class="hr-note"></div>
@@ -414,7 +422,7 @@ header.bar{background:#fff;border-bottom:1px solid #dce7e2}
     <div class="hr-scroll" id="hr-week-scroll" tabindex="0" aria-label="按美西时间对比七天的同一小时" hidden>
       <table id="hr-week-table" aria-labelledby="hr-table-title"></table>
     </div>
-    <details><summary>查看时间与计算口径</summary><p>变化合计只加总同日相邻的有效变化，含负向修正，不含首份基准和缺失时段，因此可能与上方当日累计不同。合计行的比率按合计后的基础数据重算。当日累计模式仅取最后一份有效记录。</p><p>近 7 天以统计日期为截止日。图表和明细按同一组合、活动或广告组的 ID 对齐，横向比较七天同一美西小时的变化。上方卡片及下方明细统计七天内所有可比时段。小时行显示七天相同时段的合计，收到报表一列显示收报天数，点开可看每天的收报时间和数值。比率根据合计数重算。图内选择只改变趋势图。固定小时模式按美西时间分段，每段展示同一个请求小时在 7 天里的相邻变化，折线只连接连续有效的日期。不同小时共用纵轴刻度，横轴按日期从早到晚排列。实际值模式下，花费和销售额共用美元刻度，数量指标按图例使用对应的纵轴。相对峰值模式按每个指标在所选日期和小时内最大绝对值计算百分比，不同日期共用该指标的峰值。下方读数和差额始终使用原值。日期对比以截止日为基准，各天采用相同刻度，每条线为同一指标每天的小时变化。鼠标所指小时的差额为基准日减去对比日，变化率以对比日为分母。对比日为零或负数时不算变化率。共同小时合计只包含所有选中日期均有有效数据的小时。按小时汇总所选日期，按日期汇总所选时段。跨夜选择涵盖每个所选日期内从开始小时至 23 时及 0 时至结束小时的记录。无可比记录时显示「—」。近 7 天固定展示 24 个时段，夏令时结束日两次 01:00 的有效变化合并到同一行，开始日跳过的 02:00 留空。</p><p>按当天推广商品和产品目录的对应关系查找广告组合，同一组合关联多个产品时只列一次。运营和产品只用于定位组合。默认包含整个组合，选中活动后只统计该活动，选中广告组后只统计该组。旧记录没有对应明细时显示「—」。以请求报表的美西小时记录当日累计值，收到时间为服务器读到结果的时间。相邻变化等于本次累计减去上次累计，可能包含延迟归因和修正，不能视为该小时实际发生的投放。每日首份有效记录只作基准，跨小时返回、缺采或无匹配的前后两次不计算差值。负数保留，含负向修正的差值不计算比率。</p><p>点击率 = 点击量 ÷ 曝光量，CPC = 花费 ÷ 点击量，转化率 = 订单 ÷ 点击量，ACOS = 花费 ÷ 广告销售额，ROAS = 广告销售额 ÷ 花费。分母为零或无数据时显示「—」。金额单位为美元。夏令时切换日按实际小时数展示。</p></details>
+    <details><summary>查看时间与计算口径</summary><p>变化合计只加总同日相邻的有效变化，含负向修正，不含首份基准和缺失时段，因此可能与上方当日累计不同。合计行的比率按合计后的基础数据重算。当日累计模式仅取最后一份有效记录。</p><p>近 7 天以统计日期为截止日。图表和明细按同一组合、活动或广告组的 ID 对齐，横向比较七天同一美西小时的变化。上方卡片及下方明细统计七天内所有可比时段。小时行显示七天相同时段的合计，收到报表一列显示收报天数，点开可看每天的收报时间和数值。比率根据合计数重算。图内选择只改变趋势图。固定小时模式按美西时间分段，每段展示同一个请求小时在 7 天里的相邻变化，折线只连接连续有效的日期。不同小时共用纵轴刻度，横轴按日期从早到晚排列。实际值模式下，花费和销售额共用美元刻度，数量指标按图例使用对应的纵轴。相对峰值模式按每个指标在所选日期和小时内最大绝对值计算百分比，不同日期共用该指标的峰值。下方读数和差额始终使用原值。日期对比以截止日为基准，各天采用相同刻度，每条线为同一指标每天的小时变化。鼠标所指小时的差额为基准日减去对比日，变化率以对比日为分母。对比日为零或负数时不算变化率。共同小时合计只包含所有选中日期均有有效数据的小时。按小时汇总所选日期，按日期汇总所选时段。跨夜选择涵盖每个所选日期内从开始小时至 23 时及 0 时至结束小时的记录。无可比记录时显示「—」。近 7 天固定展示 24 个时段，夏令时结束日两次 01:00 的有效变化合并到同一行，开始日跳过的 02:00 留空。</p><p>按当天推广商品和产品目录的对应关系查找广告组合，同一组合关联多个产品时只列一次。运营和产品只用于定位组合。默认包含整个组合，选中活动后只统计该活动，选中广告组后只统计该组。旧记录没有对应明细时显示「—」。以请求报表的美西小时记录当日累计值，收到时间为服务器读到结果的时间。相邻变化等于本次累计减去上次累计，可能包含延迟归因和修正，不能视为该小时实际发生的投放。每日首份有效记录只作基准，跨小时返回、缺采或无匹配的前后两次不计算差值。负数保留，含负向修正的差值不计算比率。</p><p>点击率 = 点击量 ÷ 曝光量，CPC = 花费 ÷ 点击量，转化率 = 订单 ÷ 点击量，ACOS = 花费 ÷ 广告销售额，ROAS = 广告销售额 ÷ 花费。分母为零或无数据时显示「—」。近 7 天的转化率、ACOS、ROAS 和 CPC 均由所选范围的基础数据汇总后计算。相邻变化以两次累计数据之差计算各项比率。当日累计按每次报表的累计数据计算。金额单位为美元。夏令时切换日按实际小时数展示。</p></details>
   </section>
 </section>
 </main><noscript>请开启 JavaScript 后重新载入本页。</noscript>
@@ -474,7 +482,58 @@ function timeline(day,reports,predicate,mode,now=Date.now()){
 const el=id=>document.getElementById('hr-'+id);
 const number=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
 const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
-const nice=(value,k)=>value==null?'—':k===2||k===4?currency.format(value/100):number.format(value);
+// Chart keys 0–4 reference the five source values. Ratios use the same
+// calculation as the table, only after accumulating the underlying values.
+const chartColumns=[0,1,3,5,6,7,8,9,4];
+function metricValue(values,k){
+  if(!values)return null;
+  return k<5?values[k]:derived(values)[chartColumns[k]];
+}
+function nice(value,k){
+  return format(value,kinds[chartColumns[k]]);
+}
+const isPercent=k=>k===5||k===6;
+function differenceLabel(v,k){
+  if(v==null)return '—';
+  return isPercent(k)?(100*v).toFixed(2)+' 个百分点':nice(v,k);
+}
+function metricUnit(k){
+  return k===2||k===4?'usd':k===8?'cpc':isPercent(k)?'pct':k===7?'roas':'count';
+}
+function axisTitle(unit,keys){
+  switch(unit){
+    case 'usd':return '金额 (USD)';
+    case 'cpc':return 'CPC (USD)';
+    case 'pct':return keys.length===1?keys[0].name+' (%)':'转化率 / ACOS (%)';
+    case 'roas':return 'ROAS (×)';
+    case 'relative':return '相对峰值 (%)';
+    default:return keys.map(m=>m.name).join(' / ');
+  }
+}
+function niceStep(size,integer){
+  if(!size)return 1;
+  const power=10**Math.floor(Math.log10(size));
+  const step=power*([1,1.2,1.5,2,2.5,3,4,5,6,7,8,9,10].find(x=>x*power>=size)||10);
+  return integer?Math.max(1,Math.ceil(step)):Number(step.toPrecision(10));
+}
+function tickText(unit,v){
+  const compact=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:Math.abs(n)<0.01?6:3}).format(n);
+  if(unit==='pct')return compact(v*100)+'%';
+  if(unit==='relative')return compact(v)+'%';
+  if(unit==='roas')return compact(v)+'×';
+  if(unit==='usd'||unit==='cpc')return (v<0?'−':'')+'$'+compact(Math.abs(v)/100);
+  return number.format(v);
+}
+function metricControls(metrics,relative,forced){
+  if(metrics.length<=1)return '';
+  if(forced)return '<span class="v11-units" title="所选指标超过两种刻度，减少指标可切换到实际值">多种刻度 · 相对峰值</span>';
+  return '<div class="v7-tabs"><button type="button" data-scale="actual" aria-pressed="'+!relative+'">实际值</button><button type="button" data-scale="relative" aria-pressed="'+relative+'">相对峰值</button></div>';
+}
+function metricNote(metrics,comparison=false){
+  if(!metrics.some(m=>m.k>=5))return '';
+  return ' 汇总时先合计基础数据，再计算各项比率。分母为零或含负向修正的单点显示「—」。'+(comparison&&metrics.some(m=>isPercent(m.k))?'百分比指标的差额以百分点表示。':'');
+}
+
 const format=(v,kind)=>v==null?'—':kind==='pct'?(v*100).toFixed(2)+'%':kind==='roas'?v.toFixed(2)+'×':kind==='money'?currency.format(v/100):number.format(v);
 const kinds=['count','count','pct','money','money','count','money','pct','pct','roas'];
 function derived(v){
@@ -653,17 +712,17 @@ function remember(){
 
 function drawChart(){
   const k=Number(el('metric').value),chart=el('chart'),hint=el('hint');
-  const vals=lines.map(row=>row.values?.[k]??null),actual=vals.filter(v=>v!==null);
+  const vals=lines.map(row=>metricValue(row.values,k)),actual=vals.filter(v=>v!==null);
   const low=Math.min(0,...actual),high=Math.max(0,...actual);
-  const ref=Math.max(1,high,-low),base=10**Math.floor(Math.log10(ref/4));
-  const step=Math.max(1,Math.ceil([1,2,2.5,5,10].map(x=>x*base).find(x=>x>=ref/4)||ref));
+  const ref=Math.max(high,-low)||(k===8?100:1);
+  const step=niceStep(ref/4,k<5);
   const upper=high?Math.ceil(high/step)*step:low?0:step*4,lower=Math.floor(low/step)*step;
   const scale=x=>172*(upper-x)/(upper-lower);
   replaceContent(chart,[]);hint.textContent='';
-  for(let v=lower;v<=upper+.00001;v+=step){
+  for(let j=0;j<=Math.round((upper-lower)/step);j++){const v=lower+j*step;
     const guide=document.createElement('div'),tag=document.createElement('span');
     guide.className='hr-guide'+(v===0?' zero':'');guide.style.top=scale(v)+'px';
-    tag.textContent=nice(v,k);guide.append(tag);chart.append(guide);
+    tag.textContent=k>=5?tickText(metricUnit(k),v):nice(v,k);guide.append(tag);chart.append(guide);
   }
   const bars=document.createElement('div');bars.className='hr-bars';bars.style.gridTemplateColumns='repeat('+lines.length+',minmax(0,1fr))';chart.append(bars);
   let lastIndex=-1;
@@ -673,7 +732,7 @@ function drawChart(){
     const height=v===null?3:Math.max(2,Math.abs(scale(v)-scale(0)));
     bar.style.top=(v!=null&&v<0?scale(0):scale(0)-height)+'px';bar.style.height=height+'px';
     label.textContent=r.label.slice(0,2)+(lines.length===25&&r.label==='01:00'?(r.zone==='PDT'?'a':'b'):'');
-    const title=r.label+' '+r.zone+' · '+(v==null?r.status:el('metric').selectedOptions[0].textContent+' '+nice(v,k));
+    const title=r.label+' '+r.zone+' · '+(v==null&&!r.values?r.status:el('metric').selectedOptions[0].textContent+' '+nice(v,k)+(v==null?(r.values.some(x=>x<0)?'（负向修正）':'（分母为零）'):''));
     b.setAttribute('aria-label',title);b.title=title;b.append(bar,label);bars.append(b);
     function mark(){hint.textContent=title;for(const node of bars.children)node.classList.toggle('hr-focus',node===b)}
     b.onmouseenter=mark;b.onfocus=mark;b.onclick=()=>{
@@ -684,7 +743,7 @@ function drawChart(){
     if(v!==null)lastIndex=i;
   });
   if(lastIndex>=0)bars.children[lastIndex].onmouseenter();
-  else hint.textContent=mode==='diff'?'等待相邻两次有效记录':'暂无可用记录';
+  else hint.textContent=k>=5&&lines.some(r=>r.values)?'暂无可计算的'+metricLabel():mode==='diff'?'等待相邻两次有效记录':'暂无可用记录';
 }
 // Chart preferences are independent of the fixed seven-day table.
 let chartPrefs=null;
@@ -693,7 +752,11 @@ const v7Metrics=[
   {k:0,name:'曝光量',color:'#426abb'},
   {k:1,name:'点击量',color:'#8b5aaf'},
   {k:3,name:'广告订单',color:'#ae4964'},
-  {k:4,name:'广告销售额',color:'#bf681b'}
+  {k:4,name:'广告销售额',color:'#bf681b'},
+  {k:5,name:'转化率',color:'#007f9c'},
+  {k:6,name:'ACOS',color:'#be4230'},
+  {k:7,name:'ROAS',color:'#5565cf'},
+  {k:8,name:'CPC',color:'#717c24'}
 ];
 const v7Hours=Array.from({length:24},(_,i)=>i);
 const hh=i=>String(i).padStart(2,'0')+':00';
@@ -837,15 +900,15 @@ function comparisonDays(dates,p){
   return dates.slice().reverse().map((d,n)=>'<button type="button" data-day="'+d+'" aria-pressed="'+p.days.has(d)+'"'+(!n?' disabled title="在上方统计日期更换基准日"':'')+'>'+shortDate(d)+' <small>'+comparisonName(d,n===0)+'</small></button>').join('');
 }
 const v9Dashes=['','8 5','1 4','11 4 2 4','4 4','10 3 2 3 2 3','2 3 7 3'];
-const v9Money=k=>k===2||k===4;
+
 function v9LineSymbol(j){
   const dash=['#51675f 0 100%','#51675f 0 8px,transparent 8px 13px','#51675f 0 2px,transparent 2px 5px','#51675f 0 11px,transparent 11px 15px,#51675f 15px 17px,transparent 17px 21px','#51675f 0 4px,transparent 4px 8px','#51675f 0 10px,transparent 10px 13px,#51675f 13px 15px,transparent 15px 18px,#51675f 18px 20px,transparent 20px 23px','#51675f 0 2px,transparent 2px 5px,#51675f 5px 12px,transparent 12px 15px'][j];
   return '<i class="v9-sample" style="background:repeating-linear-gradient(90deg,'+dash+')"></i>';
 }
 function v9Difference(a,b,k){
   if(a==null||b==null)return '—';
-  const v=a-b;
-  return (v>0?'+':'')+nice(v,k)+(b>0&&a>=0?'<small>'+(v>0?'+':'')+(100*v/b).toFixed(1)+'%</small>':'');
+  const v=Number((a-b).toPrecision(12));
+  return (v>0?'+':'')+differenceLabel(v,k)+(b>0&&a>=0?'<small>'+(v>0?'+':'')+(100*v/b).toFixed(1)+'%</small>':'');
 }
 function drawCombined(root,series,p,metrics){
   const host=root.querySelector('.v9-host'),cmp=p.axis==='compare',daily=p.axis==='day';
@@ -860,11 +923,11 @@ function drawCombined(root,series,p,metrics){
   const totals=groups.map(d=>cmp?sumChanges(common.map(t=>weekGridRows[t].row[d.j])):sumChanges(pointset.map(pt=>({values:pt.total}))));
   const traces=[];
   for(const m of metrics)groups.forEach((d,j)=>{
-    const raw=pointset.map(pt=>cmp?weekGridRows[+pt.slot].row[d.j]?.values?.[m.k]??null:pt.total?.[m.k]??null);
-    traces.push({m,k:m.k,j,d,raw,amount:totals[j]?.[m.k]??null});
+    const raw=pointset.map(pt=>metricValue(cmp?weekGridRows[+pt.slot].row[d.j]?.values:pt.total,m.k));
+    traces.push({m,k:m.k,j,d,raw,amount:metricValue(totals[j],m.k)});
   });
   const clock=parts(Date.now()),future=pt=>cmp&&p.last===clock.day&&+pt.slot>Number(clock.time.slice(0,2));
-  const {axes,dual,sideOf,relative,rules,y}=sharedAxes(p,metrics,traces);
+  const {axes,dual,sideOf,relative,forced,rules,y}=sharedAxes(p,metrics,traces);
   const {ink,dots}=plotInk(traces,n,y);
   const key=m=>'<i class="v9-swatch" style="--ink:'+m.color+'"></i>'+m.name;
   const metricKeys=metrics.map(m=>'<button type="button" class="v9-key" data-mkey="'+m.k+'" aria-pressed="false">'+key(m)+(dual?'<small>'+(sideOf(m.k)?'右轴':'左轴')+'</small>':'')+'</button>').join('');
@@ -872,9 +935,13 @@ function drawCombined(root,series,p,metrics){
   const activeDays=pointset.reduce((a,t)=>a+t.count,0);
   const info=cmp?'':days.length+' 天 · '+h.length+' 个小时 · '+activeDays+' / '+days.length*h.length+' 个时段有效';
   const title=cmp?'同小时对比':daily?'逐日趋势':'分时合计';
-  const controls=metrics.length>1?'<div class="v7-tabs"><button type="button" data-scale="actual" aria-pressed="'+!relative+'">实际值</button><button type="button" data-scale="relative" aria-pressed="'+relative+'">相对峰值</button></div>':'';
+  const controls=metricControls(metrics,relative,forced);
   const compareTimes=common.map(hh).join('、')||'无共同有效时段';
   const headers=cmp?['指标','对比日期','当前小时',main+'较该日','共同 '+common.length+' 小时合计','合计差额']:['指标','选中时段','范围合计'];
+  if(metrics.some(m=>m.k>=5)){
+    if(cmp){headers[4]='共同 '+common.length+' 小时汇总';headers[5]='汇总差额'}
+    else headers[2]='范围汇总';
+  }
   const readRows=traces.map((t,k)=>{
     const first=traces.find(a=>a.k===t.k);
     return '<tr data-j="'+t.j+'" data-k="'+t.k+'"><th scope="row">'+key(t.m)+'</th>'+
@@ -888,12 +955,12 @@ function drawCombined(root,series,p,metrics){
     '<div class="v9-axes"><span>'+axes[0].title+'</span><b></b><span>'+(axes[1]?.title||'')+'</span></div>'+
     '<div class="v9-plot" style="--l:'+axes[0].pad+'px;--r:'+(axes[1]?.pad||10)+'px">'+rules+
     '<svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">'+ink+'</svg>'+dots+
-    (traces.some(t=>t.raw.some(v=>v!=null))?'':'<span class="v9-empty">所选范围暂无有效变化</span>')+
+    (traces.some(t=>t.raw.some(v=>v!=null))?'':'<span class="v9-empty">所选范围暂无可计算的指标值</span>')+
     '<div class="v9-rail" role="group" aria-label="趋势图，左右键切换时段" style="grid-template-columns:repeat('+n+',minmax(0,1fr))"></div></div>'+
     '<div class="v9-peak"></div><div class="v9-read"><table class="'+(cmp?'v9-compare':'v9-aggregate')+'"><thead><tr>'+
     headers.map((v,i)=>'<th scope="col"'+(cmp&&i===4?' title="'+compareTimes+'"':'')+'>'+v+'</th>').join('')+
     '</tr></thead><tbody>'+readRows+'</tbody></table></div>'+
-    '<div class="v9-caption">'+note+(cmp?'合计只算各日期共同有效的小时。点击图例可突出指标或日期。':daily?'每个点为该日所选时段合计。':'每个点为所选日期在同一小时的合计。')+' 缺失时段留空。</div>';
+    '<div class="v9-caption">'+note+(cmp?'合计只算各日期共同有效的小时。点击图例可突出指标或日期。':daily?'每个点为该日所选时段合计。':'每个点为所选日期在同一小时的合计。')+' 缺失时段留空。'+metricNote(metrics,cmp)+'</div>';
   const rail=host.querySelector('.v9-rail'),buttons=[],rows=[...host.querySelectorAll('tbody tr')];
   const spots=host.querySelectorAll('.v9-dot');
   const current=host.querySelector('.v9-axes b'),header=host.querySelectorAll('thead th')[cmp?2:1];
@@ -930,6 +997,9 @@ function drawCombined(root,series,p,metrics){
     if(lastCommon!=null)cursorIndex=pointset.findIndex(pt=>pt.slot===String(lastCommon));
     else for(let i=0;i<n;i++)if(pointset[i].total&&!future(pointset[i]))cursorIndex=i;
   }
+  if(p.cursor==null&&metrics.some(m=>m.k>=5)&&!traces.some(t=>t.raw[cursorIndex]!=null)){
+    for(let i=0;i<n;i++)if(traces.some(t=>t.raw[i]!=null)&&!future(pointset[i]))cursorIndex=i;
+  }
   mark(Math.max(0,cursorIndex),false);
   root._focusHour=i=>{const j=pointset.findIndex(pt=>pt.slot===String(i));if(j>=0&&!daily)mark(j)};
   const peaks=host.querySelector('.v9-peak');
@@ -951,7 +1021,7 @@ function drawCombined(root,series,p,metrics){
       }
       if(!best||!best.delta)continue;
       const b=document.createElement('button');b.type='button';
-      b.innerHTML=key(m)+' · '+pointset[best.i].label+' 比 '+shortDate(best.t.d.date)+(best.delta>0?' 多 ':' 少 ')+'<b>'+nice(Math.abs(best.delta),m.k)+'</b>';
+      b.innerHTML=key(m)+' · '+pointset[best.i].label+' 比 '+shortDate(best.t.d.date)+(best.delta>0?' 多 ':' 少 ')+'<b>'+differenceLabel(Math.abs(best.delta),m.k)+'</b>';
       b.onclick=()=>mark(best.i);peaks.append(b);
     }
     if(peaks.children.length)peaks.insertAdjacentHTML('afterbegin','<span>最大差额</span>');
@@ -986,15 +1056,18 @@ function drawCombined(root,series,p,metrics){
 }
 
 function sharedAxes(p,metrics,traces){
-  const unitTypes=new Set(metrics.map(m=>v9Money(m.k)?'usd':'k'+m.k));
-  const relative=(p.scale|| (unitTypes.size>2?'relative':'actual'))==='relative';
-  // A single scale is shared by both currency traces. Other units have a labelled second axis.
-  const hasMoney=metrics.some(m=>v9Money(m.k)),hasCount=metrics.some(m=>!v9Money(m.k));
-  const dual=!relative&&(hasMoney?hasCount:metrics.length>1);
-  const sideOf=k=>!dual?0:hasMoney?Number(!v9Money(k)):Number(metrics[0].k!==k);
+  const units=[...new Set(metrics.map(m=>metricUnit(m.k)))];
+  const forced=units.length>2;
+  const groups=new Set(metrics.map(m=>metricUnit(m.k)==='count'?'n'+m.k:metricUnit(m.k)));
+  const relative=forced||(p.scale|| (groups.size>2?'relative':'actual'))==='relative';
+  const splitCounts=units.length===1&&units[0]==='count'&&metrics.length>1;
+  const dual=!relative&&(units.length===2||splitCounts);
+  const left=units.includes('usd')?'usd':units[0];
+  const sideOf=k=>!dual?0:splitCounts?Number(k!==metrics[0].k):Number(metricUnit(k)!==left);
   const axes=Array.from({length:dual?2:1},(_,s)=>{
-    const keys=metrics.filter(m=>sideOf(m.k)===s),money=!relative&&v9Money(keys[0].k);
-    return {money,keys,values:[],title:relative?'相对峰值 (%)':money?'金额 (USD)':keys.map(m=>m.name).join(' / ')};
+    const keys=metrics.filter(m=>sideOf(m.k)===s);
+    const unit=relative?'relative':metricUnit(keys[0].k);
+    return {unit,keys,values:[],title:axisTitle(unit,keys)};
   });
   for(const t of traces){
     t.side=sideOf(t.k);
@@ -1007,11 +1080,11 @@ function sharedAxes(p,metrics,traces){
   const posTicks=neg?(!pos?0:5-negTicks):4;
   const tickCount=posTicks+negTicks;
   function calcStep(a){
-    const size=Math.max(0,Math.max(0,...a.values)/(posTicks||1),-Math.min(0,...a.values)/(negTicks||1))|| (a.money?100:1);
-    const power=10**Math.floor(Math.log10(size));
-    return Math.max(1,Math.ceil(power*([1,1.2,1.5,2,2.5,3,4,5,6,7,8,9,10].find(x=>x*power>=size)||10)));
+    const fallback=({usd:100,cpc:25,pct:.25,roas:1,relative:25})[a.unit]||1;
+    const size=Math.max(0,Math.max(0,...a.values)/(posTicks||1),-Math.min(0,...a.values)/(negTicks||1))||fallback;
+    return niceStep(size,['count','usd','relative'].includes(a.unit));
   }
-  const formatTick=(a,v)=>relative?Number(v.toFixed(2))+'%':a.money?'$'+new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(v/100):number.format(v);
+  const formatTick=(a,v)=>tickText(a.unit,v);
   for(const a of axes){a.step=calcStep(a);a.pad=42}
   let rules='';
   for(let j=posTicks;j>=-negTicks;j--){
@@ -1023,7 +1096,7 @@ function sharedAxes(p,metrics,traces){
     rules+='<div class="v9-rule'+(!j?' v9-zero':'')+'" style="top:'+((posTicks-j)*100/tickCount)+'%">'+content+'</div>';
   }
   const y=(v,t)=>100*(posTicks-v/axes[t.side].step)/tickCount;
-  return {axes,dual,sideOf,relative,rules,y};
+  return {axes,dual,sideOf,relative,forced,rules,y};
 }
 function plotInk(traces,n,y){
   const x=i=>(i+.5)*100/n;
@@ -1053,25 +1126,26 @@ function drawFixed(root,series,p,metrics){
   const dates=series.map(s=>s.day),n=dates.length;
   const groups=p.fixed.map(hour=>{
     const bucket=weekGridRows[hour];
-    const traces=metrics.map(m=>({m,k:m.k,j:0,d:{date:hh(hour)},raw:bucket.row.map(r=>r?.values?.[m.k]??null)}));
+    const traces=metrics.map(m=>({m,k:m.k,j:0,d:{date:hh(hour)},raw:bucket.row.map(r=>metricValue(r?.values,m.k))}));
     return {hour,bucket,traces};
   });
-  const {axes,dual,sideOf,relative,rules,y}=sharedAxes(p,metrics,groups.flatMap(g=>g.traces));
+  const {axes,dual,sideOf,relative,forced,rules,y}=sharedAxes(p,metrics,groups.flatMap(g=>g.traces));
   const swatch=m=>'<i class="v9-swatch" style="--ink:'+m.color+'"></i>'+m.name;
   const legend=metrics.map(m=>'<button type="button" class="v9-key" data-mkey="'+m.k+'" aria-pressed="false">'+swatch(m)+(dual?'<small>'+(sideOf(m.k)?'右轴':'左轴')+'</small>':'')+'</button>').join('');
-  const scale=metrics.length>1?'<div class="v7-tabs"><button type="button" data-scale="actual" aria-pressed="'+!relative+'">实际值</button><button type="button" data-scale="relative" aria-pressed="'+relative+'">相对峰值</button></div>':'';
+  const scale=metricControls(metrics,relative,forced);
   const axesNote=relative?'各指标分别按所选小时内的最大绝对值计算百分比，各段共用同一基准。下方读数为实际值。':dual?'各段刻度一致，按图例区分左右轴。':'各段共用'+axes[0].title+'刻度。';
   const state=(g,i)=>series[i].status==='loading'?'读取中':series[i].status==='error'?'读取失败':g.bucket.row[i]?.status||'无此时段';
   const segment=g=>{
     const {hour,bucket,traces}=g;
     const {ink,dots}=plotInk(traces,n,y);
+    const validDays=dates.filter((_,i)=>traces.some(t=>t.raw[i]!=null)).length;
     const ticks=dates.map((date,i)=>{
-      const valid=bucket.row[i]?.values,description=valid?traces.map(t=>t.m.name+' '+nice(t.raw[i],t.k)).join('，'):state(g,i);
+      const valid=traces.some(t=>t.raw[i]!=null),description=bucket.row[i]?.values?traces.map(t=>t.m.name+' '+nice(t.raw[i],t.k)).join('，'):state(g,i);
       return '<button type="button" data-day-index="'+i+'" class="v9-slot v9-major'+(valid?'':' v10-missing')+'" aria-label="'+hh(hour)+'，'+date+'，'+description+'"><span>'+shortDate(date)+'<small>'+comparisonName(date)+'</small></span></button>';
     }).join('');
-    const empty=!bucket.count?'<div class="v9-empty">'+(bucket.row.some(r=>r?.status==='首份基准')?'首份报表仅作基准，无相邻变化':'这个小时暂无可比记录')+'</div>':'';
+    const empty=!validDays?'<div class="v9-empty">'+(bucket.row.some(r=>r?.status==='首份基准')?'首份报表仅作基准，无相邻变化':bucket.count?'该小时暂无可计算的指标值':'这个小时暂无可比记录')+'</div>':'';
     return '<section data-hour="'+hour+'" class="v10-segment" aria-label="'+hh(hour)+' 近 7 天">'+
-     '<div class="v10-head"><b><i aria-hidden="true"></i>'+hh(hour)+'</b><span>'+bucket.count+' / 7 天有效</span><button type="button" class="v7-text" data-detail="'+hour+'" aria-label="展开 '+hh(hour)+' 的七天明细">查看明细 ↘</button></div>'+
+     '<div class="v10-head"><b><i aria-hidden="true"></i>'+hh(hour)+'</b><span>'+validDays+' / 7 天有效</span><button type="button" class="v7-text" data-detail="'+hour+'" aria-label="展开 '+hh(hour)+' 的七天明细">查看明细 ↘</button></div>'+
      '<div class="v9-plot" style="--l:'+axes[0].pad+'px;--r:'+(axes[1]?.pad||7)+'px">'+rules+
      '<svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">'+ink+'</svg>'+dots+empty+
      '<div class="v9-rail" role="group" aria-label="左右键切换日期">'+ticks+'</div></div>'+
@@ -1081,7 +1155,7 @@ function drawFixed(root,series,p,metrics){
     '<div class="v10-nav" hidden><button type="button" aria-label="前一段" data-prev-seg>‹</button><span></span><button type="button" aria-label="后一段" data-next-seg>›</button></div></div></div>'+
     '<div class="v9-legend"><div>'+legend+'</div><span class="v7-subtle">'+(relative?'相对峰值 (%)':dual?'双轴 · 实际值':axes[0].title)+'</span></div>'+
     '<div class="v10-strip" aria-label="按所选小时分别展示七日趋势">'+groups.map(segment).join('')+'</div>'+
-    '<div class="v9-caption">'+(groups.length>1?'移动到任一日期，各段同步显示当天数值。':'移动到日期可查看当天数值。')+axesNote+' 缺少相邻快照时留空。</div>';
+    '<div class="v9-caption">'+(groups.length>1?'移动到任一日期，各段同步显示当天数值。':'移动到日期可查看当天数值。')+axesNote+' 缺少相邻快照时留空。'+metricNote(metrics)+'</div>';
   const strip=q('.v10-strip'),nav=q('.v10-nav'),prev=q('[data-prev-seg]'),next=q('[data-next-seg]');
   const blocks=[...strip.children];
   const slots=blocks.map(b=>[...b.querySelectorAll('[data-day-index]')]);
