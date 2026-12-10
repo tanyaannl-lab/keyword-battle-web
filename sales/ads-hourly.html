@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>广告分时数据 · MC 美国站</title>
+<meta name="application-version" content="MC-ads-hourly-v10">
 <style>*{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:#f4f7f5;color:#173731;margin:0;font:14px/1.55 "Microsoft Yahei","PingFang SC",system-ui,sans-serif}
@@ -10,7 +11,7 @@ header.bar{background:#fff;border-bottom:1px solid #dce7e2}
 .nav{padding:14px 0}
 .nav strong{background:#0e604e;color:white;letter-spacing:.8px;border-radius:9px;padding:6px 8px}
 .nav b{font-size:17px}
-.nav .demo{margin-left:auto;color:#95530a;background:#fff3df;border-radius:6px;padding:4px 10px;font-size:13px}
+
 .nav .minor{color:#60786f;font-weight:400;font-size:14px;border-left:1px solid #d0ddd9;padding-left:13px}
 .nav-right{margin-left:auto;color:#58706a;font-size:13px}
 .nav-right a,.signin a{color:#086b54;font-weight:600;text-decoration:none}
@@ -18,7 +19,7 @@ header.bar{background:#fff;border-bottom:1px solid #dce7e2}
 .nav-right button,.signin button{font:inherit;color:#173731;padding:6px 12px;border:1px solid #c8d8d2;border-radius:7px;cursor:pointer;background:#fff}
 .signin{margin:76px auto 0;max-width:520px;border:1px solid #dce7e2;border-radius:14px;background:white;padding:28px}
 .signin strong{font-size:20px}.signin p{margin:10px 0 18px;color:#536b63}.signin button{margin-left:16px}
-@media(max-width:690px){main,.nav{width:calc(100% - 24px)}.nav .minor,#account{display:none}.nav,.nav-right{gap:8px}.nav .demo{font-size:11px}.nav b{font-size:15px}}
+@media(max-width:690px){main,.nav{width:calc(100% - 24px)}.nav .minor,#account{display:none}.nav,.nav-right{gap:8px}.nav b{font-size:15px}}
 
 #page-hourly{--hr-ink:#173731;--hr-muted:#58706a;--hr-line:#dce7e2;--hr-green:#0c725d;--hr-b:#f4f8f6;font:14px/1.55 Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--hr-ink);font-variant-numeric:tabular-nums;margin:0 auto 32px}
 #page-hourly *{box-sizing:border-box}
@@ -124,6 +125,250 @@ header.bar{background:#fff;border-bottom:1px solid #dce7e2}
 #page-hourly .hr-side{width:100%}
 #page-hourly .hr-side #hr-clear{margin-left:auto}
 }
+#page-hourly .hr-scroll{scroll-padding-top:84px}
+#page-hourly table thead{position:sticky;top:0;z-index:4}
+#page-hourly table thead th,#page-hourly table thead td{position:static;top:auto}
+#page-hourly table thead tr>:first-child{position:sticky;left:0;z-index:5;text-align:left}
+#page-hourly table .hr-summary-row>*{color:#105949;background:#e5f4ed;border-bottom:1px solid #c9e1d6;font-weight:700;padding-top:10px;padding-bottom:10px}
+#page-hourly table .hr-summary-row .hr-negative{color:#aa5019}
+#page-hourly table .hr-summary-row .hr-dash{color:#78978d}
+#page-hourly table #hr-sum td:nth-child(2),#page-hourly table #hr-sum td:nth-child(3){font-weight:500;font-size:12px;color:#407166}
+#page-hourly .hr-switch{max-width:100%}
+@media(max-width:520px){
+#page-hourly .hr-switch{width:100%}
+#page-hourly .hr-switch button{padding:0 6px;flex:1}
+#page-hourly .hr-detail>.hr-row{padding:12px}
+#page-hourly .hr-detail>.hr-row>span{font-size:12px}
+#page-hourly #hr-date-label{margin-bottom:4px}
+}
+#page-hourly #hr-week-scroll{overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#bdd2ca transparent;max-height:650px}
+#page-hourly #hr-week-table,#page-hourly #hr-week-table .w6-sub{width:100%;min-width:1152px;table-layout:fixed}
+#page-hourly #hr-week-table th,#page-hourly #hr-week-table td{line-height:1.5;padding:10px 9px}
+#page-hourly #hr-week-table thead th:first-child{width:9%;padding-left:16px}
+#page-hourly #hr-week-table thead th:nth-child(2){width:10.2%}
+#page-hourly #hr-week-table thead th:nth-child(3){width:10.4%}
+#page-hourly #hr-week-table thead th:nth-child(7),#page-hourly #hr-week-table thead th:nth-child(10){width:9.3%}
+#page-hourly #hr-week-table thead th:nth-child(8),#page-hourly #hr-week-table thead th:nth-child(9){width:5.6%}
+#page-hourly #hr-week-table small{font-size:11px;color:#5d786e;font-weight:400}
+#page-hourly #hr-week-table .hr-summary-row th{padding-left:16px}
+#page-hourly #hr-week-table .hr-summary-row td:nth-child(-n+3){font-size:12px;color:#427063;font-weight:500}
+#page-hourly #hr-week-table .w6-hour{cursor:pointer}
+#page-hourly #hr-week-table .w6-hour th{background:#fff;top:auto;padding:0 5px;z-index:2}
+#page-hourly #hr-week-table .w6-hour td:nth-child(2){font-size:12px;color:#4b6c62}
+#page-hourly #hr-week-table .w6-hour:hover>*{background:#f1f8f5}
+#page-hourly #hr-week-table .w6-hour.w6-expanded>*{background:#def1e9;border-color:#c5e1d5;font-weight:650}
+#page-hourly #hr-week-table .w6-expanded th{box-shadow:inset 3px 0 #0e715d}
+#page-hourly #hr-week-table .w6-toggle{display:flex;align-items:center;background:none;width:100%;height:35px;min-height:34px;color:#0b6854;border:0;padding:0 10px;line-height:1}
+#page-hourly .w6-toggle:before{content:'';transform:rotate(-45deg);border-bottom:1.6px solid currentColor;border-right:1.6px solid currentColor;width:6px;height:6px;margin-right:12px;margin-bottom:1px}
+#page-hourly .w6-toggle[aria-expanded=true]:before{transform:rotate(45deg);margin-bottom:4px}
+#page-hourly #hr-week-table td.w6-cell{position:static;border:0;padding:0;text-align:left;white-space:normal;z-index:auto;background:#f6faf8}
+#page-hourly .w6-panel{background:#f5faf8;border-bottom:2px solid #c6e3d6}
+#page-hourly .w6-cap{display:flex;position:sticky;left:0;align-items:center;max-width:100%;width:min(580px,calc(100vw - 48px));padding:10px 8px 10px 16px;font-size:12px;color:#54746a;white-space:normal}
+#page-hourly .w6-cap b{font-size:14px;color:#135845;margin-right:14px;white-space:nowrap}
+#page-hourly .w6-cap button{margin-left:12px;color:#106551;padding:1px 10px;border-color:#d2e6df;min-height:27px;height:27px;font-size:12px;background:#fff}
+#page-hourly #hr-week-table .w6-sub{min-width:0;font-size:12px}
+#page-hourly #hr-week-table .w6-sub thead{position:static;z-index:auto}
+#page-hourly #hr-week-table .w6-sub th,#page-hourly #hr-week-table .w6-sub td{background:#f8fbfa;top:auto;padding:7px 9px;font-size:12px;font-weight:450;color:#304f46;white-space:nowrap;border-color:#e4eee9}
+#page-hourly #hr-week-table .w6-sub th:first-child{padding-left:16px;z-index:2;font-weight:600}
+#page-hourly #hr-week-table .w6-sub thead th{background:#edf5f1;color:#4a685e;font-weight:600}
+#page-hourly #hr-week-table .w6-sub tbody tr:hover>*{background:#eaf4f0}
+#page-hourly #hr-week-table .w6-sub tbody tr td.hr-dash{color:#8ba39b;font-weight:400}
+#page-hourly #hr-week-table .w6-sub tbody tr td.hr-negative{color:#a1590a}
+@media(max-width:590px){
+#page-hourly .w6-cap{padding-left:9px;flex-wrap:wrap;row-gap:4px;width:calc(100vw - 32px)}
+#page-hourly .w6-cap b{font-size:12px;margin-right:5px}
+#page-hourly .w6-cap span{font-size:11px}
+#page-hourly .w6-cap button{padding:0 6px;margin-left:6px;font-size:11px}
+}
+#page-hourly #hr-week-chart{margin-top:12px;min-width:0;font-variant-numeric:tabular-nums}
+#page-hourly .v7-picks{border-top:1px solid #e5eee9;border-bottom:1px solid #e5eee9;padding:12px 0}
+#page-hourly .v7-filter{display:grid;grid-template-columns:54px 1fr;align-items:baseline;font-size:13px}
+#page-hourly .v7-filter+.v7-filter,#page-hourly #v7-hour-pick+.v7-filter{margin-top:9px}
+#page-hourly .v7-filter strong{font-size:13px;font-weight:620;color:#38574f}
+#page-hourly .v7-options,#page-hourly .v7-links,#page-hourly .v7-hour-actions,#page-hourly .v7-bar,#page-hourly .v7-head,#page-hourly .v7-tabs,#page-hourly .v7-note{display:flex;align-items:center;flex-wrap:wrap}
+#page-hourly .v7-options{margin:-3px;min-width:0;color:#5b736b}
+#page-hourly .v7-options>*{margin:3px}
+#page-hourly .v7-options button,#page-hourly .v7-options select,#page-hourly .v7-grid button{font-size:12px;height:30px;min-height:30px;border-radius:6px;padding:0 10px;border:1px solid #d2e0da;font-weight:500;color:#456259}
+#page-hourly .v7-options button small{font-size:11px;font-weight:400}
+#page-hourly button[data-day][aria-pressed=true],#page-hourly .v7-grid button[aria-pressed=true]{background:#eaf6f0;border-color:#9fcdbd;color:#096853;font-weight:650}
+#page-hourly .v7-options button[data-metric]{display:inline-flex;justify-content:center;align-items:center;padding:0 12px}
+#page-hourly .v7-options button[data-metric][aria-pressed=true]{border-color:var(--tone);color:var(--tone);font-weight:650}
+#page-hourly button[data-metric] i{display:inline-grid;place-items:center;height:13px;width:13px;margin-right:6px;border:1px solid #b7c9c2;border-radius:3px}
+#page-hourly button[data-metric][aria-pressed=true] i{background:var(--tone);border-color:var(--tone)}
+#page-hourly button[data-metric][aria-pressed=true] i:before{content:"";width:3px;height:7px;border:solid white;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-bottom:2px}
+#page-hourly .v7-options select{color:#153d32;font-size:13px;min-width:93px;background:white}
+#page-hourly .v7-options button.v7-text,#page-hourly button.v7-text{padding:0 7px;color:#286d5d;background:transparent;border:1px solid transparent;font-weight:500;min-height:27px;height:27px;font-size:12px}
+#page-hourly .v7-options button.v7-text:hover,#page-hourly button.v7-text:hover{background:#e9f6f1}
+#page-hourly .v7-links .v7-text[aria-pressed=true]{font-weight:bold;color:#006045}
+#page-hourly .v7-options button[data-reset]{margin-left:auto}
+#page-hourly .v7-subtle,#page-hourly .v7-note,#page-hourly .v7-head span{font-size:12px;color:#58736a}
+#page-hourly #v7-hour-pick{margin:10px 0 4px 54px;padding:10px 12px;background:#f5f9f7;border:1px solid #dce9e2;border-radius:9px}
+#page-hourly .v7-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+#page-hourly .v7-grid button{padding:0}
+#page-hourly .v7-hour-actions{font-size:12px;color:#48675f;margin-bottom:8px}
+#page-hourly .v7-hour-actions span{margin-right:auto}
+#page-hourly .v7-apply{background:#0c725d;color:white;min-height:28px;height:28px;font-size:12px;border:0;margin-left:6px}
+#page-hourly .v7-apply:hover:not(:disabled){background:#095746}
+#page-hourly .v7-alert:not(:empty){color:#9f561b;font-size:12px;margin:8px 0 0 54px}
+#page-hourly .v7-bar{justify-content:space-between;margin:12px 0 5px;row-gap:8px}
+#page-hourly .v7-head b{font-size:14px;margin-right:12px}
+#page-hourly .v7-tabs{background:#eff5f2;padding:3px;border-radius:8px}
+#page-hourly .v7-tabs button{background:transparent;border:1px solid transparent;font-size:12px;min-height:25px;height:26px;border-radius:6px;font-weight:550;padding:0 14px;color:#536e65}
+#page-hourly .v7-tabs button[aria-pressed=true]{background:white;color:#076750;box-shadow:0 1px 3px #1638280e;border-color:#d9e8e1}
+@media(max-width:690px){
+#page-hourly .v7-filter{grid-template-columns:38px minmax(0,1fr)}
+#page-hourly .v7-options button{padding:0 7px}
+#page-hourly .v7-options button[data-metric]{padding:0 7px}
+#page-hourly .v7-options select{min-width:72px;padding:0 4px}
+#page-hourly .v7-options .v7-subtle{display:none}
+#page-hourly #v7-hour-pick{margin-left:0}
+#page-hourly .v7-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+#page-hourly .v8-tools,#page-hourly .v8-note,#page-hourly .v8-head,#page-hourly .v8-legend{display:flex;align-items:center;flex-wrap:wrap}
+#page-hourly .v8-tools{margin:6px 0 12px;gap:6px 12px}
+#page-hourly .v8-tools>span{font-size:12px;color:#537067;margin-left:10px}
+#page-hourly .v8-tools .v7-tabs button{font-size:13px;height:29px;padding:0 16px}
+#page-hourly .is-comparing button[data-day]:disabled{opacity:1;color:#fff;background:#146c58;border-color:#146c58}
+#page-hourly .v9-host{font-variant-numeric:tabular-nums;min-width:0}
+#page-hourly .v9-head,#page-hourly .v9-legend,#page-hourly .v9-legend>div,#page-hourly .v9-axes,#page-hourly .v9-peak{display:flex;align-items:center;flex-wrap:wrap}
+#page-hourly .v9-head,#page-hourly .v9-legend,#page-hourly .v9-axes{justify-content:space-between;gap:6px}
+#page-hourly .v9-head{margin:13px 0 7px;min-height:30px}
+#page-hourly .v9-head b{font-size:15px}
+#page-hourly .v9-head span{margin-left:10px;font-size:12px;color:#567369}
+#page-hourly .v9-legend{margin:5px 0 10px}
+#page-hourly .v9-legend>div{gap:4px}
+#page-hourly button.v9-key{font-weight:540;font-size:13px;height:28px;min-height:28px;color:#2c4e43;border:1px solid transparent;padding:0 8px;line-height:1}
+#page-hourly .v9-key small{color:#607b71;margin-left:4px}
+#page-hourly button.v9-key.v9-strong,#page-hourly button.v9-key:hover{border-color:#b7d8c9;background:#eff7f2}
+#page-hourly .v9-swatch,#page-hourly .v9-sample{display:inline-block;vertical-align:middle;margin-right:7px;border-radius:2px;margin-bottom:2px}
+#page-hourly .v9-sample{width:29px;height:2px}
+#page-hourly .v9-swatch{width:16px;height:4px;background:var(--ink)}
+#page-hourly .v9-axes{font-size:12px;color:#506b62;display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:18px}
+#page-hourly .v9-axes span:last-child{text-align:right}
+#page-hourly .v9-axes b{color:#0d634f;background:#eef7f2;padding:2px 10px;border-radius:5px;font-size:12px}
+#page-hourly .v9-plot{isolation:isolate;position:relative;height:246px;margin:0 var(--r) 40px var(--l)}
+#page-hourly .v9-rule{position:absolute;left:0;right:0;border-top:1px solid #e4ede9;z-index:-2}
+#page-hourly .v9-zero{border-color:#b6ccc2}
+#page-hourly .v9-rule span{position:absolute;top:-1px;white-space:nowrap;transform:translateY(-50%);font-size:11px;color:#547467}
+#page-hourly .v9-y0{right:calc(100% + 8px)}
+#page-hourly .v9-y1{left:calc(100% + 8px)}
+#page-hourly .v9-plot svg{position:absolute;width:100%;height:100%;top:0;left:0;overflow:visible;pointer-events:none}
+#page-hourly .v9-dot{position:absolute;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:var(--ink);border:1px solid white;visibility:hidden;pointer-events:none}
+#page-hourly .v9-dot.v9-pin{visibility:visible}
+#page-hourly .v9-dot.v9-hot{visibility:visible;width:10px;height:10px;box-shadow:0 0 0 1px var(--ink);border-width:2px;z-index:1}
+#page-hourly .v9-plot .v9-dim{opacity:.09}
+#page-hourly .v9-rail{display:grid;position:absolute;top:0;bottom:0;left:0;right:0}
+#page-hourly button.v9-slot{width:100%;min-width:0;position:relative;padding:0;border:0;height:100%;background:none;border-radius:0;color:#506c62;font-size:11px;font-weight:400}
+#page-hourly button.v9-future{background:#849aaf0c}
+#page-hourly button.v9-slot.v8-active,#page-hourly button.v9-slot:hover:not(:disabled){background:#14865e0b;color:#08604c;font-weight:700}
+#page-hourly button.v9-slot.v8-active:before{position:absolute;content:'';top:0;bottom:0;left:50%;border-left:1px dashed #8bb6a7;z-index:-1}
+#page-hourly button.v9-slot span{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%)}
+#page-hourly .v9-empty{position:absolute;left:0;right:0;top:40%;background:#fff;color:#5c756c;padding:10px;text-align:center}
+#page-hourly .v9-peak{gap:4px;margin:2px 0 10px;font-size:12px;color:#526c63}
+#page-hourly .v9-peak>span{margin-right:8px}
+#page-hourly .v9-peak button{background:#f4f8f6;border-color:#e1ebe6;color:#425f55;font-size:12px;height:28px;min-height:28px;padding:0 10px;font-weight:400;margin:2px 4px 2px 0}
+#page-hourly .v9-peak button b{color:#153e31}
+#page-hourly .v9-peak .v9-swatch{width:8px;height:8px}
+#page-hourly .v9-read{border:1px solid #ddebe3;border-radius:8px;max-height:265px;overflow:auto;scrollbar-width:thin;scrollbar-color:#bcd3c9 transparent}
+#page-hourly .v9-read table{min-width:760px}
+#page-hourly .v9-read table.v9-aggregate{min-width:320px}
+#page-hourly .v9-read th,#page-hourly .v9-read td{font-size:12.5px;padding:7px 14px;text-align:right}
+#page-hourly .v9-read tr>:first-child,#page-hourly .v9-read table.v9-compare tr>:nth-child(2){text-align:left}
+#page-hourly .v9-read tbody th{background:#fff;top:auto;color:#294f44;z-index:1;font-weight:560}
+#page-hourly .v9-read .v9-compare tr[data-j="0"]>*{background:#f3f9f6}
+#page-hourly .v9-read tbody tr:hover>*{background:#eaf5ef}
+#page-hourly .v9-read .v9-value{color:#173f32;font-weight:680;font-size:13px}
+#page-hourly .v9-read small{display:inline-block;font-size:12px;min-width:58px;color:#657e74;margin-left:7px}
+#page-hourly .v9-read .v9-swatch{width:9px;height:9px}
+#page-hourly .v9-read .v9-sample{width:24px}
+#page-hourly .v9-caption{margin-top:8px;color:#55746a;font-size:12px}
+@media(max-width:980px){
+#page-hourly button.v9-slot:not(.v9-major) span{display:none}
+#page-hourly .v9-read th,#page-hourly .v9-read td{font-size:12px;padding:7px 8px}
+#page-hourly .v9-read small{min-width:0;margin-left:6px}
+}
+@media(max-width:690px){
+#page-hourly .v8-tools>span{display:none}
+#page-hourly .v8-tools .v7-tabs{width:100%;flex-wrap:nowrap}
+#page-hourly .v8-tools .v7-tabs button{flex:1;font-size:12px;padding:0 6px}
+#page-hourly .v9-plot{height:190px;margin:0 var(--r) 37px var(--l)}
+#page-hourly .v9-legend{gap:2px}
+#page-hourly button.v9-key{font-size:12px;padding:0 4px}
+#page-hourly .v9-rule span,#page-hourly button.v9-slot{font-size:10px}
+#page-hourly .v9-axes{font-size:10px}
+#page-hourly .v9-axes b{font-size:11px;padding:3px 6px}
+#page-hourly .v9-read .v9-sample{width:17px}
+#page-hourly .v9-read table.v9-compare tr>:first-child{box-shadow:1px 0 #e5ece7}
+#page-hourly .v9-read small{display:block;margin:1px 0 0}
+#page-hourly .v9-read table{min-width:625px}
+#page-hourly .v9-peak>span{width:100%}
+#page-hourly .v9-peak button{padding:0 5px;font-size:11px}
+#page-hourly .v9-caption{font-size:11px}
+}
+#page-hourly .v10-hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px}
+#page-hourly .v10-hours button{font-size:12px;font-weight:500;color:#416159;height:31px;min-height:31px;padding:0;border-color:#d7e5de;border-radius:6px}
+#page-hourly .v10-hours button[aria-pressed=true]{color:#fff;background:#0c755e;border-color:#0c755e;font-weight:650}
+#page-hourly .v10-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#c1d7cd #f1f6f3;overscroll-behavior-x:contain;border:1px solid #dce8e1;border-radius:10px}
+#page-hourly .v10-strip::-webkit-scrollbar{height:6px}
+#page-hourly .v10-strip::-webkit-scrollbar-thumb{border-radius:8px;background:#c5d8cf}
+#page-hourly .v10-segment{flex:1 0 33.33333%;scroll-snap-align:start;min-width:0;padding:0 15px 12px;display:flex;flex-direction:column}
+#page-hourly .v10-segment+.v10-segment{border-left:1px solid #dbe7e1}
+#page-hourly .v10-head,#page-hourly .v10-head b,#page-hourly .v10-tools,#page-hourly .v10-nav,#page-hourly .v10-value,#page-hourly .v10-value div{display:flex;align-items:center;flex-wrap:wrap}
+#page-hourly .v10-heading{margin-bottom:0}
+#page-hourly .v10-heading+.v9-legend{margin:2px 0 8px}
+#page-hourly .v10-head{margin:0 -15px 22px;padding:7px 10px 7px 15px;background:#f5f9f7;border-bottom:1px solid #e6efe9;color:#567169;font-size:12px}
+#page-hourly .v10-head b{font-size:17px;font-weight:700;color:#153f36;margin-right:13px}
+#page-hourly .v10-head i{position:relative;display:inline-block;width:15px;height:15px;margin-right:7px;border-radius:50%;border:1.6px solid #1a7962}
+#page-hourly .v10-head i:before{position:absolute;left:46%;top:14%;width:27%;height:36%;content:'';border-left:1.5px solid #1a7962;border-bottom:1.5px solid #1a7962;transform:skewY(25deg)}
+#page-hourly .v10-head button{margin-left:auto}
+#page-hourly .v10-segment .v9-plot{height:214px;margin-bottom:51px}
+#page-hourly .v10-segment .v9-slot span{top:calc(100% + 6px);font-size:12px;font-variant-numeric:tabular-nums}
+#page-hourly .v10-segment .v9-slot small{display:block;font-size:11px;white-space:nowrap}
+#page-hourly .v10-segment button.v9-slot.v8-active{background:#087b620d}
+#page-hourly .v10-segment button.v10-missing:not(.v8-active){color:#859b94;background:#9ca8a909}
+#page-hourly .v10-segment button.v10-missing:after{content:'—';position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);color:#869f95}
+#page-hourly .v10-segment .v9-rail{grid-template-columns:repeat(7,minmax(0,1fr))}
+#page-hourly .v10-value{background:#f4f8f6;color:#435f56;font-size:12px;border-radius:7px;padding:8px 12px;flex:1;align-content:center;row-gap:4px}
+#page-hourly .v10-value strong{font-weight:620;font-size:12px;margin:0 16px 0 0;color:#215745}
+#page-hourly .v10-value div{margin:-2px -8px;row-gap:0}
+#page-hourly .v10-value div span{margin:2px 8px;white-space:nowrap}
+#page-hourly .v10-value b{font-size:14px;font-weight:670;color:#173d31;margin-left:3px}
+#page-hourly .v10-value .v9-swatch{height:8px;width:8px;margin-right:5px;border-radius:50%}
+#page-hourly .v10-tools{gap:6px 16px}
+#page-hourly .v10-nav{flex-wrap:nowrap}
+#page-hourly .v10-nav span{margin:0 7px}
+#page-hourly .v10-nav button{border-color:#cdded6;font-size:18px;color:#14614e;min-height:27px;height:27px;line-height:1;padding:0;width:30px}
+#page-hourly .v10-strip .v9-empty{z-index:1;pointer-events:none;font-size:13px}
+@media(max-width:1290px){
+ #page-hourly .v10-hours{grid-template-columns:repeat(12,minmax(0,1fr))}
+ #page-hourly .v10-segment{flex-basis:50%}
+}
+@media(max-width:880px){
+ #page-hourly .v10-segment{flex-basis:100%}
+ #page-hourly .v8-tools .v7-tabs button{padding:0 8px}
+}
+@media(max-width:690px){
+ #page-hourly .v10-hours{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #page-hourly .v10-picker{grid-template-columns:1fr}
+ #page-hourly .v10-picker strong{display:none}
+ #page-hourly .v10-picker button{padding:0;font-size:11px}
+ #page-hourly .v10-segment{padding:0 8px 8px}
+ #page-hourly .v10-head{margin:0 -8px 20px;padding:6px 3px 6px 9px}
+ #page-hourly .v10-head b{font-size:15px;margin-right:9px}
+ #page-hourly .v10-segment .v9-plot{height:175px;margin-bottom:46px}
+ #page-hourly .v10-segment .v9-slot span,#page-hourly .v10-segment .v9-slot small{font-size:10px}
+ #page-hourly .v8-tools .v7-tabs button{padding:0 2px}
+ #page-hourly .v10-heading>div:first-child{display:flex;width:100%;align-items:center;justify-content:space-between}
+ #page-hourly .v10-heading .v10-tools{width:100%;justify-content:space-between}
+ #page-hourly .v10-value strong{display:block;flex-basis:100%}
+ #page-hourly .v10-value{padding:7px 9px}
+ #page-hourly .v10-value b{font-size:13px}
+}
+@media(max-width:410px){
+ #page-hourly .v10-picker button span{display:none}
+ #page-hourly .v10-picker button{font-size:12px}
+ #page-hourly .v10-segment .v9-slot span{font-size:9px}
+}
 </style></head>
 <body><header class="bar"><div class="nav"><strong>MC</strong><b>经营分析</b><span class="minor">广告分时</span><div class="nav-right"><a href="./ads-dashboard.html">返回广告看板</a><span id="account"></span><button id="sign-out" hidden>退出</button></div></div></header>
 <main><div class="signin" id="signin" hidden><strong id="login-status">请先登录工作台</strong><p>在新窗口完成登录后，回到这里继续查看广告组合。</p><a href="../index.html?next=ads-dashboard" target="_blank" rel="noopener">打开登录页 ↗</a><button id="retry-login">我已登录，重新读取</button></div><section id="page-hourly" aria-labelledby="hr-title" hidden>
@@ -133,7 +378,7 @@ header.bar{background:#fff;border-bottom:1px solid #dce7e2}
   </header>
   <section class="hr-box hr-filter">
     <div class="hr-controls">
-      <div><label for="hr-date">统计日期</label><div class="hr-actions">
+      <div><label for="hr-date" id="hr-date-label">统计日期</label><div class="hr-actions">
         <button type="button" id="hr-prev" aria-label="前一天">‹</button>
         <input type="date" id="hr-date" required>
         <button type="button" id="hr-next" aria-label="后一天">›</button><button type="button" id="hr-today">今天</button>
@@ -150,23 +395,26 @@ header.bar{background:#fff;border-bottom:1px solid #dce7e2}
     </div>
   </section>
   <div id="hr-toast" role="status" hidden></div><div id="hr-message" role="status" aria-live="polite"></div>
-  <div class="hr-row hr-summary"><h3>当日累计<span id="hr-current"></span></h3><span id="hr-cut"></span></div>
+  <div class="hr-row hr-summary"><h3><span id="hr-overview-label">当日累计</span><span id="hr-current"></span></h3><span id="hr-cut"></span></div>
   <div id="hr-stats"></div>
   <section class="hr-box hr-plot">
     <div class="hr-row">
       <div class="hr-actions"><h3>分时趋势</h3><select id="hr-metric" aria-label="趋势指标"><option value="2">广告花费</option><option value="0">曝光量</option><option value="1">点击量</option><option value="3">广告订单</option><option value="4">广告销售额</option></select></div>
-      <div class="hr-switch" role="group" aria-label="趋势和明细的统计方式"><button type="button" id="hr-diff" aria-pressed="true">相邻变化</button><button type="button" id="hr-total" aria-pressed="false">当日累计</button></div>
+      <div class="hr-switch" role="group" aria-label="趋势和明细的统计方式"><button type="button" id="hr-diff" aria-pressed="true">相邻变化</button><button type="button" id="hr-total" aria-pressed="false">当日累计</button><button id="hr-week" type="button" aria-pressed="false">近7天</button></div>
     </div>
     <div id="hr-desc" class="hr-note"></div>
     <div id="hr-chart-scroll"><div id="hr-chart" aria-label="逐小时趋势"></div></div>
-    <div class="hr-row hr-legend"><span><i></i><span id="hr-key">相邻变化</span>　<i class="hr-warn"></i>负向修正　<i class="hr-miss"></i>无可用值</span><b id="hr-hint" aria-live="polite"></b></div>
+    <div id="hr-week-chart" hidden aria-label="近 7 天同小时变化"></div><div id="hr-day-legend" class="hr-row hr-legend"><span><i></i><span id="hr-key">相邻变化</span>　<i class="hr-warn"></i>负向修正　<i class="hr-miss"></i>无可用值</span><b id="hr-hint" aria-live="polite"></b></div>
   </section>
   <section class="hr-box hr-detail">
     <div class="hr-row"><h3 id="hr-table-title">小时明细</h3><span id="hr-coverage"></span></div>
-    <div class="hr-scroll" tabindex="0" aria-label="按美西时间排列的每小时数据">
-      <table aria-labelledby="hr-table-title"><thead><tr><th>请求小时</th><th>收到报表</th><th>记录状态</th><th>曝光量</th><th>点击量</th><th>点击率</th><th>花费</th><th>CPC</th><th>订单</th><th>广告销售额</th><th>转化率</th><th>ACOS</th><th>ROAS</th></tr></thead><tbody id="hr-rows"></tbody></table>
+    <div class="hr-scroll" id="hr-day-scroll" tabindex="0" aria-label="按美西时间排列的每小时数据">
+      <table aria-labelledby="hr-table-title"><thead><tr><th>请求小时</th><th>收到报表</th><th>记录状态</th><th>曝光量</th><th>点击量</th><th>点击率</th><th>花费</th><th>CPC</th><th>订单</th><th>广告销售额</th><th>转化率</th><th>ACOS</th><th>ROAS</th></tr><tr class="hr-summary-row" id="hr-sum"></tr></thead><tbody id="hr-rows"></tbody></table>
     </div>
-    <details><summary>查看时间与计算口径</summary><p>按当天推广商品和产品目录的对应关系查找广告组合，同一组合关联多个产品时只列一次。运营和产品只用于定位组合。默认包含整个组合，选中活动后只统计该活动，选中广告组后只统计该组。旧记录没有对应明细时显示「—」。以请求报表的美西小时记录当日累计值，收到时间为服务器读到结果的时间。相邻变化等于本次累计减去上次累计，可能包含延迟归因和修正，不能视为该小时实际发生的投放。每日首份有效记录只作基准，跨小时返回、缺采或无匹配的前后两次不计算差值。负数保留，含负向修正的差值不计算比率。</p><p>点击率 = 点击量 ÷ 曝光量，CPC = 花费 ÷ 点击量，转化率 = 订单 ÷ 点击量，ACOS = 花费 ÷ 广告销售额，ROAS = 广告销售额 ÷ 花费。分母为零或无数据时显示「—」。金额单位为美元。夏令时切换日按实际小时数展示。</p></details>
+    <div class="hr-scroll" id="hr-week-scroll" tabindex="0" aria-label="按美西时间对比七天的同一小时" hidden>
+      <table id="hr-week-table" aria-labelledby="hr-table-title"></table>
+    </div>
+    <details><summary>查看时间与计算口径</summary><p>变化合计只加总同日相邻的有效变化，含负向修正，不含首份基准和缺失时段，因此可能与上方当日累计不同。合计行的比率按合计后的基础数据重算。当日累计模式仅取最后一份有效记录。</p><p>近 7 天以统计日期为截止日。图表和明细按同一组合、活动或广告组的 ID 对齐，横向比较七天同一美西小时的变化。上方卡片及下方明细统计七天内所有可比时段。小时行显示七天相同时段的合计，收到报表一列显示收报天数，点开可看每天的收报时间和数值。比率根据合计数重算。图内选择只改变趋势图。固定小时模式按美西时间分段，每段展示同一个请求小时在 7 天里的相邻变化，折线只连接连续有效的日期。不同小时共用纵轴刻度，横轴按日期从早到晚排列。实际值模式下，花费和销售额共用美元刻度，数量指标按图例使用对应的纵轴。相对峰值模式按每个指标在所选日期和小时内最大绝对值计算百分比，不同日期共用该指标的峰值。下方读数和差额始终使用原值。日期对比以截止日为基准，各天采用相同刻度，每条线为同一指标每天的小时变化。鼠标所指小时的差额为基准日减去对比日，变化率以对比日为分母。对比日为零或负数时不算变化率。共同小时合计只包含所有选中日期均有有效数据的小时。按小时汇总所选日期，按日期汇总所选时段。跨夜选择涵盖每个所选日期内从开始小时至 23 时及 0 时至结束小时的记录。无可比记录时显示「—」。近 7 天固定展示 24 个时段，夏令时结束日两次 01:00 的有效变化合并到同一行，开始日跳过的 02:00 留空。</p><p>按当天推广商品和产品目录的对应关系查找广告组合，同一组合关联多个产品时只列一次。运营和产品只用于定位组合。默认包含整个组合，选中活动后只统计该活动，选中广告组后只统计该组。旧记录没有对应明细时显示「—」。以请求报表的美西小时记录当日累计值，收到时间为服务器读到结果的时间。相邻变化等于本次累计减去上次累计，可能包含延迟归因和修正，不能视为该小时实际发生的投放。每日首份有效记录只作基准，跨小时返回、缺采或无匹配的前后两次不计算差值。负数保留，含负向修正的差值不计算比率。</p><p>点击率 = 点击量 ÷ 曝光量，CPC = 花费 ÷ 点击量，转化率 = 订单 ÷ 点击量，ACOS = 花费 ÷ 广告销售额，ROAS = 广告销售额 ÷ 花费。分母为零或无数据时显示「—」。金额单位为美元。夏令时切换日按实际小时数展示。</p></details>
   </section>
 </section>
 </main><noscript>请开启 JavaScript 后重新载入本页。</noscript>
@@ -239,11 +487,10 @@ function dateLabel(s,day){
   const p=parts(s);return (p.day===day?'':p.day.slice(5)+' ')+p.time+' '+p.zone;
 }
 const panel=document.getElementById('page-hourly');
-const demo=panel.dataset.preview==='1';
 const params=new URLSearchParams(location.search);
 const initial=params.get('portfolio');
 let key=initial==='none'?'':/^[1-9]\d{0,29}$/.test(initial||'')?initial:null;
-let day='',reports=[],lines=[],mode='diff',serial=0,ctrl=null,timer=null,active=false,loaded=false,busy=false,issue='',pinnedName='',followToday=!demo,toastTimer=null;
+let day='',reports=[],lines=[],mode=['diff','total'].includes(params.get('view'))?params.get('view'):'week',serial=0,ctrl=null,timer=null,active=false,loaded=false,busy=false,issue='',pinnedName='',followToday=true,toastTimer=null;
 let labels=new Map(),operator='',product='',visibleIds=new Set();
 const validId=s=>typeof s==='string'&&/^[1-9]\d{0,29}$/.test(s);
 let campaign='',group='',campaigns=new Map(),groups=new Map();
@@ -259,9 +506,9 @@ function fullPath(){
   return [currentLabel(),campaign&&campaignLabel(),group&&groupLabel()].filter(Boolean).join('  /  ');
 }
 function clearChildren(){campaign='';group=''}
-function scopedReports(){
-  if(!campaign)return reports;
-  return reports.map(t=>{
+function scopedReports(source=reports){
+  if(!campaign)return source;
+  return source.map(t=>{
     const row=t.rows.find(selected());
     const detail=(row?.[8]||[]).filter(x=>x[0]===campaign&&(!group||x[2]===group));
     return {...t,rows:detail.map(x=>[row[0],row[1],...x.slice(4)]),missingBreakdown:!!row&&!row[8]?.length};
@@ -311,7 +558,7 @@ function fill(id,items,value,unavailable){
 }
 function childControls(cmp){
   campaigns=new Map();groups=new Map();
-  for(const t of reports){
+  for(const t of recordsForControls()){
     const row=t.rows.find(selected());
     for(const [cid,cn,gid,gn] of row?.[8]||[]){
       campaigns.set(cid,cn);
@@ -338,7 +585,7 @@ function controls(reason='read'){
   const oldKey=key;
   const spend=new Map(),bindings=new Map(),owners=new Set(),products=new Map();
   labels=new Map();
-  for(const entry of reports)for(const r of entry.rows){
+  for(const entry of recordsForControls())for(const r of entry.rows){
     labels.set(r[0],r[0]?r[1]:'未分配广告组合');spend.set(r[0],r[4]);
     if(!bindings.has(r[0]))bindings.set(r[0],new Map());
     for(const pair of (r[7]||[])){
@@ -371,7 +618,7 @@ function controls(reason='read'){
   }).sort((a,b)=>a===''?1:b===''?-1:spend.get(b)-spend.get(a)||cmp(labels.get(a),labels.get(b))||cmp(a,b));
   visibleIds=new Set(ids);
   const useFilter=!!(operator||product);
-  if(loaded&&!visibleIds.has(key)&&(useFilter&&!campaign||reason==='filter')){
+  if(!visibleIds.has(key)&&(reason==='filter'||(mode!=='week'&&reason!=='switch'&&loaded&&useFilter&&!campaign))){
     key=null;pinnedName='';
   }
   if(key===null&&ids.length)key=ids[0];
@@ -379,11 +626,11 @@ function controls(reason='read'){
   if(labels.has(key))pinnedName=labels.get(key);
   const menu=ids.map(id=>new Option(labels.get(id)+(id?'　· '+id:''),'p'+id));
   if(key!==null&&!visibleIds.has(key))menu.unshift(new Option(currentLabel()+(loaded?'　· 暂无记录':''),'p'+key));
-  if(!menu.length)menu.push(new Option(loaded?(useFilter?'没有匹配的广告组合':'当天暂无组合记录'):'等待读取',''));
+  if(!menu.length)menu.push(new Option(loaded||mode==='week'?(useFilter?'没有匹配的广告组合':mode==='week'?'近7天暂无组合记录':'当天暂无组合记录'):'等待读取',''));
   fill('portfolio',menu,key===null?'':'p'+key,!ids.length);
   childControls(cmp);
   el('portfolio-id').textContent=group?'组 ID '+group:campaign?'活动 ID '+campaign:key===null?'':key?'组合 ID '+key:'未分配广告组合';
-  el('scope').textContent=loaded?(useFilter?'匹配 ':'可选 ')+ids.length+' 个组合':'正在读取';
+  el('scope').textContent=loaded||mode==='week'?(useFilter?'匹配 ':'可选 ')+ids.length+' 个组合':'正在读取';
   const related=bindings.get(key);
   el('rel').textContent=related?.size?'关联 '+related.size+' 个产品':(loaded&&reports.length&&key!==null?'暂无产品映射':'');
   el('clear').disabled=!useFilter&&!campaign;
@@ -394,10 +641,10 @@ function pinnedURL(){
   url.hash='';url.search='';url.searchParams.set('portfolio',key||'none');
   if(campaign)url.searchParams.set('campaign',campaign);
   if(group)url.searchParams.set('group',group);
+  url.searchParams.set('view',mode);
   return url;
 }
 function remember(){
-  if(demo)return;
   const url=pinnedURL();
   if(key===null)url.searchParams.delete('portfolio');
   if(!followToday)url.searchParams.set('date',day);
@@ -439,63 +686,834 @@ function drawChart(){
   if(lastIndex>=0)bars.children[lastIndex].onmouseenter();
   else hint.textContent=mode==='diff'?'等待相邻两次有效记录':'暂无可用记录';
 }
-function draw(){
-  const diff=mode==='diff',name=diff?'相邻变化':'当日累计';
-  lines=timeline(day,scopedReports(),selected(),mode);
-  const latest=[...lines].reverse().find(x=>x.item),v=latest?.total,extra=derived(v);
-  el('current').textContent=key===null?'':' · '+fullPath();
-  el('cut').textContent=day+' · '+(latest?'最新请求 '+dateLabel(latest.item.requested,day)+' · 收到 '+dateLabel(latest.item.captured,day):'暂无快照');
+// Chart preferences are independent of the fixed seven-day table.
+let chartPrefs=null;
+const v7Metrics=[
+  {k:2,name:'广告花费',color:'#087b62'},
+  {k:0,name:'曝光量',color:'#426abb'},
+  {k:1,name:'点击量',color:'#8b5aaf'},
+  {k:3,name:'广告订单',color:'#ae4964'},
+  {k:4,name:'广告销售额',color:'#bf681b'}
+];
+const v7Hours=Array.from({length:24},(_,i)=>i);
+const hh=i=>String(i).padStart(2,'0')+':00';
+function newChartPrefs(series){
+  return {last:series[6].day,days:new Set(series.slice(-2).map(s=>s.day)),past:new Set(series.slice(-2).map(s=>s.day)),totals:new Set(series.map(s=>s.day)),back:null,hours:v7Hours.slice(),metrics:new Set([2,4]),scale:null,axis:'fixed',fixed:[9,15],fixedIndex:6,pan:0,cursor:null};
+}
+function hourTrend(h){
+  if(h<0||!chartPrefs)return;
+  const state=chartPrefs;
+  if(state.axis==='fixed'){
+    state.fromTable=state.fromTable||state.fixed.slice();
+    state.fixed=[h];state.pan=0;
+    drawWeekChart(weekSeries);
+    const chart=el('week-chart');
+    chart.querySelector('[data-axis="fixed"]').focus({preventScroll:true});
+    chart.closest('.hr-plot').scrollIntoView({block:'start'});
+    return;
+  }
+  if(state.axis!=='day'||!state.back)state.back={hours:state.hours.slice(),axis:state.axis,days:new Set(state.days)};
+  if(state.axis==='compare')state.past=new Set(state.days);
+  state.hours=[h];state.days=new Set(weekSeries.map(s=>s.day));state.axis='day';state.cursor=null;
+  drawWeekChart(weekSeries);
+  const chart=el('week-chart');
+  chart.querySelector('[data-axis="day"]').focus({preventScroll:true});
+  chart.closest('.hr-plot').scrollIntoView({block:'start'});
+}
+function drawWeekChart(series){
+  const root=el('week-chart');
+  root._stripWatch?.disconnect();root._stripWatch=null;
+  if(!chartPrefs||chartPrefs.last!==series[6].day)chartPrefs=newChartPrefs(series);
+  const p=chartPrefs, dates=series.map(s=>s.day), work=d=>![0,6].includes(new Date(d+'T12:00:00Z').getUTCDay());
+  const compare=p.axis==='compare', fixed=p.axis==='fixed';
+  const preset=compare?{pair:dates.slice(-2),three:dates.slice(-3),all:dates}:{all:dates,work:dates.filter(work),rest:dates.filter(d=>!work(d))};
+  const onlyDay=p.axis==='day', metrics=v7Metrics.filter(m=>p.metrics.has(m.k));
+  const isRange=p.hours.every((h,i)=>!i||h===(p.hours[i-1]+1)%24);
+  const presetButtons=Object.entries(preset).map(([key,list],j)=>'<button type="button" class="v7-text" data-preset="'+key+'" aria-pressed="'+(list.length===p.days.size&&list.every(d=>p.days.has(d)))+'">'+(compare?['最近 2 天','最近 3 天','全选']:['全选','工作日','周末'])[j]+'</button>').join('');
+  const dayButtons=compare?comparisonDays(dates,p):dates.map(d=>'<button type="button" data-day="'+d+'" aria-pressed="'+p.days.has(d)+'">'+shortDate(d)+' <small>'+weekday(d)+'</small></button>').join('');
+  const metricButtons=v7Metrics.map(m=>'<button type="button" data-metric="'+m.k+'" aria-pressed="'+p.metrics.has(m.k)+'" style="--tone:'+m.color+'"><i></i>'+m.name+'</button>').join('');
+  const options=index=>(!isRange?'<option value="" disabled selected>自选</option>':'')+v7Hours.map(h=>'<option value="'+h+'" '+(isRange&&index===h?'selected':'')+'>'+hh(h)+'</option>').join('');
+  const hourButtons=v7Hours.map(h=>'<button type="button" data-h="'+h+'" aria-pressed="'+p.hours.includes(h)+'">'+hh(h)+'</button>').join('');
+  root.classList.toggle('is-comparing',compare);
+  const tabstrip='<div class="v8-tools"><div class="v7-tabs">'+['fixed','compare','hour','day'].map((v,i)=>'<button type="button" data-axis="'+v+'" aria-pressed="'+(p.axis===v)+'">'+['固定小时','日期对比','分时合计','逐日趋势'][i]+'</button>').join('')+'</div>'+
+   (p.back&&onlyDay?'<button type="button" class="v7-text" data-back>← 返回原图</button>':'')+
+   '<span>'+(fixed?'每个小时单独一段，横轴为连续 7 天。':compare?'以'+comparisonName(dates[6],true)+'为基准，勾选要对比的日期。':onlyDay?'按日期查看所选时段的合计。':'按小时汇总所选日期的数据。')+'</span></div>';
+  root.innerHTML=tabstrip+'<div class="v7-picks">'+
+    (fixed?fixedHoursUI(p):'<div class="v7-filter"><strong>日期</strong><div class="v7-options">'+dayButtons+'<span class="v7-links">'+presetButtons+'</span></div></div>'+
+    '<div class="v7-filter"><strong>时段</strong><div class="v7-options">'+
+    '<select aria-label="起始小时" id="v7-from">'+options(p.hours[0])+'</select><span>至</span><select id="v7-to" aria-label="结束小时">'+options(p.hours[p.hours.length-1])+'</select>'+
+    '<button type="button" class="v7-text" data-full>全天</button><button type="button" class="v7-text" data-custom aria-expanded="false" aria-controls="v7-hour-pick">自选小时 ▾</button>'+
+    '<span class="v7-subtle">美西时间 · 含首尾'+(isRange&&p.hours[0]>p.hours[p.hours.length-1]?' · 跨午夜':'')+'</span></div></div>'+
+    '<div id="v7-hour-pick" hidden><div class="v7-hour-actions"><span>点击选择任意小时，可多选</span><button type="button" class="v7-text" data-clear-hours>清空</button><button type="button" class="v7-text" data-all-hours>选全天</button><button type="button" class="v7-apply" data-apply>应用时段</button></div><div class="v7-grid">'+hourButtons+'</div></div>')+
+    '<div class="v7-filter"><strong>指标</strong><div class="v7-options">'+metricButtons+'<span class="v7-subtle">可多选</span><button type="button" class="v7-text" data-reset>重置图表</button></div></div>'+
+    '<div class="v7-alert" role="status"></div></div>'+
+    '<div class="v9-host"></div>';
+  const q=selector=>root.querySelector(selector);
+  const warn=t=>{q('.v7-alert').textContent=t};
+  const redraw=(selector,clear=false)=>{
+    if(clear)p.cursor=null;
+    drawWeekChart(series);
+    if(selector)q(selector)?.focus({preventScroll:true});
+  };
+  const goView=axis=>{
+    if(compare&&!p.back)p.past=new Set(p.days);
+    if(!compare&&!p.back&&!fixed)p.totals=new Set(p.days);
+    if(p.back){p.hours=p.back.hours.slice();p.back=null}
+    p.days=new Set(axis==='compare'?p.past:p.totals);
+    p.axis=axis;p.fromTable=null;
+  };
+  const setHours=(hours,selector)=>{
+    p.hours=hours;
+    if(compare){redraw(selector,true);return}
+    if(hours.length===1&&p.days.size>1)p.axis='day';
+    else if(hours.length>1&&p.axis==='day'&&p.days.size===1)p.axis='hour';
+    redraw(selector,true);
+  };
+  const dateChange=()=>{
+    if(compare)return;
+    if(p.days.size===1&&p.hours.length>1)p.axis='hour';
+    if(p.hours.length===1&&p.days.size>1)p.axis='day';
+  };
+  const picker=q('#v7-hour-pick'),draft=new Set(p.hours);
+  const custom=visible=>{picker.hidden=!visible;q('[data-custom]').setAttribute('aria-expanded',String(visible));q('[data-custom]').textContent=visible?'自选小时 ▴':'自选小时 ▾'};
+  const updateDraft=()=>{for(const b of picker.querySelectorAll('[data-h]'))b.setAttribute('aria-pressed',String(draft.has(+b.dataset.h)));q('[data-apply]').disabled=!draft.size};
+  root.onchange=e=>{
+    const id=e.target.id;
+    if(id!=='v7-from'&&id!=='v7-to')return;
+    const a=q('#v7-from').value,b=q('#v7-to').value;
+    const f=+(a||b),t=+(b||a);
+    const list=Array.from({length:1+(t-f+24)%24},(_,n)=>(n+f)%24);
+    setHours(list,'#'+id);
+  };
+  root.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b||!root.contains(b))return;
+    const d=b.dataset;
+    if('fix' in d){
+      const h=+d.fix,add=!p.fixed.includes(h);
+      if(!add&&p.fixed.length===1)return warn('请至少保留一个小时。选择其他小时后，可以取消当前小时。');
+      p.fixed=add?[...p.fixed,h].sort((a,b)=>a-b):p.fixed.filter(x=>x!==h);
+      p.fromTable=null;
+      redraw('[data-fix="'+h+'"]');
+      if(add)root._focusHour(h);
+      return;
+    }
+    if('restoreFix' in d&&p.fromTable){p.fixed=p.fromTable;p.fromTable=null;redraw('[data-axis="fixed"]');return}
+    if('scale' in d){p.scale=d.scale;redraw('[data-scale="'+p.scale+'"]');return}
+    if('back' in d&&p.back){
+      p.axis=p.back.axis;p.days=new Set(p.back.days);p.hours=p.back.hours.slice();p.back=null;redraw('[data-axis="'+p.axis+'"]',true);return;
+    }
+    if('day' in d){
+      if(compare&&d.day===p.last)return;
+      if(p.days.has(d.day)){if(p.days.size===1)return warn('请至少保留一天。');p.days.delete(d.day)}
+      else p.days.add(d.day);
+      dateChange();redraw('[data-day="'+d.day+'"]',true);
+    }else if('preset' in d){
+      p.days=new Set(preset[d.preset]);dateChange();redraw('[data-preset="'+d.preset+'"]',true);
+    }else if('metric' in d){
+      const k=+d.metric;
+      if(p.metrics.has(k)){if(p.metrics.size===1)return warn('请至少保留一个指标。');p.metrics.delete(k)}
+      else p.metrics.add(k);
+      p.scale=null;redraw('[data-metric="'+k+'"]');
+    }else if('full' in d){if(!compare)p.axis='hour';setHours(v7Hours.slice(),'[data-full]')}
+    else if('custom' in d){custom(picker.hidden)}
+    else if('h' in d){const h=+d.h;if(draft.has(h))draft.delete(h);else draft.add(h);updateDraft()}
+    else if('clearHours' in d){draft.clear();updateDraft()}
+    else if('allHours' in d){for(const h of v7Hours)draft.add(h);updateDraft()}
+    else if('apply' in d&&draft.size){setHours([...draft].sort((a,b)=>a-b),'[data-custom]')}
+    else if('axis' in d){if(d.axis===p.axis)return;goView(d.axis);redraw('[data-axis="'+d.axis+'"]',true)}
+    else if('reset' in d){chartPrefs=newChartPrefs(series);if(!fixed)chartPrefs.axis='compare';redraw('[data-reset]')}
+    else if('slot' in d&&!onlyDay){openWeekHour(+d.slot,true)}
+  };
+  root.onkeydown=e=>{if(picker&&e.key==='Escape'&&!picker.hidden){custom(false);q('[data-custom]').focus()}};
+  if(fixed)drawFixed(root,series,p,metrics);else drawCombined(root,series,p,metrics);
+}
+
+function comparisonName(date,base=false){
+  const today=parts(Date.now()).day;
+  return date===today?'今天':date===shift(today,-1)?'昨天':base?'所选日':weekday(date);
+}
+function comparisonDays(dates,p){
+  return dates.slice().reverse().map((d,n)=>'<button type="button" data-day="'+d+'" aria-pressed="'+p.days.has(d)+'"'+(!n?' disabled title="在上方统计日期更换基准日"':'')+'>'+shortDate(d)+' <small>'+comparisonName(d,n===0)+'</small></button>').join('');
+}
+const v9Dashes=['','8 5','1 4','11 4 2 4','4 4','10 3 2 3 2 3','2 3 7 3'];
+const v9Money=k=>k===2||k===4;
+function v9LineSymbol(j){
+  const dash=['#51675f 0 100%','#51675f 0 8px,transparent 8px 13px','#51675f 0 2px,transparent 2px 5px','#51675f 0 11px,transparent 11px 15px,#51675f 15px 17px,transparent 17px 21px','#51675f 0 4px,transparent 4px 8px','#51675f 0 10px,transparent 10px 13px,#51675f 13px 15px,transparent 15px 18px,#51675f 18px 20px,transparent 20px 23px','#51675f 0 2px,transparent 2px 5px,#51675f 5px 12px,transparent 12px 15px'][j];
+  return '<i class="v9-sample" style="background:repeating-linear-gradient(90deg,'+dash+')"></i>';
+}
+function v9Difference(a,b,k){
+  if(a==null||b==null)return '—';
+  const v=a-b;
+  return (v>0?'+':'')+nice(v,k)+(b>0&&a>=0?'<small>'+(v>0?'+':'')+(100*v/b).toFixed(1)+'%</small>':'');
+}
+function drawCombined(root,series,p,metrics){
+  const host=root.querySelector('.v9-host'),cmp=p.axis==='compare',daily=p.axis==='day';
+  const days=series.map((s,i)=>({date:s.day,label:shortDate(s.day)+' '+comparisonName(s.day,i===6),j:i})).filter(d=>p.days.has(d.date));
+  const groups=cmp?days.slice().reverse():[{date:'sum',label:'合计'}];
+  const main=cmp?comparisonName(p.last,true):'所选时段';
+  const h=p.hours, pointset=daily?days.map(d=>({slot:d.date,label:d.label,tick:shortDate(d.date),rows:h.map(t=>weekGridRows[t].row[d.j])})):
+    h.map(t=>({slot:String(t),label:hh(t),tick:h.length>12?hh(t).slice(0,2):hh(t),rows:days.map(d=>weekGridRows[t].row[d.j])}));
+  const n=pointset.length;
+  for(const pt of pointset){const ok=pt.rows.filter(r=>r?.values);pt.count=ok.length;pt.total=sumChanges(ok)}
+  const common=cmp?h.filter(t=>groups.every(d=>weekGridRows[t].row[d.j]?.values)):[];
+  const totals=groups.map(d=>cmp?sumChanges(common.map(t=>weekGridRows[t].row[d.j])):sumChanges(pointset.map(pt=>({values:pt.total}))));
+  const traces=[];
+  for(const m of metrics)groups.forEach((d,j)=>{
+    const raw=pointset.map(pt=>cmp?weekGridRows[+pt.slot].row[d.j]?.values?.[m.k]??null:pt.total?.[m.k]??null);
+    traces.push({m,k:m.k,j,d,raw,amount:totals[j]?.[m.k]??null});
+  });
+  const clock=parts(Date.now()),future=pt=>cmp&&p.last===clock.day&&+pt.slot>Number(clock.time.slice(0,2));
+  const {axes,dual,sideOf,relative,rules,y}=sharedAxes(p,metrics,traces);
+  const {ink,dots}=plotInk(traces,n,y);
+  const key=m=>'<i class="v9-swatch" style="--ink:'+m.color+'"></i>'+m.name;
+  const metricKeys=metrics.map(m=>'<button type="button" class="v9-key" data-mkey="'+m.k+'" aria-pressed="false">'+key(m)+(dual?'<small>'+(sideOf(m.k)?'右轴':'左轴')+'</small>':'')+'</button>').join('');
+  const dateKeys=cmp?groups.map((d,j)=>'<button type="button" class="v9-key" data-dkey="'+j+'" aria-pressed="false">'+v9LineSymbol(j)+d.label+'</button>').join(''):'';
+  const activeDays=pointset.reduce((a,t)=>a+t.count,0);
+  const info=cmp?'':days.length+' 天 · '+h.length+' 个小时 · '+activeDays+' / '+days.length*h.length+' 个时段有效';
+  const title=cmp?'同小时对比':daily?'逐日趋势':'分时合计';
+  const controls=metrics.length>1?'<div class="v7-tabs"><button type="button" data-scale="actual" aria-pressed="'+!relative+'">实际值</button><button type="button" data-scale="relative" aria-pressed="'+relative+'">相对峰值</button></div>':'';
+  const compareTimes=common.map(hh).join('、')||'无共同有效时段';
+  const headers=cmp?['指标','对比日期','当前小时',main+'较该日','共同 '+common.length+' 小时合计','合计差额']:['指标','选中时段','范围合计'];
+  const readRows=traces.map((t,k)=>{
+    const first=traces.find(a=>a.k===t.k);
+    return '<tr data-j="'+t.j+'" data-k="'+t.k+'"><th scope="row">'+key(t.m)+'</th>'+
+      (cmp?'<td>'+v9LineSymbol(t.j)+t.d.label+'</td>':'')+'<td class="v9-value"></td>'+
+      (cmp?'<td class="v9-change"></td>':'')+'<td>'+nice(t.amount,t.k)+'</td>'+
+      (cmp?'<td>'+(t.j?v9Difference(first.amount,t.amount,t.k):'基准')+'</td>':'')+'</tr>';
+  }).join('');
+  const note=relative?'每个指标以所选范围内自己的最大绝对值为 100%，各日期共用这个基准。下方显示实际值。':dual?'按图例中的左轴和右轴读取数值。':'';
+  host.innerHTML='<div class="v9-head"><div><b>'+title+'</b><span>'+info+'</span></div>'+controls+'</div>'+
+    '<div class="v9-legend"><div>'+metricKeys+'</div><div>'+dateKeys+'</div></div>'+
+    '<div class="v9-axes"><span>'+axes[0].title+'</span><b></b><span>'+(axes[1]?.title||'')+'</span></div>'+
+    '<div class="v9-plot" style="--l:'+axes[0].pad+'px;--r:'+(axes[1]?.pad||10)+'px">'+rules+
+    '<svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">'+ink+'</svg>'+dots+
+    (traces.some(t=>t.raw.some(v=>v!=null))?'':'<span class="v9-empty">所选范围暂无有效变化</span>')+
+    '<div class="v9-rail" role="group" aria-label="趋势图，左右键切换时段" style="grid-template-columns:repeat('+n+',minmax(0,1fr))"></div></div>'+
+    '<div class="v9-peak"></div><div class="v9-read"><table class="'+(cmp?'v9-compare':'v9-aggregate')+'"><thead><tr>'+
+    headers.map((v,i)=>'<th scope="col"'+(cmp&&i===4?' title="'+compareTimes+'"':'')+'>'+v+'</th>').join('')+
+    '</tr></thead><tbody>'+readRows+'</tbody></table></div>'+
+    '<div class="v9-caption">'+note+(cmp?'合计只算各日期共同有效的小时。点击图例可突出指标或日期。':daily?'每个点为该日所选时段合计。':'每个点为所选日期在同一小时的合计。')+' 缺失时段留空。</div>';
+  const rail=host.querySelector('.v9-rail'),buttons=[],rows=[...host.querySelectorAll('tbody tr')];
+  const spots=host.querySelectorAll('.v9-dot');
+  const current=host.querySelector('.v9-axes b'),header=host.querySelectorAll('thead th')[cmp?2:1];
+  function mark(i,save=true){
+    const pt=pointset[i];
+    if(save)p.cursor=pt.slot;
+    current.textContent=pt.label+(cmp?' · '+pt.count+' / '+groups.length+' 天有效':' · '+pt.count+' / '+pt.rows.length+(daily?' 小时':' 天')+'有效');
+    header.textContent=pt.label;
+    for(const s of spots)s.classList.toggle('v9-hot',+s.dataset.i===i);
+    buttons.forEach((b,j)=>{b.tabIndex=j===i?0:-1;b.classList.toggle('v8-active',j===i)});
+    traces.forEach((t,j)=>{
+      const v=t.raw[i];
+      rows[j].querySelector('.v9-value').textContent=t.j===0&&future(pt)?'未到时段':nice(v,t.k);
+      if(cmp)rows[j].querySelector('.v9-change').innerHTML=t.j?v9Difference(traces[j-t.j].raw[i],v,t.k):'基准';
+    });
+  }
+  pointset.forEach((pt,i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.dataset.slot=pt.slot;
+    b.className='v9-slot'+(i%Math.ceil(n/7)===0?' v9-major':'')+(future(pt)?' v9-future':'');
+    b.setAttribute('aria-label',pt.label+'，'+traces.map(t=>(cmp?t.d.label+' ':'')+t.m.name+' '+nice(t.raw[i],t.k)).join('，'));
+    b.innerHTML='<span>'+pt.tick+'</span>';
+    b.onmouseenter=b.onfocus=b.onclick=()=>mark(i);
+    b.onkeydown=e=>{
+      const next=({ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:n-1})[e.key];
+      if(next==null)return;
+      e.preventDefault();buttons[Math.min(n-1,Math.max(0,next))].focus();
+    };
+    buttons.push(b);rail.append(b);
+  });
+  let cursorIndex=pointset.findIndex(pt=>pt.slot===p.cursor);
+  if(cursorIndex===-1){
+    const lastCommon=common[common.length-1];
+    if(lastCommon!=null)cursorIndex=pointset.findIndex(pt=>pt.slot===String(lastCommon));
+    else for(let i=0;i<n;i++)if(pointset[i].total&&!future(pointset[i]))cursorIndex=i;
+  }
+  mark(Math.max(0,cursorIndex),false);
+  root._focusHour=i=>{const j=pointset.findIndex(pt=>pt.slot===String(i));if(j>=0&&!daily)mark(j)};
+  const peaks=host.querySelector('.v9-peak');
+  function showPeaks(onlyMetric,onlyDate){
+    peaks.hidden=!cmp||groups.length<2;
+    if(peaks.hidden)return;
+    peaks.textContent='';
+    for(const m of metrics){
+      if(onlyMetric!=null&&onlyMetric!=m.k)continue;
+      const baseline=traces.find(t=>t.k===m.k);
+      let best=null;
+      for(const t of traces){
+        if(!t.j||t.k!==m.k||(onlyDate&&onlyDate!=='0'&&t.j!=onlyDate))continue;
+        t.raw.forEach((v,i)=>{
+          if(v==null||baseline.raw[i]==null)return;
+          const delta=baseline.raw[i]-v;
+          if(!best||Math.abs(delta)>Math.abs(best.delta))best={delta,i,t};
+        });
+      }
+      if(!best||!best.delta)continue;
+      const b=document.createElement('button');b.type='button';
+      b.innerHTML=key(m)+' · '+pointset[best.i].label+' 比 '+shortDate(best.t.d.date)+(best.delta>0?' 多 ':' 少 ')+'<b>'+nice(Math.abs(best.delta),m.k)+'</b>';
+      b.onclick=()=>mark(best.i);peaks.append(b);
+    }
+    if(peaks.children.length)peaks.insertAdjacentHTML('afterbegin','<span>最大差额</span>');
+    else peaks.hidden=true;
+  }
+  const keys=host.querySelectorAll('.v9-key'),targets=host.querySelectorAll('svg g,.v9-dot');
+  let pinnedK=null,pinnedD=null;
+  function emphasize(k,j,update=false){
+    for(const trace of targets)trace.classList.toggle('v9-dim',(k!=null&&trace.dataset.k!==k)||(j!=null&&trace.dataset.j!==j&&trace.dataset.j!=='0'));
+    for(const node of keys){
+      const on=node.dataset.mkey===k||node.dataset.dkey===j;
+      node.classList.toggle('v9-strong',on);
+      if(update)node.setAttribute('aria-pressed',String(on));
+    }
+    if(update)showPeaks(k,j);
+  }
+  showPeaks(null,null);
+  for(const node of keys){
+    const {mkey,dkey}=node.dataset;
+    node.onmouseenter=node.onfocus=()=>emphasize(mkey??pinnedK,dkey??pinnedD);
+    node.onmouseleave=node.onblur=()=>emphasize(pinnedK,pinnedD);
+    node.onclick=()=>{
+      if(mkey!=null)pinnedK=mkey===pinnedK?null:mkey;
+      else pinnedD=dkey===pinnedD?null:dkey;
+      emphasize(pinnedK,pinnedD,true);
+    };
+  }
+  rows.forEach(r=>{
+    r.onmouseenter=()=>emphasize(r.dataset.k,r.dataset.j);
+    r.onmouseleave=()=>emphasize(pinnedK,pinnedD);
+  });
+}
+
+function sharedAxes(p,metrics,traces){
+  const unitTypes=new Set(metrics.map(m=>v9Money(m.k)?'usd':'k'+m.k));
+  const relative=(p.scale|| (unitTypes.size>2?'relative':'actual'))==='relative';
+  // A single scale is shared by both currency traces. Other units have a labelled second axis.
+  const hasMoney=metrics.some(m=>v9Money(m.k)),hasCount=metrics.some(m=>!v9Money(m.k));
+  const dual=!relative&&(hasMoney?hasCount:metrics.length>1);
+  const sideOf=k=>!dual?0:hasMoney?Number(!v9Money(k)):Number(metrics[0].k!==k);
+  const axes=Array.from({length:dual?2:1},(_,s)=>{
+    const keys=metrics.filter(m=>sideOf(m.k)===s),money=!relative&&v9Money(keys[0].k);
+    return {money,keys,values:[],title:relative?'相对峰值 (%)':money?'金额 (USD)':keys.map(m=>m.name).join(' / ')};
+  });
+  for(const t of traces){
+    t.side=sideOf(t.k);
+    t.peak=Math.max(0,...traces.filter(a=>a.k===t.k).flatMap(a=>a.raw.filter(v=>v!=null).map(Math.abs)));
+    t.val=t.raw.map(v=>v==null?null:relative?(t.peak?100*v/t.peak:0):v);
+    axes[t.side].values.push(...t.val.filter(v=>v!=null));
+  }
+  const neg=axes.some(a=>a.values.some(v=>v<0)),pos=axes.some(a=>a.values.some(v=>v>0));
+  const negTicks=neg?(pos?Math.min(4,Math.max(1,Math.round(5*Math.max(...axes.map(a=>-Math.min(0,...a.values)/((Math.max(0,...a.values)-Math.min(0,...a.values))||1)))))):4):0;
+  const posTicks=neg?(!pos?0:5-negTicks):4;
+  const tickCount=posTicks+negTicks;
+  function calcStep(a){
+    const size=Math.max(0,Math.max(0,...a.values)/(posTicks||1),-Math.min(0,...a.values)/(negTicks||1))|| (a.money?100:1);
+    const power=10**Math.floor(Math.log10(size));
+    return Math.max(1,Math.ceil(power*([1,1.2,1.5,2,2.5,3,4,5,6,7,8,9,10].find(x=>x*power>=size)||10)));
+  }
+  const formatTick=(a,v)=>relative?Number(v.toFixed(2))+'%':a.money?'$'+new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(v/100):number.format(v);
+  for(const a of axes){a.step=calcStep(a);a.pad=42}
+  let rules='';
+  for(let j=posTicks;j>=-negTicks;j--){
+    const content=axes.map((a,i)=>{
+      const text=formatTick(a,j*a.step);
+      a.pad=Math.max(a.pad,text.length*7+15);
+      return '<span class="v9-y'+i+'">'+text+'</span>';
+    }).join('');
+    rules+='<div class="v9-rule'+(!j?' v9-zero':'')+'" style="top:'+((posTicks-j)*100/tickCount)+'%">'+content+'</div>';
+  }
+  const y=(v,t)=>100*(posTicks-v/axes[t.side].step)/tickCount;
+  return {axes,dual,sideOf,relative,rules,y};
+}
+function plotInk(traces,n,y){
+  const x=i=>(i+.5)*100/n;
+  let ink='',dots='';
+  for(const t of traces.slice().reverse()){
+    let path='';
+    t.val.forEach((v,i)=>{
+      if(v==null)return;
+      const before=t.val[i-1]!=null,after=t.val[i+1]!=null;
+      const a=x(i),b=y(v,t);
+      path+=(before?'L':'M')+(a*10).toFixed(3)+' '+(b*4).toFixed(3)+' ';
+      dots+='<i class="v9-dot'+((!before&&!after)||(n<9&&traces.length<=6)?' v9-pin':'')+'" data-i="'+i+'" data-j="'+t.j+'" data-k="'+t.k+'" style="left:'+a+'%;top:'+b+'%;--ink:'+t.m.color+'"></i>';
+    });
+    const dash=t.j?' stroke-dasharray="'+v9Dashes[t.j]+'"':'';
+    ink+='<g data-j="'+t.j+'" data-k="'+t.k+'" data-date="'+t.d.date+'" data-values="'+JSON.stringify(t.raw)+'" data-axis-side="'+t.side+'">'+(path?'<path d="'+path+'" fill="none" stroke="'+t.m.color+'" stroke-width="'+(t.j?2.05:2.7)+'" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"'+dash+'/>':'')+'</g>';
+  }
+  return {ink,dots};
+}
+
+function fixedHoursUI(p){
+  const buttons=v7Hours.map(h=>'<button type="button" aria-label="'+hh(h)+'" title="'+hh(h)+' 美西时间" data-fix="'+h+'" aria-pressed="'+p.fixed.includes(h)+'">'+hh(h).slice(0,2)+'<span>:00</span></button>').join('');
+  return '<div class="v7-filter v10-picker"><strong>小时</strong><div class="v10-hours" role="group" aria-label="选择美西小时，可多选">'+buttons+'</div></div>'+
+  (p.fromTable?'<button type="button" class="v7-text" data-restore-fix>← 返回原来的小时选择</button>':'');
+}
+function drawFixed(root,series,p,metrics){
+  const host=root.querySelector('.v9-host'),q=s=>host.querySelector(s);
+  const dates=series.map(s=>s.day),n=dates.length;
+  const groups=p.fixed.map(hour=>{
+    const bucket=weekGridRows[hour];
+    const traces=metrics.map(m=>({m,k:m.k,j:0,d:{date:hh(hour)},raw:bucket.row.map(r=>r?.values?.[m.k]??null)}));
+    return {hour,bucket,traces};
+  });
+  const {axes,dual,sideOf,relative,rules,y}=sharedAxes(p,metrics,groups.flatMap(g=>g.traces));
+  const swatch=m=>'<i class="v9-swatch" style="--ink:'+m.color+'"></i>'+m.name;
+  const legend=metrics.map(m=>'<button type="button" class="v9-key" data-mkey="'+m.k+'" aria-pressed="false">'+swatch(m)+(dual?'<small>'+(sideOf(m.k)?'右轴':'左轴')+'</small>':'')+'</button>').join('');
+  const scale=metrics.length>1?'<div class="v7-tabs"><button type="button" data-scale="actual" aria-pressed="'+!relative+'">实际值</button><button type="button" data-scale="relative" aria-pressed="'+relative+'">相对峰值</button></div>':'';
+  const axesNote=relative?'各指标分别按所选小时内的最大绝对值计算百分比，各段共用同一基准。下方读数为实际值。':dual?'各段刻度一致，按图例区分左右轴。':'各段共用'+axes[0].title+'刻度。';
+  const state=(g,i)=>series[i].status==='loading'?'读取中':series[i].status==='error'?'读取失败':g.bucket.row[i]?.status||'无此时段';
+  const segment=g=>{
+    const {hour,bucket,traces}=g;
+    const {ink,dots}=plotInk(traces,n,y);
+    const ticks=dates.map((date,i)=>{
+      const valid=bucket.row[i]?.values,description=valid?traces.map(t=>t.m.name+' '+nice(t.raw[i],t.k)).join('，'):state(g,i);
+      return '<button type="button" data-day-index="'+i+'" class="v9-slot v9-major'+(valid?'':' v10-missing')+'" aria-label="'+hh(hour)+'，'+date+'，'+description+'"><span>'+shortDate(date)+'<small>'+comparisonName(date)+'</small></span></button>';
+    }).join('');
+    const empty=!bucket.count?'<div class="v9-empty">'+(bucket.row.some(r=>r?.status==='首份基准')?'首份报表仅作基准，无相邻变化':'这个小时暂无可比记录')+'</div>':'';
+    return '<section data-hour="'+hour+'" class="v10-segment" aria-label="'+hh(hour)+' 近 7 天">'+
+     '<div class="v10-head"><b><i aria-hidden="true"></i>'+hh(hour)+'</b><span>'+bucket.count+' / 7 天有效</span><button type="button" class="v7-text" data-detail="'+hour+'" aria-label="展开 '+hh(hour)+' 的七天明细">查看明细 ↘</button></div>'+
+     '<div class="v9-plot" style="--l:'+axes[0].pad+'px;--r:'+(axes[1]?.pad||7)+'px">'+rules+
+     '<svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">'+ink+'</svg>'+dots+empty+
+     '<div class="v9-rail" role="group" aria-label="左右键切换日期">'+ticks+'</div></div>'+
+     '<div class="v10-value"><strong></strong><div></div></div></section>';
+  };
+  host.innerHTML='<div class="v9-head v10-heading"><div><b>'+shortDate(dates[0])+' – '+shortDate(dates[n-1])+'</b><span>美西时间 · 已选 '+groups.length+' 个小时</span></div><div class="v10-tools">'+scale+
+    '<div class="v10-nav" hidden><button type="button" aria-label="前一段" data-prev-seg>‹</button><span></span><button type="button" aria-label="后一段" data-next-seg>›</button></div></div></div>'+
+    '<div class="v9-legend"><div>'+legend+'</div><span class="v7-subtle">'+(relative?'相对峰值 (%)':dual?'双轴 · 实际值':axes[0].title)+'</span></div>'+
+    '<div class="v10-strip" aria-label="按所选小时分别展示七日趋势">'+groups.map(segment).join('')+'</div>'+
+    '<div class="v9-caption">'+(groups.length>1?'移动到任一日期，各段同步显示当天数值。':'移动到日期可查看当天数值。')+axesNote+' 缺少相邻快照时留空。</div>';
+  const strip=q('.v10-strip'),nav=q('.v10-nav'),prev=q('[data-prev-seg]'),next=q('[data-next-seg]');
+  const blocks=[...strip.children];
+  const slots=blocks.map(b=>[...b.querySelectorAll('[data-day-index]')]);
+  const spots=blocks.map(b=>[...b.querySelectorAll('.v9-dot')]);
+  const bands=blocks.map(b=>b.querySelector('.v10-value'));
+  const step=()=>blocks[0].getBoundingClientRect().width||1;
+  const locate=()=>Math.round(strip.scrollLeft/step());
+  function navUpdate(){
+    const width=step();
+    const start=locate(),shown=Math.max(1,Math.round(strip.clientWidth/width));
+    nav.hidden=strip.scrollWidth<=strip.clientWidth+2;
+    prev.disabled=strip.scrollLeft<2;
+    next.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
+    nav.querySelector('span').textContent=(shown>1?(start+1)+'–'+Math.min(start+shown,groups.length):start+1)+' / '+groups.length;
+    p.pan=start;
+  }
+  const scrollToIndex=i=>{strip.scrollLeft=i*step();navUpdate()};
+  prev.onclick=()=>scrollToIndex(locate()-1);next.onclick=()=>scrollToIndex(locate()+1);
+  strip.onscroll=navUpdate;
+  scrollToIndex(p.pan||0);
+  if(typeof ResizeObserver!=='undefined'){
+    root._stripWatch=new ResizeObserver(navUpdate);
+    root._stripWatch.observe(strip);
+  }
+  root._focusHour=h=>{
+    const i=groups.findIndex(g=>g.hour===h);
+    if(i<0)return;
+    const w=step(),start=locate(),visible=Math.max(1,Math.round(strip.clientWidth/w));
+    if(i<start)scrollToIndex(i);
+    else if(i>=start+visible)scrollToIndex(i-visible+1);
+  };
+  function mark(i){
+    p.fixedIndex=i;
+    groups.forEach((g,j)=>{
+      slots[j].forEach((b,d)=>{b.tabIndex=i===d?0:-1;b.classList.toggle('v8-active',d===i);b.setAttribute('aria-pressed',String(d===i))});
+      for(const s of spots[j])s.classList.toggle('v9-hot',+s.dataset.i===i);
+      const band=bands[j],missing=!g.bucket.row[i]?.values;
+      band.firstElementChild.textContent=shortDate(dates[i])+' '+comparisonName(dates[i]);
+      band.lastElementChild.innerHTML=missing?'<span class="v10-no">'+state(g,i)+' · 无可比值</span>':g.traces.map(t=>'<span data-read="'+t.k+'">'+swatch(t.m)+' <b>'+nice(t.raw[i],t.k)+'</b></span>').join('');
+    });
+  }
+  slots.forEach((group,j)=>group.forEach((b,i)=>{
+    b.onmouseenter=b.onfocus=b.onclick=()=>{if(p.fixedIndex!==i)mark(i)};
+    b.onkeydown=e=>{
+      const next=({ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:n-1})[e.key];
+      if(next==null)return;
+      e.preventDefault();group[Math.max(0,Math.min(n-1,next))].focus({preventScroll:true});
+      root._focusHour(groups[j].hour);
+    };
+  }));
+  mark(p.fixedIndex);
+  for(const b of host.querySelectorAll('[data-detail]'))b.onclick=()=>openWeekHour(+b.dataset.detail,true);
+  const keys=host.querySelectorAll('[data-mkey]'),targets=host.querySelectorAll('svg g,.v9-dot');
+  let pin=null;
+  function highlight(k){
+    for(const t of targets)t.classList.toggle('v9-dim',k!=null&&t.dataset.k!==k);
+    for(const b of keys){b.classList.toggle('v9-strong',b.dataset.mkey===k);b.setAttribute('aria-pressed',String(pin===b.dataset.mkey))}
+  }
+  for(const b of keys){
+    const k=b.dataset.mkey;
+    b.onmouseenter=b.onfocus=()=>highlight(k);
+    b.onmouseleave=b.onblur=()=>highlight(pin);
+    b.onclick=()=>{pin=k===pin?null:k;highlight(pin)};
+  }
+}
+
+// Reuse the same read-only, authenticated day endpoint. Historical readings are
+// cached only in this page and reset at sign out. They never trigger an Ads report.
+const historyCache=new Map();
+let weekPending=false,weekController=null,weekRevision=0,weekSeries=[];
+function sevenDates(){return Array.from({length:7},(_,i)=>shift(day,i-6))}
+function recordsForControls(){
+  if(mode!=='week'||!day)return reports;
+  const history=[];
+  for(const date of sevenDates().slice(0,6)){
+    const saved=historyCache.get(date);
+    if(saved?.status==='ok')history.push(...saved.items);
+  }
+  return history.concat(reports);
+}
+function stopWeek(){
+  weekRevision++;
+  weekController?.abort();
+  weekController=null;weekPending=false;
+}
+function leaveSession(err){
+  hide();window.MCPortfolioSource.login(err.message);
+}
+async function loadWeek(force=false){
+  if(!active||mode!=='week'||!day||busy)return;
+  stopWeek();
+  const token=weekRevision,controller=weekController=new AbortController();
+  const dates=sevenDates().slice(0,6);
+  const todo=dates.filter(d=>force||historyCache.get(d)?.status!=='ok').reverse();
+  if(!todo.length){controls();draw();return}
+  weekPending=true;
+  for(const d of todo)historyCache.delete(d);
+  draw();
+  const run=async()=>{
+    while(todo.length&&token===weekRevision&&active){
+      const date=todo.shift();
+      try{
+        const result=await window.MCPortfolioSource.read(date,controller.signal);
+        if(token!==weekRevision||!active)return;
+        historyCache.set(date,{status:'ok',items:validate(date,result)});
+      }catch(err){
+        if(token!==weekRevision||!active)return;
+        if(err?.sessionExpired){leaveSession(err);return}
+        historyCache.set(date,{status:'error',items:[]});
+      }
+    }
+  };
+  await Promise.all([run(),run()]);
+  if(!active||token!==weekRevision)return;
+  weekPending=false;weekController=null;
+  controls();draw();remember();
+}
+function buildWeek(){
+  return sevenDates().map(date=>{
+    if(date===day){
+      const status=busy?'loading':issue||!loaded?'error':'ok';
+      return {day:date,status,lines:status==='ok'?lines:slots(date).map(t=>({...t,values:null}))};
+    }
+    const saved=historyCache.get(date);
+    const status=saved?.status||'loading';
+    const rows=status==='ok'?scopedReports(saved.items):[];
+    return {day:date,status,lines:timeline(date,rows,selected(),'diff')};
+  });
+}
+const weekDays=['周日','周一','周二','周三','周四','周五','周六'];
+function shortDate(d){return d.slice(5).replace('-','/')}
+function weekday(d){return weekDays[new Date(d+'T00:00:00Z').getUTCDay()]}
+function metricLabel(){return el('metric').selectedOptions[0].textContent}
+function weekGrid(series){
+  // Calculate adjacent changes chronologically, then group by the Pacific clock label.
+  // Both occurrences of 01:00 on a fall-back day belong to the same daily cell.
+  const buckets=series.map(s=>{
+    const bins=Array.from({length:24},()=>[]);
+    for(const r of s.lines)bins[Number(r.label.slice(0,2))].push(r);
+    return bins;
+  });
+  return Array.from({length:24},(_,i)=>{
+    const label=String(i).padStart(2,'0')+':00';
+    const row=buckets.map(b=>{
+      const a=b[i];
+      if(a.length<2)return a[0];
+      return {label,zone:a.map(r=>r.zone).join(' / '),values:sumChanges(a),
+        status:'时钟回拨，'+a.filter(r=>r.values).length+' 个有效时段',repeat:true,parts:a};
+    });
+    return {label,row,total:sumChanges(row.filter(Boolean)),count:row.filter(r=>r?.values).length};
+  });
+}
+// Share the daily table's exact column names and order.
+const weekHeads=[...el('day-scroll').querySelectorAll('thead tr:first-child th')].map(th=>th.textContent);
+function headerCells(first){
+  return '<tr>'+weekHeads.map((name,j)=>'<th scope="col">'+(j===0?first:name)+'</th>').join('')+'</tr>';
+}
+function reportDays(row){return row.filter(r=>r?.item||r?.parts?.some(x=>x.item)).length}
+function weekStatus(g){
+  if(!g.count)return g.row.some(r=>r?.status==='首份基准')?'首份基准':'无可比值';
+  return g.count+' 天有效'+(g.row.some(r=>r?.values?.some(v=>v<0))?' · 修正':'');
+}
+let expandedHour=-1,weekGridRows=[],weekContext='';
+function clearHourDetail(){
+  expandedHour=-1;weekContext='';weekGridRows=[];
+}
+function detailHTML(i){
+  const {label,row,count}=weekGridRows[i];
+  const data=row.map((r,j)=>{
+    const s=weekSeries[j],date=s.day;
+    const received=r?.parts?r.parts.map(x=>dateLabel(x.item?.captured,date)).join('<br>'):dateLabel(r?.item?.captured,date);
+    const status=s.status==='error'?'读取失败':s.status==='loading'?'读取中':r?.repeat?'回拨合并':r?.status||'无此时段';
+    const tone=r?.tone||'';
+    return '<tr data-detail-day="'+date+'"><th scope="row" title="'+date+'">'+shortDate(date)+' <small>'+weekday(date)+'</small></th>'+
+      '<td>'+received+'</td><td><span class="hr-tag '+tone+'">'+status+'</span></td>'+metricCells(r?.values)+'</tr>';
+  }).join('');
+  const extras=row.some(r=>r?.repeat)?' · 回拨日两次 01:00 合并':'';
+  return '<td colspan="13" class="w6-cell"><div class="w6-panel" id="hr-detail-'+i+'">'+
+    '<div class="w6-cap"><b>'+label+' · 每日明细</b><span>'+count+' / 7 天有效'+extras+'</span>'+
+    '<button type="button" class="v7-trend">看 '+label+' 趋势</button><button type="button" class="w6-close" aria-label="收起 '+label+' 明细">收起</button></div>'+
+    '<table class="w6-sub" aria-label="'+label+' 七天明细"><thead>'+headerCells('日期')+'</thead><tbody>'+data+'</tbody></table></div></td>';
+}
+function positionHour(row,fromChart){
+  const box=el('week-scroll'),table=el('week-table');
+  const top=box.getBoundingClientRect().top+table.tHead.getBoundingClientRect().height;
+  const bottom=box.getBoundingClientRect().bottom;
+  const rect=row.getBoundingClientRect(),end=row.nextElementSibling.getBoundingClientRect().bottom;
+  // Only move the inner table if the expanded content would be clipped.
+  if(rect.top<top||end>bottom||fromChart)box.scrollTop+=Math.floor(rect.top-top);
+  const fixed=document.querySelector('.nav');
+  const inset=fixed&&['fixed','sticky'].includes(getComputedStyle(fixed).position)?fixed.getBoundingClientRect().height:0;
+  const frame=box.getBoundingClientRect();
+  const endY=row.nextElementSibling.getBoundingClientRect().bottom;
+  const startY=Math.max(frame.top,row.getBoundingClientRect().top-table.tHead.getBoundingClientRect().height);
+  if(fromChart||endY>window.innerHeight-10||startY<inset){
+    const offset=fromChart?frame.top:startY;
+    window.scrollBy(0,Math.round(offset-inset-12));
+  }
+}
+function setHourState(row,open){
+  const b=row.querySelector('.w6-toggle');
+  row.classList.toggle('w6-expanded',open);
+  b.setAttribute('aria-expanded',String(open));
+  b.setAttribute('aria-label',(open?'收起':'展开')+b.textContent.trim()+' 的每日明细');
+  if(open)b.setAttribute('aria-controls','hr-detail-'+row.dataset.hour);
+  else b.removeAttribute('aria-controls');
+}
+function closeHourDetail(focus=false){
+  const table=el('week-table'),row=table.querySelector('.w6-expanded');
+  expandedHour=-1;
+  table.querySelector('.w6-detail')?.remove();
+  if(row){
+    setHourState(row,false);
+    if(focus)row.querySelector('button').focus({preventScroll:true});
+  }
+}
+function openWeekHour(i,fromChart=false,restoring=false){
+  if(mode!=='week'||!Number.isInteger(i)||!weekGridRows[i])return;
+  const row=el('week-table').querySelector('tr.w6-hour[data-hour="'+i+'"]');
+  if(!row)return;
+  if(!restoring&&i===expandedHour&&!fromChart){closeHourDetail(true);return}
+  closeHourDetail();
+  expandedHour=i;
+  const panel=document.createElement('tr');
+  panel.className='w6-detail';panel.innerHTML=detailHTML(i);
+  row.after(panel);setHourState(row,true);
+  if(!restoring||fromChart)el('week-chart')._focusHour?.(i);
+  if(restoring)return;
+  row.querySelector('button').focus({preventScroll:true});
+  positionHour(row,fromChart);
+}
+el('week-table').onclick=e=>{
+  if(e.target.closest('.v7-trend')){hourTrend(expandedHour);return}
+  if(e.target.closest('.w6-close')){closeHourDetail(true);return}
+  const row=e.target.closest('tr.w6-hour');
+  if(row)openWeekHour(Number(row.dataset.hour));
+};
+el('week-scroll').onkeydown=e=>{
+  if(e.key==='Escape'&&expandedHour>=0){e.preventDefault();closeHourDetail(true)}
+};
+function drawSeven(){
+  const series=weekSeries=buildWeek();
+  const failures=series.filter(s=>s.status==='error');
+  const covered=series.filter(s=>s.lines.some(t=>t.values));
+  const progress=series.filter(s=>s.status!=='loading').length;
+  const working=busy||weekPending||progress<7;
+  const range=series[0].day+' 至 '+day;
+  el('message').textContent=working?'正在读取近 7 天的分时记录（'+progress+'/7）…':
+    failures.length?failures.map(s=>shortDate(s.day)).join('、')+' 读取失败，其他日期仍可查看。点击「刷新」重试。':
+    !covered.length?'当前范围暂无可比时段。采集开始后，同一天至少要有两次连续有效的记录。':
+    !reports.length?'截止日尚无快照，以下展示其他日期已有的时段。':'';
+  el('cut').textContent=range+' · 美西时间 · 仅合计有效变化';
+  el('desc').textContent='图内筛选只影响趋势图，明细表保留完整 7 天。';
+  el('table-title').textContent='小时明细 · 近 7 天合计';
+  el('coverage').textContent=shortDate(series[0].day)+' – '+shortDate(day)+'　·　点击小时查看每天的值';
+  el('export').disabled=working||!covered.length;
+  const scope=JSON.stringify([day,key,campaign,group]);
+  if(weekContext!==scope){
+    expandedHour=-1;weekContext=scope;
+    el('week-scroll').scrollTop=0;
+  }
+  const grid=weekGridRows=weekGrid(series);
+  const all=grid.map(g=>({values:g.total}));
+  const grand=sumChanges(all);
+  updateCards(grand);
+  const received=series.filter(s=>s.lines.some(r=>r.item)).length;
+  const totalRow='<tr class="hr-summary-row"><th scope="row">7 天合计</th><td>'+received+' / 7 天</td><td>'+grid.filter(g=>g.total).length+' 个有效时段</td>'+metricCells(grand)+'</tr>';
+  const body=grid.map((g,i)=>{
+    const button='<button type="button" class="w6-toggle" aria-label="展开 '+g.label+' 的每日明细" aria-expanded="false">'+g.label+'</button>';
+    const tone=g.count===7?'good':g.count?'warn':'';
+    return '<tr class="w6-hour" data-hour="'+i+'"><th scope="row">'+button+'</th><td title="该小时收到报表的天数">'+reportDays(g.row)+' / 7 天</td>'+
+      '<td><span class="hr-tag '+tone+'">'+weekStatus(g)+'</span></td>'+metricCells(g.total)+'</tr>';
+  }).join('');
+  const scroll=el('week-scroll'),savedY=scroll.scrollTop;
+  el('week-table').innerHTML='<thead>'+headerCells('请求小时')+totalRow+'</thead><tbody>'+body+'</tbody>';
+  drawWeekChart(series);
+  if(expandedHour>=0)openWeekHour(expandedHour,false,true);
+  scroll.scrollTop=savedY;
+}
+function switchMode(next){
+  if(next===mode)return;
+  const prior=mode;
+  if(prior==='week'){stopWeek();clearHourDetail()}
+  mode=next;
+  if(mode==='week'){
+    if(!busy)loadWeek();else draw();
+  }else{
+    if(prior==='week')controls('switch');
+    draw();
+  }
+  el('day-scroll').scrollTop=0;el('week-scroll').scrollTop=0;
+  remember();
+}
+
+// A difference only exists between comparable receipts on the same Pacific day.
+// Preserve corrections. A subtotal with no observations is missing, never zero.
+function sumChanges(list){
+  let sum=null;
+  for(const r of list){
+    if(!r.values)continue;
+    if(!sum)sum=[0,0,0,0,0];
+    for(let k=0;k<5;k++)sum[k]+=r.values[k];
+  }
+  if(sum&&sum.some(v=>!Number.isSafeInteger(v)))return null;
+  return sum;
+}
+function dailySummary(){
+  if(mode==='total'){
+    const last=[...lines].reverse().find(t=>t.total);
+    return {label:'最新累计',detail:last?last.label+' '+last.zone:'—',status:last?'最后有效值':'暂无记录',values:last?.total||null};
+  }
+  const good=lines.filter(t=>t.values);
+  return {label:'变化合计',detail:good.length+' 个有效时段',status:!good.length?'暂无变化值':good.some(t=>t.tone==='warn')?'含修正':'有效变化',values:sumChanges(good)};
+}
+function metricCells(values){
+  return derived(values).map((v,k)=>'<td class="'+(v==null?'hr-dash':v<0?'hr-negative':'')+'">'+format(v,kinds[k])+'</td>').join('');
+}
+function renderSummary(){
+  const t=dailySummary();
+  el('sum').innerHTML='<th scope="row">'+t.label+'</th><td>'+t.detail+'</td><td>'+t.status+'</td>'+metricCells(t.values);
+}
+function updateCards(v){
+  const extra=derived(v);
   const stats=[['广告花费',2,'CPC',4],['广告销售额',4,'ROAS',9],['广告订单',3,'转化率',7],['曝光量',0,'点击率',2],['点击量',1,'ACOS',8]];
   el('stats').innerHTML=stats.map(([label,j,sub,k])=>'<div class="hr-stat"><span>'+label+'</span><b>'+nice(v?.[j],j)+'</b><small>'+sub+'　'+format(extra[k],kinds[k])+'</small></div>').join('');
-  el('diff').setAttribute('aria-pressed',String(diff));el('total').setAttribute('aria-pressed',String(!diff));
-  el('desc').textContent=diff?'按请求小时展示两次累计值之差，可能含延迟回传。首份、缺采和跨时返回不计算差值。':'每小时展示从美西当天 00:00 起的报表累计值。请勿将各小时相加。';
+}
+function draw(){
+  const seven=mode==='week',diff=mode==='diff',name=diff?'相邻变化':seven?'近7天':'当日累计';
+  lines=timeline(day,scopedReports(),selected(),seven?'diff':mode);
+  const latest=[...lines].reverse().find(x=>x.item),v=latest?.total;
+  el('current').textContent=key===null?'':' · '+fullPath();
+  el('cut').textContent=day+' · '+(latest?'最新请求 '+dateLabel(latest.item.requested,day)+' · 收到 '+dateLabel(latest.item.captured,day):'暂无快照');
+  if(!seven)updateCards(v);
+  el('metric').hidden=seven;
+  el('overview-label').textContent=seven?'近 7 天合计':'当日累计';
+  for(const id of ['diff','total','week'])el(id).setAttribute('aria-pressed',String(mode===id));
+  for(const id of ['chart-scroll','day-legend','day-scroll'])el(id).hidden=seven;
+  for(const id of ['week-chart','week-scroll'])el(id).hidden=!seven;
+  el('reload').disabled=busy||weekPending;
+  el('date-label').textContent=seven?'统计日期（截止日）':'统计日期';
+  el('week-chart').setAttribute('aria-busy',String(weekPending||busy));
+  if(seven){drawSeven();return}
+  el('desc').textContent=diff?'按请求小时展示相邻两次累计值之差。合计只包含有效变化，缺采或跨时返回的时段不补算。':'每小时展示从美西当天 00:00 起的报表累计值。汇总取最后一份有效记录。';
   el('key').textContent=name;
   el('table-title').textContent='小时明细 · '+name;
   el('coverage').textContent=day+'　已记录 '+lines.filter(t=>t.total).length+' / '+lines.length+' 小时　可显示 '+lines.filter(t=>t.values).length+' 个小时';
   const ready=loaded&&!busy;
   el('message').textContent=issue||(busy?'正在读取广告组合数据…':!reports.length?'当天尚无快照。安装后从首次采集开始记录，过去未采集的小时无法补算。':key===null&&(operator||product)?'当天没有符合筛选条件的组合，请清空筛选或更换日期。':!lines.some(x=>x.total)?'当前层级当天没有记录，请切换筛选项或日期。':!v?'最新报表中无匹配数据。累计卡片显示「—」，下方保留此前记录。':diff&&!lines.some(x=>x.values)?'已收到报表，等待同日相邻两次有效记录。可切换到「当日累计」查看已收到的数据。':'');
-  el('export').disabled=!ready||!lines.some(t=>t.total)||!!issue;el('reload').disabled=busy;
-  el('rows').innerHTML=lines.map(t=>'<tr><td>'+t.label+' '+t.zone+'</td><td>'+dateLabel(t.item?.captured,day)+'</td><td><span class="hr-tag '+t.tone+'">'+(!t.item&&!loaded?(busy?'读取中':'未读取'):t.status)+'</span></td>'+derived(t.values).map((m,j)=>'<td class="'+(m==null?'hr-dash':m<0?'hr-negative':'')+'">'+format(m,kinds[j])+'</td>').join('')+'</tr>').join('');
+  el('export').disabled=!ready||!lines.some(t=>t.total)||!!issue;
+  renderSummary();
+  el('rows').innerHTML=lines.map(t=>'<tr><td>'+t.label+' '+t.zone+'</td><td>'+dateLabel(t.item?.captured,day)+'</td><td><span class="hr-tag '+t.tone+'">'+(!t.item&&!loaded?(busy?'读取中':'未读取'):t.status)+'</span></td>'+metricCells(t.values)+'</tr>').join('');
   drawChart();
 }
+
 function csv(){
   if(el('export').disabled)return;
   const quote=x=>{let s=String(x??'');if(typeof x==='string'&&/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const name=mode==='diff'?'相邻变化':'当日累计';
-  const file=[['美西日期','请求小时','时区','请求时间 UTC','收到时间 UTC','广告组合 ID','广告组合名称','广告活动 ID','广告活动名称','广告组 ID','广告组名称','统计范围','口径','状态','曝光量','点击量','点击率 (%)','花费 (USD)','CPC (USD)','订单','广告销售额 (USD)','转化率 (%)','ACOS (%)','ROAS','备注']];
-  for(const r of lines){
-    const values=derived(r.values).map((x,i)=>x==null?'':kinds[i]==='money'?Number((x/100).toFixed(2)):kinds[i]==='pct'?Number((x*100).toFixed(2)):Number(x.toFixed(2)));
-    const row=r.item?.rows.find(selected());
-    file.push([day,r.label,r.zone,r.item?.requested||'',r.item?.captured||'',key?'ID '+key:'未分配',row?.[1]||currentLabel(),campaign?'ID '+campaign:'',campaign?campaignLabel():'',group?'ID '+group:'',group?groupLabel():'',scopeLabel()+'（含全部产品）',name,r.status,...values,mode==='diff'?'相邻快照变化，可能含延迟回传或修正':'当日累计，各小时不可相加']);
+  const name=mode==='diff'?'相邻变化':mode==='total'?'当日累计':'近7天';
+  const context=[key?'ID '+key:'未分配',currentLabel(),campaign?'ID '+campaign:'',campaign?campaignLabel():'',group?'ID '+group:'',group?groupLabel():'',scopeLabel()+'（含全部产品）'];
+  const headers=['广告组合 ID','广告组合名称','广告活动 ID','广告活动名称','广告组 ID','广告组名称','统计范围'];
+  const file=[];
+  if(mode==='week'){
+    const convert=values=>derived(values).map((v,i)=>v==null?'':kinds[i]==='money'?Number((v/100).toFixed(2)):kinds[i]==='pct'?Number((v*100).toFixed(2)):Number(v.toFixed(2)));
+    file.push([...weekHeads.map(h=>['点击率','转化率','ACOS'].includes(h)?h+' (%)':h),'开始日期','截止日期',...headers]);
+    const ctx=[weekSeries[0].day,day,...context];
+    const grand=sumChanges(weekGridRows.map(g=>({values:g.total})));
+    file.push(['7 天合计',weekSeries.filter(s=>s.lines.some(r=>r.item)).length+' / 7 天',weekGridRows.filter(g=>g.total).length+' 个有效时段',...convert(grand),...ctx]);
+    for(const g of weekGridRows)file.push([g.label,reportDays(g.row)+' / 7 天',weekStatus(g),...convert(g.total),...ctx]);
+  }else{
+    file.push(['美西日期','请求小时','时区','请求时间 UTC','收到时间 UTC',...headers,'口径','状态','曝光量','点击量','点击率 (%)','花费 (USD)','CPC (USD)','订单','广告销售额 (USD)','转化率 (%)','ACOS (%)','ROAS','备注']);
+    const convert=v=>derived(v).map((x,i)=>x==null?'':kinds[i]==='money'?Number((x/100).toFixed(2)):kinds[i]==='pct'?Number((x*100).toFixed(2)):Number(x.toFixed(2)));
+    const t=dailySummary();
+    file.push([day,t.label,'','','',...context,name,t.status,...convert(t.values),t.detail+(mode==='diff'?'，按有效变化重算比率':'，不叠加各小时累计')]);
+    for(const r of lines){
+      const ctx=context.slice();ctx[1]=r.item?.rows.find(selected())?.[1]||currentLabel();
+      file.push([day,r.label,r.zone,r.item?.requested||'',r.item?.captured||'',...ctx,name,r.status,...convert(r.values),mode==='diff'?'相邻快照变化，可能含延迟回传或修正':'当日累计，各小时不可相加']);
+    }
   }
   const blob=new Blob(['\uFEFF'+file.map(row=>row.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=(demo?'演示-':'')+'SP-组合-'+(key||'未分配')+(campaign?'-活动-'+campaign:'')+(group?'-组-'+group:'')+'-'+day+'-'+name+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+  a.href=url;a.download='SP-组合-'+(key||'未分配')+(campaign?'-活动-'+campaign:'')+(group?'-组-'+group:'')+'-'+(mode==='week'?shift(day,-6)+'至':'')+day+'-'+name+'.csv';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
-async function load(){
-  const id=++serial;ctrl?.abort();ctrl=new AbortController();
+
+function checkDate(){
+  const field=el('date'),now=parts(Date.now()).day;
+  field.max=now;
+  if(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(field.value)&&field.validity.valid&&field.value<=now)return true;
+  field.value=day||now;
+  el('message').textContent='请选择有效的美西日期，最晚可以选今天。已保留原日期。';
+  return false;
+}
+async function load(refreshAll=false){
+  if(!checkDate())return;
+  const id=++serial;ctrl?.abort();ctrl=new AbortController();stopWeek();
   const next=el('date').value,now=parts(Date.now()).day;
-  el('date').max=now;
-  if(!next||next>now||!el('date').validity.valid){el('date').value=day||now;busy=false;issue='请选择有效的美西日期，最晚可以选今天。';draw();return}
   el('next').disabled=next>=now;el('today').disabled=next===now;
-  if(next!==day){day=next;reports=[];loaded=false;controls()}
-  busy=true;issue='';draw();
+  busy=true;issue='';
+  if(next!==day){
+    const old=day;
+    if(old&&loaded&&old<shift(now,-1)&&old<next&&old>=shift(next,-6))historyCache.set(old,{items:reports,status:'ok'});
+    day=next;reports=[];loaded=false;
+    const needed=new Set(sevenDates().slice(0,6));
+    for(const d of historyCache.keys())if(!needed.has(d))historyCache.delete(d);
+    controls();
+    el('day-scroll').scrollTop=0;el('week-scroll').scrollTop=0;
+  }
+  if(refreshAll)historyCache.clear();
+  draw();
   try{
     const data=await window.MCPortfolioSource.read(day,ctrl.signal);
     if(id!==serial||!active)return;
     reports=validate(day,data);loaded=true;controls();if(operator||product)remember();
   }catch(err){
     if(id!==serial||!active)return;
-    if(err?.sessionExpired){hide();window.MCPortfolioSource.login(err.message);return}
+    if(err?.sessionExpired){leaveSession(err);return}
     issue=(loaded?'刷新失败，仍显示上次读取的记录。':'分时数据读取失败。')+(err?.message||'请稍后重试。');
-  }finally{if(id===serial&&active){busy=false;draw()}}
+  }finally{
+    if(id===serial&&active){
+      busy=false;
+      if(mode==='week')await loadWeek(refreshAll);
+      else draw();
+    }
+  }
 }
+
 function jump(n){el('date').value=n?shift(day,n):parts(Date.now()).day;followToday=el('date').value===parts(Date.now()).day;load();remember()}
 el('prev').onclick=()=>jump(-1);el('next').onclick=()=>jump(1);el('today').onclick=()=>jump(0);
-el('date').onchange=()=>{followToday=el('date').value===parts(Date.now()).day;load();remember()};
-el('reload').onclick=load;el('export').onclick=csv;
-el('metric').onchange=drawChart;
-el('diff').onclick=()=>{mode='diff';draw()};el('total').onclick=()=>{mode='total';draw()};
+el('date').onchange=()=>{if(!checkDate())return;followToday=el('date').value===parts(Date.now()).day;load();remember()};
+el('reload').onclick=()=>load(true);el('export').onclick=csv;
+el('metric').onchange=()=>{if(mode==='week')drawSeven();else drawChart()};
+for(const id of ['diff','total','week'])el(id).onclick=()=>switchMode(id);
 function findPortfolio(){
   clearChildren();controls('filter');draw();remember();
 }
@@ -522,15 +1540,15 @@ el('group').onchange=()=>{
   group=value.slice(1);controls();draw();remember();
 };
 el('link').onclick=async()=>{
-  if(key===null||demo)return;
+  if(key===null)return;
   const href=pinnedURL().href;
-  let msg='已复制当前层级链接，打开时默认显示美西今天。';
+  let msg=mode==='week'?'已复制当前层级链接，打开时显示截至美西今天的近 7 天。':'已复制当前层级链接，打开时默认显示美西今天。';
   try{await navigator.clipboard.writeText(href)}catch{msg='请复制此链接　'+href}
   el('toast').textContent=msg;el('toast').hidden=false;clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>el('toast').hidden=true,4500);
 };
 function tick(){
-  if(document.hidden||busy||!active)return;
+  if(document.hidden||busy||weekPending||!active)return;
   const today=parts(Date.now()).day;
   el('date').max=today;
   if(followToday&&day!==today){el('date').value=today;load();remember();return}
@@ -545,14 +1563,16 @@ function show(){
   const today=parts(Date.now()).day, date=params.get('date');
   if(!day){
     const valid=date&&/^20\d\d-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))&&shift(date,0)===date&&date<=today;
-    el('date').value=valid?date:demo?shift(today,-1):today;
+    el('date').value=valid?date:today;
     followToday=el('date').value===today&&!valid;
   }
   load();
   timer=setInterval(tick,300000);
 }
 function hide(){
-  active=false;serial++;ctrl?.abort();clearInterval(timer);clearTimeout(toastTimer);panel.hidden=true;busy=false;
+  active=false;serial++;ctrl?.abort();stopWeek();historyCache.clear();weekSeries=[];
+  el('week-chart')._stripWatch?.disconnect();el('week-chart')._stripWatch=null;el('week-chart').onclick=el('week-chart').onchange=el('week-chart').onkeydown=null;chartPrefs=null;el('week-chart')._focusHour=null;clearHourDetail();
+  for(const id of ['sum','week-chart','week-table','message'])el(id).textContent='';clearInterval(timer);clearTimeout(toastTimer);panel.hidden=true;busy=false;
   reports=[];lines=[];loaded=false;issue='';const wanted=new URLSearchParams(location.search).get('portfolio');
   key=wanted==='none'?'':/^[1-9]\d{0,29}$/.test(wanted||'')?wanted:null;
   readPath(new URLSearchParams(location.search));campaigns.clear();groups.clear();pinnedName='';labels.clear();operator='';product='';visibleIds.clear();
