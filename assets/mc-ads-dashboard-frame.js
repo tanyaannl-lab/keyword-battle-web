@@ -85,6 +85,24 @@
       }
     })});
 
+    Object.defineProperty(window, 'MCBidSettings', {value:Object.freeze({
+      read(campaign,kind,mode) {
+        return new Promise((resolve,reject)=>{
+          const pipe=new MessageChannel();
+          const alarm=setTimeout(()=>{finish();reject(new Error('查询超时，请刷新设置。'))},25000);
+          function finish(){clearTimeout(alarm);pipe.port1.close()}
+          pipe.port1.onmessage=e=>{
+            finish();
+            if(e.data?.ok===true)resolve(e.data.result);
+            else reject(new Error(e.data?.error||'读取竞价失败。'));
+          };
+          pipe.port1.onmessageerror=()=>{finish();reject(new Error('数据传输失败。'))};
+          try{parent.postMessage({channel,bidRead:{campaign,kind,mode}},parentOrigin,[pipe.port2])}
+          catch{finish();pipe.port2.close();reject(new Error('请刷新看板后重试。'))}
+        });
+      }
+    })});
+
     Object.defineProperty(window, 'MCAdsABA', {value:Object.freeze({
       restore:abaRestore,
       remember(value) { parent.postMessage({channel,abaFocus:value},parentOrigin); },
@@ -231,6 +249,19 @@
       const data = event.data;
       if (event.source !== iframe.contentWindow || event.origin !== 'null' ||
           !data || data.channel !== channel) return;
+      if (data.bidRead && event.ports[0]) {
+        const port = event.ports[0];
+        (async()=>{
+          try {
+            if(!aba.readBid) throw new Error('请更新看板主程序后刷新。');
+            const result=await aba.readBid(data.bidRead);
+            if(mounts.get(iframe)===state)port.postMessage({ok:true,result});
+          } catch(e) {
+            if(mounts.get(iframe)===state)port.postMessage({ok:false,error:e.message});
+          } finally {port.close()}
+        })();
+        return;
+      }
       if (Object.hasOwn(data,'abaFocus')) {
         aba.remember?.(data.abaFocus);
         return;

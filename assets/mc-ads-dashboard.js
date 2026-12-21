@@ -39,6 +39,10 @@
       headers: {'Content-Type':'application/json', apikey:config.SUPABASE_PUBLISHABLE_KEY,
         Authorization:'Bearer ' + auth.session.access_token}, body:JSON.stringify(args)
     });
+    if (name==='mc_sp_bid_read'&&!res.ok) {
+      throw new Error(res.status===404?'尚未安装竞价读取 SQL。':res.status===403?'无竞价查看权限。':
+        res.status===401?'请重新登录。':'竞价服务暂时不可用，请刷新设置。');
+    }
     if (!res.ok && (name === 'mc_aba_read' || name === 'mc_aba_save')) {
       const info = await res.json().catch(() => ({}));
       const conflict = info.code === '40001' || res.status === 409;
@@ -91,7 +95,7 @@
 
   async function getTemplate(signal) {
     if (template) return template;
-    const res = await fetch('../assets/mc-ads-view.html?v=20261127-aba1', {signal,redirect:'error'});
+    const res = await fetch('../assets/mc-ads-view.html?v=20261221-bid14', {signal,redirect:'error'});
     if (!res.ok) throw new Error('看板页面文件未能加载，请检查网页包是否已完整发布。');
     template = await res.text();
     return template;
@@ -187,7 +191,22 @@
         return feed.catalog.some(person => person.operator === operator &&
           person.groups.some(group => group.owner === product));
       }
+      const bidIds=new Set([...Object.keys(feed.actualPack?.campaigns||{}),
+        ...(inventory.data?.campaigns||[]).map(c=>String(c.id)),
+        ...(feed.searchGroups||[]).map(g=>String(g[0]))]);
       const aba = {
+        async readBid({campaign,kind,mode}) {
+          const valid=()=>selection===run && !run.signal.aborted && auth?.user?.id===account;
+          if(!valid()||typeof campaign!=='string'||!/^[1-9]\d{0,29}$/.test(campaign)||!bidIds.has(campaign)||
+            !['keyword','product','placement'].includes(kind)||!['refresh','open','poll'].includes(mode))
+            throw new Error('当前活动无法读取，请刷新看板。');
+          const session=await KBAuth.getValidSession();
+          if(!valid()||session?.user?.id!==account||!session.session?.access_token)throw new Error('请重新登录。');
+          auth=session;
+          const data=await rpc('mc_sp_bid_read',{p_campaign:campaign,p_kind:kind,p_mode:mode},run.signal);
+          if(!valid())throw new Error('已切换账号或报表周。');
+          return data;
+        },
         restore:abaFocus,
         remember(value) {
           if (selection !== run) return;

@@ -219,6 +219,13 @@ html[data-hier-demo="true"] .hero{background:linear-gradient(106deg,#24374b,#345
 .hd-mark :focus-visible,.hd-toolbar :focus-visible{outline:2px solid #98601d;outline-offset:2px}
 .hd-toolbar [hidden],.hd-mark [hidden]{display:none}
 @media print{.hd-mark,.hd-toolbar{display:none}}
+
+#review-placements .mci-bid-info{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 13px;background:#f1f8f4;border-bottom:1px solid #dfebe4;font-size:13px;color:#3a6254;text-align:left;white-space:normal}
+#review-placements .mci-bid-info button{margin-left:auto;border:1px solid #b5d4c6;color:#10664f;padding:4px 12px;border-radius:6px;background:#fff;font:inherit;font-weight:600}
+#review-placements .mci-bid-info button:disabled{opacity:.6;cursor:wait}
+#review-placements .mci-bid-info [data-failed="yes"]{color:#965714}
+#review-placements .mci-child-table td.mci-current{font-size:14px;font-weight:700;color:#065e49;min-width:88px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#review-placements .mci-child-table td.mci-current[data-muted="yes"]{font-size:12px;color:#62766e;font-weight:400}
 </style><style>
 #review-placements .mci-modes,#review-placements .mci-tools,#review-placements .mci-preview-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px}
 #review-placements .mc-inline-mode,#review-placements [data-sort],#review-placements [data-expand]{border:none;color:#416256;background:transparent;font:inherit;cursor:pointer}
@@ -7233,6 +7240,96 @@ const mcInlineAds = (()=>{
     const css=Object.hasOwn(placementLabels,r.slot)?r.slot:'other';
     return '<span class="pl-badge" data-tone="'+css+'">'+h(r.label)+'</span>';
   }
+  // Bind current settings to SP object identifiers, never names or report CPCs.
+  const bidCache=new Map();
+  const bidDate=new Intl.DateTimeFormat('zh-CN',{timeZone:'America/Los_Angeles',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  function bidHeader(cid){
+    return '<div class="mci-bid-info"><b>亚马逊当前设置</b><span data-bid-status role="status">读取中…</span>'+
+      '<button type="button" disabled data-bid-reload="'+h(cid)+'">刷新设置</button></div>';
+  }
+  function showBid(node,entry){
+    const kind=node.dataset.bidKind,ready=entry.state==='ok',busy=entry.state==='loading';
+    const status=node.querySelector('[data-bid-status]');
+    const cells=node.querySelectorAll('[data-bid-key]');
+    let hits=0;
+    for(const cell of cells){
+      const k=cell.dataset.bidKey;
+      const known=ready&&Object.hasOwn(entry.data,k);
+      const n=known?entry.data[k]:null;
+      let label=busy?'读取中…':ready?(kind==='placement'||known?'未返回':'未匹配'):'读取失败';
+      if(n!==null&&n!==undefined){
+        label=kind==='placement'?n+'%':'$'+(n/100).toFixed(2);
+        hits++;
+      }
+      cell.dataset.muted=n==null?'yes':'no';
+      cell.textContent=label;
+      cell.title=ready?(n==null?'亚马逊未提供可核对的当前值，不用历史 CPC 或默认价代替。':'亚马逊当前设置 · 美西 '+bidDate.format(entry.at)):'';
+    }
+    status.textContent=ready?'美西 '+bidDate.format(entry.at)+' · 已读取 '+hits+' / '+cells.length+' 项'+
+      (hits<cells.length?' · 缺少的设置未按 0 计算。':''):entry.message;
+    status.dataset.failed=entry.state==='error'?'yes':'no';
+    const button=node.querySelector('[data-bid-reload]');
+    button.disabled=busy;button.textContent=busy?'读取中…':'刷新设置';
+  }
+  function showCurrent(cid,kind,entry){
+    if(!context||mode!==kind||!expanded.has(cid))return;
+    for(const node of root().querySelectorAll('[data-bid-campaign]')){
+      if(node.dataset.bidCampaign===cid&&node.dataset.bidKind===kind)showBid(node,entry);
+    }
+  }
+  function bidError(code){
+    return ({HTTP_401:'广告授权已失效。',HTTP_403:'广告账号没有读取该设置的权限。',HTTP_429:'亚马逊暂时限流，请稍后刷新。',
+      CAMPAIGN_NOT_FOUND:'未查询到该广告活动。',EXPIRED:'读取请求已过期，请重试。',TIMEOUT:'亚马逊返回超时，请刷新设置。'})[code]||'当前设置读取失败，请刷新设置。';
+  }
+  async function startBidRead(cid,kind,force=false){
+    const key=kind+'/'+cid;
+    const old=bidCache.get(key);
+    if(old&&(old.state==='loading'||(!force&&Date.now()<old.until))){showCurrent(cid,kind,old);return}
+    const entry={state:'loading',message:'正在读取广告设置…'};
+    bidCache.set(key,entry);
+    showCurrent(cid,kind,entry);
+    const deadline=Date.now()+115000;
+    try{
+      if(!window.MCBidSettings)throw Error('请同时更新看板配套的两个 JS 文件，再强制刷新。');
+      let query=force?'refresh':'open';
+      while(true){
+        const reply=await window.MCBidSettings.read(cid,kind,query);
+        if(bidCache.get(key)!==entry)return;
+        if(reply?.state==='busy')throw Error('读取请求较多，请稍后刷新。');
+        if(reply?.kind!==kind||reply?.campaign!==cid)throw Error('活动编号不匹配，已停止显示。');
+        if(reply.state==='ok'){
+          const at=Date.parse(reply.at);
+          if(!Number.isFinite(at)||!reply.data||typeof reply.data!=='object'||Array.isArray(reply.data)||
+              !Object.values(reply.data).every(n=>n===null||(Number.isSafeInteger(n)&&n>=0)))throw Error('后台返回的数据格式有误。');
+          Object.assign(entry,{state:'ok',data:reply.data,at,until:Date.now()+Math.max(0,Math.min(90000,at+90000-Date.now()))});
+          break;
+        }
+        if(reply.state==='failed')throw Error(bidError(reply.error));
+        if(!['running','queued'].includes(reply.state))throw Error('该活动尚无可用数据，请刷新设置。');
+        if(Date.now()>deadline)throw Error(reply.worker?'等待超时，请刷新设置。':'竞价读取服务未响应，请检查服务器。');
+        entry.message=reply.worker?'正在查询亚马逊当前设置…':'等待服务器接收请求，首次启动可能需要约 1 分钟。';
+        showCurrent(cid,kind,entry);
+        await new Promise(resolve=>setTimeout(resolve,reply.worker?2350:4500));
+        if(!context||mode!==kind||!expanded.has(cid)||!context.campaigns.has(cid)){
+          if(bidCache.get(key)===entry)bidCache.delete(key);
+          return;
+        }
+        query='poll';
+      }
+    }catch(error){
+      Object.assign(entry,{state:'error',until:Date.now()+8000,message:error?.message||'读取失败，请刷新设置。'});
+    }
+    if(bidCache.get(key)===entry)showCurrent(cid,kind,entry);
+    if(bidCache.size>80){
+      for(const [k,row] of bidCache){
+        if(row.state!=='loading'&&k!==key)bidCache.delete(k);
+        if(bidCache.size<=60)break;
+      }
+    }
+  }
+  function refreshExpandedBids(){
+    for(const cid of expanded)if(context.campaigns.has(cid))void startBidRead(cid,mode);
+  }
   function childRow(r,c){
     const label=r.label+' · '+c.campaign.label, savedValue=r.editable?localValue(r):null, isPlacement=r.kind==='placement';
     const field=r.editable?'<label class="mci-field"><input type="text" autocomplete="off" inputmode="'+(isPlacement?'numeric':'decimal')+
@@ -7242,7 +7339,7 @@ const mcInlineAds = (()=>{
     const dateLink=isPlacement&&r.dates.length?'<details class="mci-dates" data-inline-disclosure="'+h(r.id)+'"><summary>按日期查看</summary>'+
       '<div>'+placementDateTable(r.dates,r.label,paint)+'</div></details>':'';
     return '<tr class="mci-record"><th scope="row">'+(r.editable?mark('data-mark',r.id,'选择'+label)+' ':'')+rowName(r)+'</th>'+
-      placementDetailCells(r.sum)+'<td>'+(r.editable?'未读取':'—')+'</td><td class="mci-inputcell">'+field+'</td></tr>'+
+      placementDetailCells(r.sum)+(r.editable?'<td class="mci-current" data-bid-key="'+h(r.kind==='placement'?r.slot:String(r.group)+'/'+String(r.objectId))+'">读取中…</td>':'<td>—</td>')+'<td class="mci-inputcell">'+field+'</td></tr>'+
       (dateLink?'<tr class="mci-date-row"><td colspan="12">'+dateLink+'</td></tr>':'')+
       (r.terms?.size?'<tr class="mci-terms-row"><td colspan="12">'+termDisclosure(r)+'</td></tr>':'');
   }
@@ -7283,7 +7380,7 @@ const mcInlineAds = (()=>{
     return '<tr class="mci-campaign"><th scope="row">'+mark('data-mci-campaign',c.id,'选择'+c.campaign.label+'下的全部可调行')+
       ' <button data-expand="'+h(c.id)+'" type="button" aria-expanded="'+hasOpen+'" aria-label="'+h((hasOpen?'收起':'展开')+c.campaign.label)+'">'+(hasOpen?'▾':'▸')+'</button> '+link+status+'</th>'+
       '<td>'+mcInventoryUI.typeLabel(c.id)+'</td><td>'+h(c.strategy||'—')+'</td>'+placementAmountCells(s)+(s?'<td>'+placementAcos(s)+'</td><td>'+pct(s.clicks,s.impressions)+'</td><td>'+pct(s.adOrders,s.clicks)+'</td><td>'+roas(s)+'</td>':'<td>—</td>'.repeat(4))+'</tr>'+
-      (hasOpen?'<tr class="mci-children"><td colspan="10">'+detail(c)+'</td></tr>':'');
+      (hasOpen?'<tr class="mci-children" data-bid-campaign="'+h(c.id)+'" data-bid-kind="'+mode+'"><td colspan="10">'+bidHeader(c.id)+detail(c)+'</td></tr>':'');
   }
   function selectedRows(){return Array.from(selected,id=>context.rows.get(id)).filter(Boolean);}
   function batchControls(){
@@ -7313,7 +7410,7 @@ const mcInlineAds = (()=>{
     const openDisclosures=new Set([...host.querySelectorAll('details[data-inline-disclosure][open]')].map(d=>d.dataset.inlineDisclosure));
     const scrollLeft=host.querySelector('.mci-wrap')?.scrollLeft??0;
     host.innerHTML=diagnosisSection(title,coverage+' · '+dateRange(context.period),modesHtml+
-      '<p class="table-note">'+note+suffix+' 当前设置未读取，确认的调整保存在当前浏览器。</p>'+batchControls()+
+      '<p class="table-note">'+note+suffix+' 展开活动读取亚马逊当前设置，历史日期也显示最新设置。调整仅保存在本机，不会提交到亚马逊。</p>'+batchControls()+
       '<p id="inline-message" role="status" '+(notice?'':'hidden')+'>'+h(notice)+'</p>'+preview()+(rows?table:noRows));
     for(const detail of host.querySelectorAll('details[data-inline-disclosure]')){
       if(openDisclosures.has(detail.dataset.inlineDisclosure))detail.open=true;
@@ -7322,6 +7419,7 @@ const mcInlineAds = (()=>{
     if(wrap)wrap.scrollLeft=scrollLeft;
     refreshOpenTermTables();
     syncChecks();
+    refreshExpandedBids();
   }
   function syncChecks(){
     const host=root(),n=selectedRows().length;
@@ -7370,6 +7468,11 @@ const mcInlineAds = (()=>{
   function onClick(event){
     if(!canUse(currentView())||!context)return;
     const button=event.target.closest('button');if(!button)return;
+    if(button.matches('[data-bid-reload]')){
+      const cid=button.dataset.bidReload;
+      if(context.campaigns.has(cid)&&expanded.has(cid)) startBidRead(cid,mode,true);
+      return;
+    }
     if(button.matches('[data-mode]')){if(mode!==button.dataset.mode){mode=button.dataset.mode;render(currentView(),selectedDays(days));}return;}
     if(button.matches('[data-sort]')){
       const key=button.dataset.sort;
@@ -7589,7 +7692,7 @@ function updateSourceNotes(view){
         ['SP 投放报告','投放词全文待同步','投放关键词文本、匹配方式及关键词层完整数据待回传。'],
         ['每日经营明细',operatingStatusNote(),'总订单和自然订单沿用周结果的归属口径，区间毛利率按完整毛利与对应的订单销售额重新计算。'],
         ['SP 广告位报告',feed.placements.length+' 条记录','活动广告位按整场活动统计。'],
-        ['当前竞价','待接入','本次导出包含投放表现，当前竞价需另取竞价明细。']
+        ['当前竞价和广告位加价','按需读取','展开活动时查询当前设置，90 秒内复用已读取结果。时间为美西时间。未返回的值不按 0 计算。']
       ];
   $('review-source-rows').innerHTML=sources.map(([name,status,scope])=>'<tr><th scope="row">'+name+'</th><td>'+status+'</td><td>'+scope+'</td></tr>').join('');
   $('table-note').textContent=demo
