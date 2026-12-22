@@ -4,9 +4,9 @@
 
   const mounts = new WeakMap();
   // The outer storage prefix separates accounts and reporting weeks. Only
-  // adjustment drafts are carried forward; operating metrics come from the backend.
+  // drafts are week-specific. Optimizer settings and manual logs use a separate per-account store.
   function validKey(name) {
-    return typeof name === 'string' && name.startsWith('mc-ads:review:') && name.length <= 256;
+    return typeof name === 'string' && name.startsWith('mc-ads:review:') && name.length <= 2048;
   }
 
   function safeJSON(value) {
@@ -152,7 +152,7 @@
       const message = document.createElement('p');
       message.id = 'mc-storage-warning';
       message.setAttribute('role','status');
-      message.textContent = '浏览器未能保存更改。关闭看板前，请导出需要保留的调整草稿。';
+      message.textContent = '本机存储不可用或已满。请导出调整草稿和操作记录，并另存产品目标。';
       document.body.prepend(message);
     }
     document.addEventListener('DOMContentLoaded', () => {
@@ -194,17 +194,23 @@
     if (!userId || !/^\d{4}-\d{2}-\d{2}$/.test(week) || typeof template !== 'string' || !/<head\s*>/i.test(template))
       throw new Error('看板文件格式或周次无效。');
     clear(iframe);
-    const base = 'mc:ads-dashboard:' + encodeURIComponent(userId) + ':' + week + ':';
+    const accountBase = 'mc:ads-dashboard:' + encodeURIComponent(userId) + ':';
+    const base = accountBase + week + ':';
+    const persistent = accountBase + 'optimizer:';
+    const isOpt = name => /^mc-ads:review:opt:MCUS:v1:[gl]:/.test(name);
+    const storageKey = name => (isOpt(name) ? persistent : base) + name;
     const channel = crypto.randomUUID();
     const entries = [];
     let available = true;
     try {
       for (let i=0; i<localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key?.startsWith(base) && validKey(key.slice(base.length))) {
-          const value = localStorage.getItem(key);
-          if (value !== null) entries.push([key.slice(base.length),value]);
-        }
+        const bucket=key?.startsWith(base)?base:key?.startsWith(persistent)?persistent:null;
+        if (!bucket) continue;
+        const name=key.slice(bucket.length);
+        if (!validKey(name)||storageKey(name)!==key) continue;
+        const value=localStorage.getItem(key);
+        if (value!==null) entries.push([name,value]);
       }
     } catch { available = false; }
     const args = safeJSON([entries,channel,location.origin,available,week,weekOptions,aba.restore || null]);
@@ -300,8 +306,8 @@
       }
       if (!validKey(data.name)) return;
       try {
-        if (data.value === null) localStorage.removeItem(base + data.name);
-        else if (typeof data.value === 'string') localStorage.setItem(base + data.name, data.value);
+        if (data.value === null) localStorage.removeItem(storageKey(data.name));
+        else if (typeof data.value === 'string') localStorage.setItem(storageKey(data.name), data.value);
       } catch {
         iframe.contentWindow.postMessage({channel,storageFailed:true}, '*');
       }
