@@ -43,6 +43,19 @@
       throw new Error(res.status===404?'尚未安装竞价读取 SQL。':res.status===403?'无竞价查看权限。':
         res.status===401?'请重新登录。':'竞价服务暂时不可用，请刷新设置。');
     }
+    if (!res.ok && ['mc_ads_budget_snapshot','mc_ads_goals_read','mc_ads_goal_set'].includes(name)) {
+      const code = (await res.json().catch(() => null))?.code;
+      const write = name === 'mc_ads_goal_set';
+      const error = new Error(code === '40001' ? '该活动的目标已被其他人更新，请重新读取并核对。' :
+        res.status === 401 ? '登录已过期，请重新登录。' :
+        res.status === 403 || code === '42501' ? (write ? '当前账号没有编辑目标的权限。' : '当前账号没有查看权限。') :
+        res.status === 404 ? '尚未安装每日预算和共享目标接口，请检查数据库更新。' :
+        code === '22023' ? '请检查活动、目标及提醒门槛。' :
+        write ? '保存未确认，请重新读取活动目标后核对。' : '共享数据服务暂不可用，请重试。');
+      if (code === '40001') error.code = 'conflict';
+      error.shared = true;
+      throw error;
+    }
     if (!res.ok && (name === 'mc_aba_read' || name === 'mc_aba_save')) {
       const info = await res.json().catch(() => ({}));
       const conflict = info.code === '40001' || res.status === 409;
@@ -95,7 +108,7 @@
 
   async function getTemplate(signal) {
     if (template) return template;
-    const res = await fetch('../assets/mc-ads-view.html?v=20261222-budget142', {signal,redirect:'error'});
+    const res = await fetch('../assets/mc-ads-view.html?v=20261222-shared143', {signal,redirect:'error'});
     if (!res.ok) throw new Error('看板页面文件未能加载，请检查网页包是否已完整发布。');
     template = await res.text();
     return template;
@@ -148,6 +161,77 @@
     }
   }
 
+  // Match the optimizer's exact branch. A campaign can have several products,
+  // and names alone or a campaign ID alone do not identify a goal.
+  function sharedData(pack,validProduct,bidIds,call) {
+    const idOK = id => typeof id === 'string' && /^[1-9]\d{0,29}$/.test(id);
+    const key = row => typeof row?.operator === 'string' && typeof row.product === 'string' && idOK(row.campaign)
+      ? JSON.stringify([row.operator,row.product,row.campaign]) : null;
+    const allowed = new Set();
+    for (const [i,gid,days] of pack.facts || []) {
+      if (!Number.isInteger(i) || i < 0 || !Array.isArray(days) || !days.length) continue;
+      const pair = pack.owners?.[i], cid = pack.groups?.[gid]?.[0];
+      if (!Array.isArray(pair) || !(typeof cid === 'string' || Number.isSafeInteger(cid))) continue;
+      const [operator,product] = pair, campaign = String(cid);
+      if (idOK(campaign) && Array.isArray(pack.campaigns?.[campaign]) &&
+          [operator,product].every(v => typeof v === 'string' && v.trim()) && validProduct(operator,product)) {
+        allowed.add(key({operator,product,campaign}));
+      }
+    }
+    const revOK = n => Number.isSafeInteger(n) && n >= 0;
+    const dateOK = x => typeof x === 'string' && Number.isFinite(Date.parse(x));
+    const centsOK = n => n === null || (Number.isSafeInteger(n) && n >= 0 && n <= 100000000);
+    const pctOK = n => Number.isFinite(n) && n >= 0.01 && n <= 500 && Number(n.toFixed(2)) === n;
+    const goalOK = g => g === null || (g && !Array.isArray(g) && Object.keys(g).length === 7 &&
+      pctOK(g.target) && (g.limit === null || pctOK(g.limit)) &&
+      Number.isSafeInteger(g.clicks) && g.clicks >= 1 && g.clicks <= 10000 &&
+      centsOK(g.cost) && g.cost > 0 && typeof g.protect === 'boolean' &&
+      ['新品','推广','成熟','清货'].includes(g.stage) && ['check','good','low'].includes(g.stock));
+    function goalRow(row) {
+      const {operator,product,campaign,goal,at,revision} = row;
+      if (!goalOK(goal) || !revOK(revision) || revision < 1 || !dateOK(at)) {
+        throw new Error('活动目标格式异常，请重新加载并核对。');
+      }
+      return {operator,product,campaign,goal,at,revision};
+    }
+    return async ({action,value},signal) => {
+      if (action === 'budgets') {
+        const raw = await call('mc_ads_budget_snapshot',{},signal);
+        const error = new Error('每日预算快照格式异常，请重新加载。');
+        if (!raw?.budgets || typeof raw.budgets !== 'object' || Array.isArray(raw.budgets) ||
+            !(dateOK(raw.at) || (raw.at === null && !Object.keys(raw.budgets).length))) throw error;
+        const budgets = {};
+        for (const [id,b] of Object.entries(raw.budgets)) {
+          if (!idOK(id) || !bidIds.has(id)) continue;
+          if (!centsOK(b?.dailyBudgetC) || !centsOK(b?.effectiveBudgetC)) throw error;
+          budgets[id] = {dailyBudgetC:b.dailyBudgetC,effectiveBudgetC:b.effectiveBudgetC};
+        }
+        return {at:raw.at,budgets};
+      }
+      if (action === 'goals') {
+        if (value !== -1 && !revOK(value)) throw new Error('请重新读取活动目标。');
+        const raw = await call('mc_ads_goals_read',{p_since:value},signal);
+        const revision = raw?.revision;
+        if (revOK(revision)) {
+          if (raw.unchanged === true && revision === value) return {revision,unchanged:true};
+          if (Array.isArray(raw.items)) {
+            const items = raw.items.filter(row => allowed.has(key(row))).map(goalRow);
+            if (items.every(r => r.revision <= revision)) return {revision,items};
+          }
+        }
+        throw new Error('活动目标版本异常，请重新读取。');
+      }
+      if (action !== 'save' || !allowed.has(key(value))) throw new Error('该产品与活动不在本周明细中，请重新选择。');
+      if (!revOK(value.revision) || !goalOK(value.goal)) throw new Error('请检查目标、阶段和提醒门槛。');
+      const row = await call('mc_ads_goal_set',{p_operator:value.operator,p_product:value.product,
+        p_campaign:value.campaign,p_revision:value.revision,p_goal:value.goal},signal);
+      if (key(row) !== key(value) || !(row.revision > value.revision) || (row.goal === null) !== (value.goal === null)) {
+        throw new Error('保存回执异常，请重新读取活动目标后核对。');
+      }
+      return goalRow(row);
+    };
+  }
+
   async function chooseWeek(week) {
     clearWeek();
     const run = new AbortController();
@@ -194,7 +278,48 @@
       const bidIds=new Set([...Object.keys(feed.actualPack?.campaigns||{}),
         ...(inventory.data?.campaigns||[]).map(c=>String(c.id)),
         ...(feed.searchGroups||[]).map(g=>String(g[0]))]);
+      let sessionCheck;
+      async function callShared(name,args,signal) {
+        function check() {
+          const saved = KBAuth.loadSession();
+          if (selection !== run || run.signal.aborted || signal.aborted || auth?.user?.id !== account ||
+              !saved?.access_token || (saved.user?.id && saved.user.id !== account)) {
+            throw new Error('登录状态或报表周已切换，请重新加载。');
+          }
+          return saved;
+        }
+        const cached = check();
+        // Reads reuse the active account's already validated, unexpired
+        // token. The RPC still checks membership on every poll.
+        if (name === 'mc_ads_goal_set' || cached.user?.id !== account ||
+            cached.access_token !== auth.session.access_token ||
+            !(Number(cached.expires_at) > Date.now()/1000 + 90)) {
+          // Simultaneous budget and goal requests must not race to refresh the same session.
+          const pending = sessionCheck ||= KBAuth.getValidSession().catch(() => null);
+          // An offline /auth request may outlive the port. Allow a later retry
+          // without letting the late result replace a newer session check.
+          const release = () => { if (sessionCheck === pending) sessionCheck = null; };
+          signal.addEventListener('abort',release,{once:true});
+          const session = await pending;
+          signal.removeEventListener('abort',release);
+          release();
+          check();
+          if (session?.user?.id !== account || !session.session?.access_token) throw new Error('请重新登录。');
+          auth = session;
+        }
+        let data;
+        try {
+          data = await rpc(name,args,signal);
+        } catch (error) {
+          check();
+          if (error?.shared) throw error;
+          throw new Error(name === 'mc_ads_goal_set' ? '保存未确认，请重新读取目标后核对。' : '读取共享数据失败，请稍后重试。');
+        }
+        check();
+        return data;
+      }
       const aba = {
+        shared:sharedData(feed.actualPack,validProduct,bidIds,callShared),
         async readBid({campaign,kind,mode}) {
           const valid=()=>selection===run && !run.signal.aborted && auth?.user?.id===account;
           if(!valid()||typeof campaign!=='string'||!/^[1-9]\d{0,29}$/.test(campaign)||!bidIds.has(campaign)||

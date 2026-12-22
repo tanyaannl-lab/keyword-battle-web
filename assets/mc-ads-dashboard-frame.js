@@ -4,7 +4,8 @@
 
   const mounts = new WeakMap();
   // The outer storage prefix separates accounts and reporting weeks. Only
-  // drafts are week-specific. Optimizer settings and manual logs use a separate per-account store.
+  // drafts are week-specific. Legacy product settings and manual logs retain
+  // their per-account store. Shared campaign goals never use this storage.
   function validKey(name) {
     return typeof name === 'string' && name.startsWith('mc-ads:review:') && name.length <= 2048;
   }
@@ -103,6 +104,34 @@
       }
     })});
 
+    // Each reply is bound to the requesting frame's private port, even when
+    // two requests finish out of order. No session, URL or RPC name is exposed.
+    function sharedRequest(action, value) {
+      return new Promise((resolve,reject) => {
+        const pipe = new MessageChannel();
+        const timeout = setTimeout(() => {
+          finish();
+          reject(new Error(action === 'save' ? '保存超时，请重新读取目标后核对结果。' : '读取超时，请重试。'));
+        }, 25000);
+        function finish() { clearTimeout(timeout); pipe.port1.close(); }
+        pipe.port1.onmessage = ({data}) => {
+          finish();
+          if (data?.ok === true) return resolve(data.result);
+          const error = new Error(data?.error || '请求失败，请重试。');
+          if (data?.conflict === true) error.code = 'conflict';
+          reject(error);
+        };
+        pipe.port1.onmessageerror = () => { finish(); reject(new Error('数据传输失败，请重新加载看板。')); };
+        try { parent.postMessage({channel,sharedQuery:{action,value}},parentOrigin,[pipe.port2]); }
+        catch { finish(); pipe.port2.close(); reject(new Error('请刷新看板后重试。')); }
+      });
+    }
+    Object.defineProperty(window, 'MCAdsShared', {value:Object.freeze({
+      budgets() { return sharedRequest('budgets'); },
+      goals(since = -1) { return sharedRequest('goals',since); },
+      save(row) { return sharedRequest('save',row); }
+    })});
+
     Object.defineProperty(window, 'MCAdsABA', {value:Object.freeze({
       restore:abaRestore,
       remember(value) { parent.postMessage({channel,abaFocus:value},parentOrigin); },
@@ -152,7 +181,7 @@
       const message = document.createElement('p');
       message.id = 'mc-storage-warning';
       message.setAttribute('role','status');
-      message.textContent = '本机存储不可用或已满。请导出调整草稿和操作记录，并另存产品目标。';
+      message.textContent = '本机存储不可用或已满。请导出调整草稿和操作记录。共享目标的保存状态以云端回执为准。';
       document.body.prepend(message);
     }
     document.addEventListener('DOMContentLoaded', () => {
@@ -182,6 +211,7 @@
     const previous = mounts.get(iframe);
     if (previous) {
       previous.cancelPeriodRead();
+      previous.cancelShared();
       window.removeEventListener('message', previous.onMessage);
       mounts.delete(iframe);
     }
@@ -220,7 +250,39 @@
     const slot = '<script id="mc-ads-runtime" type="application/json"></script>';
     if (!template.includes(slot)) throw new Error('看板页面版本不匹配，请刷新后重试。');
     const doc = template.replace(slot, () => runtime).replace(/<head\s*>/i, head => head + policy + init);
-    const state = {onMessage, ready:false, week, channel, business, periodRead:null, cancelPeriodRead};
+    const state = {onMessage, ready:false, week, channel, business, periodRead:null, cancelPeriodRead, cancelShared};
+    const pending = new Set();
+
+    function cancelShared() {
+      for (const controller of pending) controller.abort();
+      pending.clear();
+    }
+    async function sendShared(query,port) {
+      const controller = new AbortController();
+      const {signal} = controller;
+      pending.add(controller);
+      const timer = setTimeout(() => controller.abort(), 22000);
+      function reply(payload) {
+        if (mounts.get(iframe) === state) port.postMessage(payload);
+      }
+      function abort() {
+        reply({ok:false,error:query.action === 'save' ? '保存未确认，请重新读取目标后核对结果。' : '读取中断，请重试。'});
+        port.close();
+      }
+      signal.addEventListener('abort',abort,{once:true});
+      try {
+        if (typeof aba.shared !== 'function') throw new Error('请更新看板主程序后刷新。');
+        const result = await aba.shared(query,signal);
+        if (!signal.aborted) reply({ok:true,result});
+      } catch (error) {
+        if (!signal.aborted) reply({ok:false,error:error.message,conflict:error.code === 'conflict'});
+      } finally {
+        clearTimeout(timer);
+        pending.delete(controller);
+        signal.removeEventListener('abort',abort);
+        port.close();
+      }
+    }
 
     function cancelPeriodRead() {
       const active = state.periodRead;
@@ -255,6 +317,10 @@
       const data = event.data;
       if (event.source !== iframe.contentWindow || event.origin !== 'null' ||
           !data || data.channel !== channel) return;
+      if (data.sharedQuery && typeof data.sharedQuery === 'object' && event.ports[0]) {
+        void sendShared(data.sharedQuery, event.ports[0]);
+        return;
+      }
       if (data.bidRead && event.ports[0]) {
         const port = event.ports[0];
         (async()=>{
