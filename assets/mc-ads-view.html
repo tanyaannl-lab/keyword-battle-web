@@ -536,6 +536,22 @@ body.aba-active :is(.calendar,.review-filters label[for="filter-time"],#hd-start
 }
 
 </style>
+<style>
+/* MC US daily budget. No change to bid row counts or local editing. */
+#review-placements .mci-campaign>td.mc-budget-cell{min-width:112px;text-align:right}
+#review-placements .mc-budget,#opt-modal .mc-budget{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#review-placements .mc-budget-values,#opt-modal .mc-budget-values{display:inline-flex;gap:1px;flex-direction:column}
+#review-placements .mc-budget strong,#opt-modal .mc-budget strong{font-size:15px;color:#065e49;font-weight:700}
+#review-placements .mc-budget small,#opt-modal .mc-budget small{display:block;font-size:12px;color:#795314;margin:0;white-space:nowrap}
+#review-placements .mc-budget-load,#opt-modal .mc-budget-load{font:600 12px/1.55 var(--font);border:1px solid #bdd9ca;background:white;border-radius:6px;color:#0a674f;cursor:pointer;padding:3px 7px;min-height:26px}
+#review-placements .mc-budget-load:hover,#opt-modal .mc-budget-load:hover{background:#e5f4ed}
+#review-placements .mc-budget-wait,#opt-modal .mc-budget-wait{font-size:13px;color:#50675f}
+#review-placements .mc-budget-note,#opt-modal .mc-budget-note{font-size:12px;color:#815321}
+#opt-modal .op-budget-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;margin:10px 0 14px;border-block:1px solid #dce8e1;padding:10px 0}
+#opt-modal .op-budget-row .op-muted{margin:0}
+#opt-modal .op-budget-row .mc-budget-values{flex-direction:row;align-items:center;gap:10px}
+
+</style>
 </head>
 <body>
 <nav class="site-nav" aria-label="页面导航"><div class="shell nav-inner"><a class="logo" href="#top" data-section-anchor><span class="brandmark">MC</span><span>经营分析</span></a><span class="app-name">SP 广告看板</span><div class="nav-right"><span class="preview" hidden></span><button class="outline" id="print" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M7 8V3h10v5M6 17H3V9h18v8h-3M7 14h10v7H7z"/><path d="M16 11h2"/></svg>打印</button></div></div></nav>
@@ -7182,7 +7198,7 @@ function initializeHierarchyDraftSelection(){
 const mcInlineAds = (()=>{
   const labels={placement:'广告位加价',keyword:'关键词竞价',product:'商品定投竞价'};
   const cols=[
-    ['name','广告活动'],['adType','广告类型'],['strategy','竞价策略'],['cost','花费'],['sales','销售额'],['orders','订单'],
+    ['name','广告活动'],['adType','广告类型'],['strategy','竞价策略'],['dailyBudget','每日预算'],['cost','花费'],['sales','销售额'],['orders','订单'],
     ['acos','ACOS'],['ctr','点击率'],['cvr','转化率'],['roas','ROAS']
   ];
   const h=hierarchyText;
@@ -7308,6 +7324,7 @@ const mcInlineAds = (()=>{
   }
   function mark(attr,key,label){return '<input type="checkbox" '+attr+'="'+h(key)+'" aria-label="'+h(label)+'">';}
   function head(label,key){
+    if(key==='dailyBudget')return '<th scope="col" title="整场活动当前设置的每日预算，单位 USD">每日预算</th>';
     const active=order.key===key;
     return '<th scope="col" aria-sort="'+(active?(order.up?'ascending':'descending'):'none')+'">'+
       (key==='name'?mark('data-mci-all','','选择当前活动列表全部可调行')+' ':'')+'<button type="button" data-sort="'+key+'">'+label+
@@ -7351,6 +7368,60 @@ const mcInlineAds = (()=>{
   // Bind current settings to SP object identifiers, never names or report CPCs.
   const bidCache=new Map();
   const bidDate=new Intl.DateTimeFormat('zh-CN',{timeZone:'America/Los_Angeles',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+
+  // Budget amounts belong to the campaign. The placement RPC already reads that campaign.
+  const budgetAt=new Intl.DateTimeFormat('zh-CN',{timeZone:'America/Los_Angeles',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  const budgetTimers=new Map();
+  function budgetInner(cid,entry){
+    const reload=(text,title)=>`<button type="button" class="mc-budget-load" data-budget-load="${h(cid)}" title="${h(title)}" aria-label="${h(title+' · 活动 '+cid)}">${text}</button>`;
+    if(!entry)return reload('读取','读取这场广告活动的每日预算');
+    if(entry.state==='loading')return '<span class="mc-budget-wait">读取中…</span>';
+    if(entry.state!=='ok')return '<span class="mc-budget-note">读取失败</span>'+reload('重试',entry.message||'重新读取每日预算');
+    if(!Number.isFinite(entry.at)||entry.at>Date.now()+15000)return '<span class="mc-budget-note">时间异常</span>'+reload('重试','请检查电脑时间后重试');
+    if(Date.now()>=entry.until)return '<span class="mc-budget-note">已过期</span>'+reload('刷新','刷新每日预算');
+    const data=entry.data;
+    if(!data||!Object.hasOwn(data,'dailyBudgetC'))return '<span class="mc-budget-note">版本待更新</span>'+reload('刷新','请确认数据库、服务器均已更新，稍后再刷新设置');
+    const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000000?money(n):'';
+    const base=amount(data.dailyBudgetC),actual=amount(data.effectiveBudgetC);
+    const stamp='美西 '+budgetAt.format(entry.at);
+    const detail=actual?`<small title="亚马逊返回的规则生效预算">规则生效 ${actual}</small>`:'';
+    return `<span class="mc-budget-values" title="${h(stamp)} · 当前活动设置，单位 USD"><strong>${base||'未返回'}</strong>${detail}</span>`+
+      reload('刷新',stamp+' · 刷新活动每日预算');
+  }
+  function budgetHTML(cid){
+    return `<span class="mc-budget" data-mc-budget="${h(cid)}" role="status" aria-label="当前整场活动每日预算（美元）">${budgetInner(cid,bidCache.get('placement/'+cid))}</span>`;
+  }
+  function budgetNodes(cid){
+    if(!/^[1-9]\d{0,29}$/.test(cid))return [];
+    return Array.from(document.querySelectorAll('[data-mc-budget="'+cid+'"]'));
+  }
+  function budgetVisible(cid){
+    return budgetNodes(cid).some(node=>!node.closest('[hidden],dialog:not([open])'));
+  }
+  function paintBudget(cid,entry){
+    if(bidCache.get('placement/'+cid)!==entry)return;
+    const nodes=budgetNodes(cid);
+    for(const node of nodes)node.innerHTML=budgetInner(cid,entry);
+    clearTimeout(budgetTimers.get(cid));
+    budgetTimers.delete(cid);
+    if(nodes.length&&entry.state==='ok'&&entry.until>Date.now()){
+      budgetTimers.set(cid,setTimeout(()=>{
+        budgetTimers.delete(cid);
+        if(bidCache.get('placement/'+cid)===entry)paintBudget(cid,entry);
+      },Math.max(1,entry.until-Date.now()+15)));
+    }
+  }
+  function loadBudget(cid,force=false){
+    if(!/^[1-9]\d{0,29}$/.test(cid)||!budgetVisible(cid))return;
+    return startBidRead(cid,'placement',force);
+  }
+  function loadSettings(cid,force=false){
+    // Placement mode, keyword mode and product mode share one placement/budget cache per ID.
+    void startBidRead(cid,mode,force);
+    if(mode!=='placement')void loadBudget(cid,force);
+  }
+
+
   function bidHeader(cid){
     return '<div class="mci-bid-info"><b>亚马逊当前设置</b><span data-bid-status role="status">读取中…</span>'+
       '<button type="button" disabled data-bid-reload="'+h(cid)+'">刷新设置</button></div>';
@@ -7380,6 +7451,7 @@ const mcInlineAds = (()=>{
     button.disabled=busy;button.textContent=busy?'读取中…':'刷新设置';
   }
   function showCurrent(cid,kind,entry){
+    if(kind==='placement')paintBudget(cid,entry);
     if(!context||mode!==kind||!expanded.has(cid))return;
     for(const node of root().querySelectorAll('[data-bid-campaign]')){
       if(node.dataset.bidCampaign===cid&&node.dataset.bidKind===kind)showBid(node,entry);
@@ -7418,7 +7490,7 @@ const mcInlineAds = (()=>{
         entry.message=reply.worker?'正在查询亚马逊当前设置…':'等待服务器接收请求，首次启动可能需要约 1 分钟。';
         showCurrent(cid,kind,entry);
         await new Promise(resolve=>setTimeout(resolve,reply.worker?2350:4500));
-        if(!context||mode!==kind||!expanded.has(cid)||!context.campaigns.has(cid)){
+        if(kind==='placement'?!budgetVisible(cid):(!context||mode!==kind||!expanded.has(cid)||!context.campaigns.has(cid))){
           if(bidCache.get(key)===entry)bidCache.delete(key);
           return;
         }
@@ -7430,13 +7502,16 @@ const mcInlineAds = (()=>{
     if(bidCache.get(key)===entry)showCurrent(cid,kind,entry);
     if(bidCache.size>80){
       for(const [k,row] of bidCache){
-        if(row.state!=='loading'&&k!==key)bidCache.delete(k);
+        if(row.state!=='loading'&&k!==key){
+          if(k.startsWith('placement/')&&budgetVisible(k.slice(10)))continue;
+          bidCache.delete(k);
+        }
         if(bidCache.size<=60)break;
       }
     }
   }
   function refreshExpandedBids(){
-    for(const cid of expanded)if(context.campaigns.has(cid))void startBidRead(cid,mode);
+    for(const cid of expanded)if(context.campaigns.has(cid))loadSettings(cid);
   }
   function childRow(r,c){
     const label=r.label+' · '+c.campaign.label, savedValue=r.editable?localValue(r):null, isPlacement=r.kind==='placement';
@@ -7487,8 +7562,8 @@ const mcInlineAds = (()=>{
     const link=context.view.kind==='portfolio'?hierarchyLink(c.campaign.id,c.campaign.label,'hier-name'):h(c.campaign.label);
     return '<tr class="mci-campaign"><th scope="row">'+mark('data-mci-campaign',c.id,'选择'+c.campaign.label+'下的全部可调行')+
       ' <button data-expand="'+h(c.id)+'" type="button" aria-expanded="'+hasOpen+'" aria-label="'+h((hasOpen?'收起':'展开')+c.campaign.label)+'">'+(hasOpen?'▾':'▸')+'</button> '+link+status+'</th>'+
-      '<td>'+mcInventoryUI.typeLabel(c.id)+'</td><td>'+h(c.strategy||'—')+'</td>'+placementAmountCells(s)+(s?'<td>'+placementAcos(s)+'</td><td>'+pct(s.clicks,s.impressions)+'</td><td>'+pct(s.adOrders,s.clicks)+'</td><td>'+roas(s)+'</td>':'<td>—</td>'.repeat(4))+'</tr>'+
-      (hasOpen?'<tr class="mci-children" data-bid-campaign="'+h(c.id)+'" data-bid-kind="'+mode+'"><td colspan="10">'+bidHeader(c.id)+detail(c)+'</td></tr>':'');
+      '<td>'+mcInventoryUI.typeLabel(c.id)+'</td><td>'+h(c.strategy||'—')+'</td><td class="mc-budget-cell">'+budgetHTML(c.id)+'</td>'+placementAmountCells(s)+(s?'<td>'+placementAcos(s)+'</td><td>'+pct(s.clicks,s.impressions)+'</td><td>'+pct(s.adOrders,s.clicks)+'</td><td>'+roas(s)+'</td>':'<td>—</td>'.repeat(4))+'</tr>'+
+      (hasOpen?'<tr class="mci-children" data-bid-campaign="'+h(c.id)+'" data-bid-kind="'+mode+'"><td colspan="11">'+bidHeader(c.id)+detail(c)+'</td></tr>':'');
   }
   function selectedRows(){return Array.from(selected,id=>context.rows.get(id)).filter(Boolean);}
   function batchControls(){
@@ -7518,7 +7593,7 @@ const mcInlineAds = (()=>{
     const openDisclosures=new Set([...host.querySelectorAll('details[data-inline-disclosure][open]')].map(d=>d.dataset.inlineDisclosure));
     const scrollLeft=host.querySelector('.mci-wrap')?.scrollLeft??0;
     host.innerHTML=diagnosisSection(title,coverage+' · '+dateRange(context.period),modesHtml+
-      '<p class="table-note">'+note+suffix+' 展开活动读取亚马逊当前设置，历史日期也显示最新设置。调整仅保存在本机，不会提交到亚马逊。</p>'+batchControls()+
+      '<p class="table-note">'+note+suffix+' 展开活动自动读取当前设置。每日预算属于整场活动，按美元显示。历史日期也显示当前预算。若有规则生效金额，将另行标出。调整仅保存在本机。</p>'+batchControls()+
       '<p id="inline-message" role="status" '+(notice?'':'hidden')+'>'+h(notice)+'</p>'+preview()+(rows?table:noRows));
     for(const detail of host.querySelectorAll('details[data-inline-disclosure]')){
       if(openDisclosures.has(detail.dataset.inlineDisclosure))detail.open=true;
@@ -7576,9 +7651,14 @@ const mcInlineAds = (()=>{
   function onClick(event){
     if(!canUse(currentView())||!context)return;
     const button=event.target.closest('button');if(!button)return;
+    if(button.matches('[data-budget-load]')){
+      const cid=button.dataset.budgetLoad;
+      if(context.campaigns.has(cid))void loadBudget(cid,true);
+      return;
+    }
     if(button.matches('[data-bid-reload]')){
       const cid=button.dataset.bidReload;
-      if(context.campaigns.has(cid)&&expanded.has(cid)) startBidRead(cid,mode,true);
+      if(context.campaigns.has(cid)&&expanded.has(cid))loadSettings(cid,true);
       return;
     }
     if(button.matches('[data-mode]')){if(mode!==button.dataset.mode){mode=button.dataset.mode;render(currentView(),selectedDays(days));}return;}
@@ -7635,7 +7715,7 @@ const mcInlineAds = (()=>{
     if(!bound){const host=root();host.addEventListener('toggle',openTermTable,true);host.addEventListener('click',onClick);host.addEventListener('change',changeMark);host.addEventListener('input',edit);bound=true;}
     paint();return true;
   }
-  return {render,canUse};
+  return {render,canUse,budgetHTML,loadBudget};
 })();
 
 const days=reportWeek.dates.map((date,index)=>({day:16+index,salesC:null,orders:null}));
@@ -7800,7 +7880,7 @@ function updateSourceNotes(view){
         ['SP 投放报告','投放词全文待同步','投放关键词文本、匹配方式及关键词层完整数据待回传。'],
         ['每日经营明细',operatingStatusNote(),'总订单和自然订单沿用周结果的归属口径，区间毛利率按完整毛利与对应的订单销售额重新计算。'],
         ['SP 广告位报告',feed.placements.length+' 条记录','活动广告位按整场活动统计。'],
-        ['当前竞价和广告位加价','按需读取','展开活动时查询当前设置，90 秒内复用已读取结果。时间为美西时间。未返回的值不按 0 计算。']
+        ['当前竞价、广告位加价与每日预算','按需读取','展开活动时查询当前设置，90 秒内复用结果。时间为美西时间。预算为活动设置的日预算，适用于整个活动，不按产品、广告组或投放拆分。若有规则生效金额，单独展示。预算不代表剩余额度。未返回的值不按 0 计算。']
       ];
   $('review-source-rows').innerHTML=sources.map(([name,status,scope])=>'<tr><th scope="row">'+name+'</th><td>'+status+'</td><td>'+scope+'</td></tr>').join('');
   $('table-note').textContent=demo
@@ -8371,6 +8451,7 @@ const mcOptPanel=(()=>{
     const groupRows=Array.from(x.groups.values(),gr=>[h(gr.label),...statCells(totals(gr.raw))]);
     const controls=[['keyword','关键词'],['product','商品定投']].map(([k,l])=>targets.some(t=>t.kind===k&&!t.lock)?btn('read','读取'+l+'竞价',k):'').join('');
     modal(x.label,`<p>${h(x.operator)} / ${h(x.product)}　·　活动 ${h(x.cid)}　·　${dateStr(ctx.selected)}　·　有记录 ${x.days.size} 天</p>
+      <div class="op-budget-row"><b>每日预算</b>${mcInlineAds.budgetHTML(x.cid)}<span class="op-muted">整场活动当前设置 · 美元 / 天</span></div>
       <div class="op-summary">${badge(x.result.tag)} <b>${h(x.result.why)}</b><p>${h(x.lock||x.result.action)}</p>
       <p>${g?`目标 ${pct(g.target)}　保本 ${pct(g.limit)}　${h(g.stage)}期　库存${{good:'充足',check:'待确认',low:'偏低'}[g.stock]}${g.protect?'　保护排名':''}`:'未设置产品目标'}</p></div>
       <div class="op-tools op-actions">${x.p.unmapped?'':btn('goal','编辑产品目标',x.p.id)}${draftButton()}${x.p.unmapped?'':btn('log','记录已操作',x.index,'op-primary')}</div>
@@ -8381,6 +8462,7 @@ const mcOptPanel=(()=>{
       <p id="opt-bid-status" role="status">${controls?'按需读取当前基础竞价，有效期 90 秒。建议单次最多调整 10%，请另核对广告位加价和竞价策略。':''}</p>
       <div id="opt-targets"></div><p role="status" id="opt-tip"></p>${brief(x)}`, 'op-wide');
     paintTargets();
+    void mcInlineAds.loadBudget(x.cid);
   }
   function paintTargets(){
     if(!el('targets'))return;
@@ -8505,6 +8587,11 @@ const mcOptPanel=(()=>{
     page=0;paint();
   });
   root.addEventListener('click',e=>{
+    const rb=e.target.closest('button[data-budget-load]');
+    if(rb?.dataset.budgetLoad&&dlg.open&&focusEntry?.cid===rb.dataset.budgetLoad){
+      void mcInlineAds.loadBudget(focusEntry.cid,true);
+      return;
+    }
     const b=e.target.closest('button[data-op]');
     if(!b||b.disabled)return;
     const {op:a,val:v}=b.dataset;
