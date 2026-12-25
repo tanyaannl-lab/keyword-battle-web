@@ -132,6 +132,38 @@
       save(row) { return sharedRequest('save',row); }
     })});
 
+
+    // The child receives no account credentials. Only the fixed four methods
+    // below can reach the host; canceling confirmation is not a failed change.
+    function sendOperation(method, args) {
+      return new Promise((resolve,reject) => {
+        const pipe=new MessageChannel();
+        const change=method==='submit';
+        const timer=setTimeout(()=>{
+          done();
+          reject(new Error(change?'提交结果未知，请先查看操作记录，切勿重复提交。':'请求超时，请刷新操作记录。'));
+        },change?135000:28000);
+        function done(){ clearTimeout(timer);pipe.port1.close(); }
+        pipe.port1.onmessage=({data})=>{
+          done();
+          if(data?.ok===true)return resolve(data.result);
+          const e=new Error(data?.error||'广告操作未完成，请核对操作记录。');
+          if(data?.cancelled===true)e.code='cancelled';
+          reject(e);
+        };
+        pipe.port1.onmessageerror=()=>{done();reject(new Error('未收到完整回执，请先核对操作记录。'));};
+        try{parent.postMessage({channel,operation:{method,args}},parentOrigin,[pipe.port2]);}
+        catch{done();pipe.port2.close();reject(new Error('无法连接广告看板，请重新登录。'));}
+      });
+    }
+    Object.defineProperty(window,'MCAdsOps',{value:Object.freeze({
+      status(){return sendOperation('status',{});},
+      inspect(id,campaign){return sendOperation('inspect',{id,campaign});},
+      submit(id,campaign,snapshotId,action){return sendOperation('submit',{id,campaign,snapshotId,action});},
+      poll(id){return sendOperation('poll',{id});}
+    })});
+
+
     Object.defineProperty(window, 'MCAdsABA', {value:Object.freeze({
       restore:abaRestore,
       remember(value) { parent.postMessage({channel,abaFocus:value},parentOrigin); },
@@ -284,6 +316,36 @@
       }
     }
 
+
+    // Reusing the lifecycle's pending registry ensures that switching weeks
+    // aborts reads and closes any open confirmation before credentials change.
+    async function sendOperation(query,port) {
+      const controller=new AbortController(), {signal}=controller;
+      const change=query.method==='submit';
+      const timer=setTimeout(()=>controller.abort(),change?125000:24000);
+      pending.add(controller);
+      function reply(data) {
+        if(mounts.get(iframe)===state)port.postMessage(data);
+      }
+      function abort() {
+        reply({ok:false,error:change?'未收到提交回执，请先查看操作记录。':'操作读取中断，请重新加载。'});
+        port.close();
+      }
+      signal.addEventListener('abort',abort,{once:true});
+      try{
+        if(typeof aba.operation!=='function')throw new Error();
+        const result=await aba.operation(query,signal);
+        if(!signal.aborted)reply({ok:true,result});
+      }catch(e){
+        if(!signal.aborted)reply({ok:false,error:e?.ops===true?e.message:'广告操作未完成，请先核对操作记录。',
+          cancelled:e?.ops===true&&e?.code==='cancelled'});
+      }finally{
+        clearTimeout(timer);pending.delete(controller);
+        signal.removeEventListener('abort',abort);port.close();
+      }
+    }
+
+
     function cancelPeriodRead() {
       const active = state.periodRead;
       if (!active) return;
@@ -317,6 +379,10 @@
       const data = event.data;
       if (event.source !== iframe.contentWindow || event.origin !== 'null' ||
           !data || data.channel !== channel) return;
+      if (data.operation && typeof data.operation==='object' && event.ports.length===1) {
+        void sendOperation(data.operation,event.ports[0]);
+        return;
+      }
       if (data.sharedQuery && typeof data.sharedQuery === 'object' && event.ports[0]) {
         void sendShared(data.sharedQuery, event.ports[0]);
         return;

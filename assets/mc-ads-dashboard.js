@@ -39,6 +39,9 @@
       headers: {'Content-Type':'application/json', apikey:config.SUPABASE_PUBLISHABLE_KEY,
         Authorization:'Bearer ' + auth.session.access_token}, body:JSON.stringify(args)
     });
+    if (!res.ok && ['mc_adops_status','mc_adops_inspect','mc_adops_submit','mc_adops_poll'].includes(name)) {
+      throw operationFailure(res.status,await res.json().catch(()=>null),name==='mc_adops_submit');
+    }
     if (name==='mc_sp_bid_read'&&!res.ok) {
       throw new Error(res.status===404?'尚未安装竞价读取 SQL。':res.status===403?'无竞价查看权限。':
         res.status===401?'请重新登录。':'竞价服务暂时不可用，请刷新设置。');
@@ -108,7 +111,7 @@
 
   async function getTemplate(signal) {
     if (template) return template;
-    const res = await fetch('../assets/mc-ads-view.html?v=20261222-shared143', {signal,redirect:'error'});
+    const res = await fetch('../assets/mc-ads-view.html?v=20261225-ops151', {signal,redirect:'error'});
     if (!res.ok) throw new Error('看板页面文件未能加载，请检查网页包是否已完整发布。');
     template = await res.text();
     return template;
@@ -159,6 +162,269 @@
       clearTimeout(timeout);
       signal.removeEventListener('abort', cancel);
     }
+  }
+
+
+  function opProblem(message,code='') {return Object.assign(new Error(message),{ops:true,code});}
+
+  // Return only fixed messages, never a raw database response.
+  function operationFailure(http,info,write) {
+    const errors=new Map([
+      ['MC_ADOPS_DENIED','当前看板账号没有广告操作权限。请联系管理员核对授权。'],
+      ['MC_ADOPS_REPEAT','该编号已被使用，请核对操作记录。'],
+      ['MC_ADOPS_STALE','当前设置已过期或已被使用，请重新读取。'],
+      ['MC_ADOPS_LOCKED','该活动有待核对的操作，请联系管理员核对结果。'],
+      ['MC_ADOPS_BUSY','该活动正在处理其他操作，请先查看进度。'],
+      ['MC_ADOPS_OFFLINE','操作服务暂未就绪，请检查服务器任务。'],
+      ['MC_ADOPS_NO_CHANGE','新值与当前设置一致，无需提交。'],
+      ['MC_ADOPS_DUPLICATE','已有相同的设置或请求，请核对后再操作。'],
+      ['MC_ADOPS_INVALID','请核对活动与操作参数。']
+    ]);
+    return opProblem(errors.get(info?.message)||
+      (http===401?'登录已过期，请重新登录。':
+       http===403||info?.code==='42501'?'当前账号没有广告操作权限。':
+       http===404?'请确认广告操作数据库更新已安装。':
+       write?'未确认提交结果，请先查看操作记录，切勿重复提交。':'广告操作读取失败，请刷新记录。'));
+  }
+
+  function operationClient(allowed,call,signalOfPage,validPage) {
+
+    const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+    const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&
+      Object.keys(o).length===keys.length&&keys.every(k=>has(o,k));
+    const id=x=>typeof x==='string'&&/^[1-9]\d{0,29}$/.test(x);
+    const uuid=x=>typeof x==='string'&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(x);
+    const plain=x=>typeof x==='string'&&x.length<=10000;
+    const stamp=x=>typeof x==='string'&&x.length<=50&&Number.isFinite(Date.parse(x));
+    const amount=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+    const bid=n=>amount(n,2,100000);
+    const readN=n=>n===null||amount(n,0,100000000);
+    const word=t=>typeof t==='string'&&t===t.trim()&&t.length>0&&[...t].length<=80&&
+      !/[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]/u.test(t);
+    const normalize=s=>s.normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase();
+    const usd=n=>'$'+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const states={ENABLED:'开启',PAUSED:'暂停'};
+    const directions={LEGACY_FOR_SALES:'动态竞价 · 只降低',AUTO_FOR_SALES:'动态竞价 · 提高和降低',MANUAL:'固定竞价'};
+    const slots={top:'搜索结果顶部',rest:'其余搜索结果',product:'商品页面'};
+    const positive={EXACT:'精准',PHRASE:'词组',BROAD:'广泛'};
+    const negative={NEGATIVE_EXACT:'否定精准',NEGATIVE_PHRASE:'否定词组'};
+    const oneOf=(o,key)=>typeof key==='string'&&has(o,key);
+    let confirming=false;
+    const reads=new Map();
+    function requireTrue(ok,message='请检查所选广告活动和操作参数。'){
+      if(!ok)throw opProblem(message);
+    }
+    function verifyAction(a) {
+      if(!exact(a,['kind','group','entity','value','match','text']))return false;
+      const {kind,group:g,entity:e,value:v,match:m,text:t}=a;
+      const empty=m===''&&t==='';
+      switch(kind){
+        case 'campaign_state':return g===''&&e===''&&empty&&oneOf(states,v);
+        case 'group_state':return id(g)&&e===''&&empty&&oneOf(states,v);
+        case 'keyword_state':case 'target_state':return id(g)&&id(e)&&empty&&oneOf(states,v);
+        case 'budget':return g===''&&e===''&&empty&&amount(v,100,100000000);
+        case 'strategy':return g===''&&e===''&&empty&&oneOf(directions,v);
+        case 'top':case 'rest':case 'product':return g===''&&e===''&&empty&&amount(v,0,900);
+        case 'group_bid':return id(g)&&e===''&&empty&&bid(v);
+        case 'keyword_bid':case 'target_bid':return id(g)&&id(e)&&empty&&bid(v);
+        case 'add_keyword':return id(g)&&e===''&&oneOf(positive,m)&&word(t)&&t.split(/\s+/u).length<=10&&bid(v);
+        case 'negative':return (id(g)||g==='')&&e===''&&oneOf(negative,m)&&word(t)&&
+          t.split(/\s+/u).length<=(m==='NEGATIVE_PHRASE'?4:10)&&v===null;
+        default:return false;
+      }
+    }
+    const same=(a,b)=>Object.keys(a).every(key=>a[key]===b[key]);
+    function verifySnapshot(s,cid){
+      if(!exact(s,['campaign','name','state','targeting','budgetC','strategy','placements','groups','keywords','targets','negatives'])||
+          s.campaign!==cid||!plain(s.name)||!oneOf(states,s.state)||!['AUTO','MANUAL',null].includes(s.targeting)||
+          !readN(s.budgetC)||!(s.strategy===null||oneOf(directions,s.strategy))||
+          !exact(s.placements,['top','rest','product'])||
+          !Object.values(s.placements).every(v=>v===null||amount(v,0,900))||
+          ![s.groups,s.keywords,s.targets].every(Array.isArray)||!(s.negatives===null||Array.isArray(s.negatives)))return false;
+      const groups=new Set(),keys=new Set(),targets=new Set();
+      const unique=(set,k)=>!set.has(k)&&!!set.add(k);
+      const row=r=>id(r.id)&&oneOf(states,r.state)&&readN(r.bidC);
+      return s.groups.every(g=>exact(g,['id','name','state','bidC'])&&row(g)&&plain(g.name)&&unique(groups,g.id))&&
+        s.keywords.every(k=>exact(k,['id','group','text','match','state','bidC'])&&row(k)&&groups.has(k.group)&&
+          plain(k.text)&&oneOf(positive,k.match)&&unique(keys,k.id))&&
+        s.targets.every(t=>exact(t,['id','group','text','state','bidC'])&&row(t)&&groups.has(t.group)&&
+          plain(t.text)&&unique(targets,t.id))&&
+        (s.negatives===null||s.negatives.every(n=>exact(n,['group','text','match'])&&
+          (n.group===''||groups.has(n.group))&&plain(n.text)&&oneOf(negative,n.match)));
+    }
+    function receipt(r,method){
+      const invalid=method==='submit'?'提交回执不完整，请先查看操作记录，切勿重复提交。':'操作回执格式不正确，请检查服务版本。';
+      requireTrue(exact(r,['id','campaign','kind','state','at','reason','action','snapshot'])&&
+        uuid(r.id)&&id(r.campaign)&&['inspect','change'].includes(r.kind)&&
+        ['queued','checking','sending','succeeded','failed','review'].includes(r.state)&&stamp(r.at)&&
+        (r.reason===null||typeof r.reason==='string'&&/^[A-Z0-9_]{1,120}$/.test(r.reason))&&
+        (r.kind==='inspect'?r.action===null:verifyAction(r.action)),invalid);
+      if(r.snapshot!==null)requireTrue(method==='poll'&&r.kind==='inspect'&&r.state==='succeeded'&&
+        verifySnapshot(r.snapshot,r.campaign),invalid);
+      return r;
+    }
+
+
+    // Reconstruct the review from an authenticated snapshot kept by the
+    // parent, never from an iframe-provided label or "current" amount.
+    function describe(s,a){
+      const {kind,group,entity,value,match,text}=a;
+      const g=group&&s.groups.find(x=>x.id===group);
+      requireTrue(!group||g,'请重新读取，未匹配到该广告组。');
+      const keyword=kind.startsWith('keyword_');
+      const t=entity&&(keyword?s.keywords:s.targets).find(x=>x.id===entity&&x.group===group);
+      requireTrue(!entity||t,'请重新读取，该投放与所选广告组不匹配。');
+      const lines=[['广告活动',s.name+' · '+s.campaign]];
+      if(g)lines.push(['广告组',g.name+' · '+g.id]);
+      if(t)lines.push([keyword?'关键词':'商品投放',t.text+(keyword?' · '+positive[t.match]:'')+' · '+t.id]);
+      const scope=entity?'仅此投放':group?'该广告组':'整个广告活动';
+      let title,before,after,extra='';
+      function change(name,old,format){
+        requireTrue(old!==null&&old!==undefined,'当前设置未返回，无法提交该项。');
+        requireTrue(old!==value,'新值与当前值一致。');
+        title=name;before=format(old);after=format(value);
+      }
+      if(kind.endsWith('_state')){
+        const name=({campaign_state:'广告活动',group_state:'广告组',keyword_state:'关键词',target_state:'商品投放'})[kind];
+        change(states[value]+name,(t||g||s).state,v=>states[v]);
+      }else if(kind==='budget'){
+        change('调整每日预算',s.budgetC,v=>usd(v)+' / 天');
+      }else if(kind==='strategy'){
+        change('调整竞价策略',s.strategy,v=>directions[v]);
+      }else if(oneOf(slots,kind)){
+        requireTrue(s.strategy!==null,'当前竞价方式不支持修改广告位。');
+        change('调整广告位加价 · '+slots[kind],s.placements[kind],v=>v+'%');
+      }else if(kind.endsWith('_bid')){
+        change(t?(keyword?'调整关键词竞价':'调整商品投放竞价'):'调整广告组默认竞价',(t||g).bidC,usd);
+        if(!t)extra='已单独设置竞价的投放沿用原设置。';
+      }else{
+        const add=kind==='add_keyword';
+        requireTrue(s.negatives!==null,'否定词列表读取不完整，暂无法添加。');
+        if(add)requireTrue(s.targeting==='MANUAL'&&!s.targets.some(x=>x.group===group),'所选广告组不支持添加关键词。');
+        const eq=x=>normalize(x.text)===normalize(text);
+        requireTrue(!(add?s.keywords:s.negatives).some(x=>x.group===group&&x.match===match&&eq(x)),'相同范围内已有该关键词与匹配方式。');
+        title=add?'添加关键词':group?'添加广告组否定词':'添加活动否定词';
+        lines.push([add?'关键词':'否定词',text],['匹配方式',add?positive[match]:negative[match]]);
+        before='未添加该匹配方式';after=add?'开启 · '+usd(value)+' / 点击':'加入否定词列表';
+        if(add?s.negatives.some(x=>(!x.group||x.group===group)&&eq(x)):s.keywords.some(x=>(!group||x.group===group)&&eq(x))){
+          extra='相同文字同时出现在投放词和否定词中，请核对投放范围。';
+        }
+      }
+      lines.push(['当前设置',before],['提交后',after]);
+      return {title,lines,scope,extra};
+    }
+
+    function confirmChange(info,signal,expires){
+      requireTrue(!confirming,'请先完成当前修改。');
+      requireTrue(window.top===window.self,'请在独立窗口打开 MC 广告看板后再确认。');
+      return new Promise((resolve,reject)=>{
+        const dialog=document.createElement('dialog');
+        dialog.id='mc-live-review';dialog.setAttribute('aria-labelledby','mc-live-title');
+        const add=(parent,tag,text='',cls='')=>{
+          const n=document.createElement(tag);
+          n.textContent=text;n.className=cls;parent.append(n);return n;
+        };
+        add(dialog,'p','MC 美国站  /  SP 广告　·　最终确认','market');
+        add(dialog,'h2',info.title).id='mc-live-title';
+        const dl=add(dialog,'dl');
+        for(const [label,value] of info.lines){
+          add(dl,'dt',label);add(dl,'dd',value,label==='提交后'?'new':'');
+        }
+        add(dialog,'p','影响范围为'+info.scope+'。如有多个产品共用这一范围，修改将一并生效。'+info.extra,'scope');
+        const label=add(dialog,'label'),check=add(label,'input');
+        check.type='checkbox';
+        add(label,'span','我已核对活动编号和修改内容，确认将这项更改提交给亚马逊。');
+        const buttons=add(dialog,'div','','buttons'),cancel=add(buttons,'button','取消');
+        const send=add(buttons,'button','确认提交到亚马逊','confirm');
+        send.type=cancel.type='button';send.disabled=true;cancel.autofocus=true;
+        let finished=false,checked=false;
+        const expired=()=>done(opProblem('确认时间已过，请重新读取当前设置。'));
+        const invalidated=()=>done(opProblem('页面或请求已失效，请核对操作记录。'));
+        const dismissed=()=>done(opProblem('已取消本次修改。','cancelled'));
+        const timeout=setTimeout(expired,Math.max(0,expires-Date.now()));
+        function done(err){
+          if(finished)return;
+          finished=true;confirming=false;clearTimeout(timeout);
+          signal.removeEventListener('abort',invalidated);
+          signalOfPage.removeEventListener('abort',invalidated);
+          if(dialog.open)dialog.close();
+          dialog.remove();
+          if(err)reject(err);else resolve();
+        }
+        signal.addEventListener('abort',invalidated,{once:true});
+        signalOfPage.addEventListener('abort',invalidated,{once:true});
+        if(signal.aborted||signalOfPage.aborted)return invalidated();
+        dialog.addEventListener('cancel',e=>{e.preventDefault();dismissed();});
+        dialog.addEventListener('close',dismissed);
+        cancel.addEventListener('click',dismissed);
+        check.addEventListener('change',e=>{checked=e.isTrusted===true&&check.checked;send.disabled=!checked;});
+        send.addEventListener('click',e=>{
+          if(!e.isTrusted||!checked||!check.checked||send.disabled||!dialog.open||!send.isConnected||finished)return;
+          if(Date.now()>=expires)return expired();
+          if(document.hidden||signal.aborted||signalOfPage.aborted||!validPage())return invalidated();
+          send.disabled=true;done();
+        });
+        confirming=true;
+        try{document.body.append(dialog);dialog.showModal();dialog.scrollTop=0;}
+        catch{done(opProblem('无法打开确认窗口，请使用新版浏览器。'));}
+      });
+    }
+
+
+    const spent=new Set();
+    function assertActive(signal) {
+      requireTrue(!signal.aborted&&!signalOfPage.aborted&&validPage(),'登录状态或报表周已切换，请重新加载。');
+    }
+    return async (q,signal)=>{
+      assertActive(signal);
+      requireTrue(exact(q,['method','args']));
+      const {method,args}=q;
+      if(method==='status'){
+        requireTrue(exact(args,[]));
+        const r=await call('mc_adops_status',{},signal);
+        requireTrue(exact(r,['allowed','online','jobs'])&&typeof r.allowed==='boolean'&&typeof r.online==='boolean'&&
+          Array.isArray(r.jobs)&&r.jobs.length<=20,'请检查广告操作服务版本。');
+        if(!r.allowed)reads.clear();
+        return {allowed:r.allowed,online:r.online,jobs:r.jobs.map(row=>receipt(row,method)).filter(row=>allowed.has(row.campaign))};
+      }
+      if(method==='poll'){
+        requireTrue(exact(args,['id'])&&uuid(args.id));
+        const row=receipt(await call('mc_adops_poll',{p_id:args.id},signal),method);
+        requireTrue(row.id===args.id&&allowed.has(row.campaign),'这条操作不属于当前可见活动。');
+        if(row.snapshot&&!spent.has(row.id)){
+          // Bound the number of snapshots retained by the host even for long sessions.
+          if(!reads.has(row.id)&&reads.size>=4)reads.delete(reads.keys().next().value);
+          const until=reads.get(row.id)?.until??(Date.now()+300000);
+          reads.set(row.id,{snapshot:row.snapshot,until});
+        }else if(row.state==='failed')reads.delete(row.id);
+        return row;
+      }
+      requireTrue(method==='inspect'||method==='submit');
+      requireTrue(exact(args,method==='inspect'?['id','campaign']:['id','campaign','snapshotId','action'])&&
+        uuid(args.id)&&id(args.campaign)&&allowed.has(args.campaign),'该活动不在当前报表范围，或操作编号不正确。');
+      const {id:job,campaign,snapshotId,action}=args;
+      if(method==='inspect'){
+        const row=receipt(await call('mc_adops_inspect',{p_id:job,p_campaign:campaign},signal),method);
+        requireTrue(row.id===job&&row.campaign===campaign&&row.kind==='inspect','未能核对活动，请查看操作记录。');
+        return row;
+      }
+      requireTrue(uuid(snapshotId)&&snapshotId!==job&&verifyAction(action));
+      const read=reads.get(snapshotId);
+      requireTrue(read?.snapshot?.campaign===campaign&&Date.now()<read.until,'请先重新读取该活动的当前设置。');
+      const deadline=Math.min(read.until,Date.now()+90000);
+      await confirmChange(describe(read.snapshot,action),signal,deadline);
+      assertActive(signal);
+      requireTrue(reads.get(snapshotId)===read&&Date.now()<deadline,'设置已刷新或过期，请重新读取。');
+      // Never reuse a submitted snapshot locally, even if the response is lost.
+      // The database also binds submission IDs and snapshots to the signed-in editor.
+      reads.delete(snapshotId);spent.add(snapshotId);
+      const row=receipt(await call('mc_adops_submit',{p_id:job,p_campaign:campaign,p_snapshot:snapshotId,p_action:action},signal,
+        Math.min(read.until,Date.now()+18000)),method);
+      requireTrue(row.id===job&&row.campaign===campaign&&row.kind==='change'&&same(action,row.action),
+        '提交回执与请求不符，请先核对操作记录，切勿重复提交。');
+      return row;
+    };
+
   }
 
   // Match the optimizer's exact branch. A campaign can have several products,
@@ -279,7 +545,12 @@
         ...(inventory.data?.campaigns||[]).map(c=>String(c.id)),
         ...(feed.searchGroups||[]).map(g=>String(g[0]))]);
       let sessionCheck;
-      async function callShared(name,args,signal) {
+      function validOperationPage() {
+        const saved=KBAuth.loadSession();
+        return selection===run&&!run.signal.aborted&&auth?.user?.id===account&&
+          !!saved?.access_token&&(!saved.user?.id||saved.user.id===account);
+      }
+      async function callShared(name,args,signal,deadline=Infinity) {
         function check() {
           const saved = KBAuth.loadSession();
           if (selection !== run || run.signal.aborted || signal.aborted || auth?.user?.id !== account ||
@@ -291,7 +562,7 @@
         const cached = check();
         // Reads reuse the active account's already validated, unexpired
         // token. The RPC still checks membership on every poll.
-        if (name === 'mc_ads_goal_set' || cached.user?.id !== account ||
+        if (name === 'mc_ads_goal_set' || name === 'mc_adops_submit' || cached.user?.id !== account ||
             cached.access_token !== auth.session.access_token ||
             !(Number(cached.expires_at) > Date.now()/1000 + 90)) {
           // Simultaneous budget and goal requests must not race to refresh the same session.
@@ -307,11 +578,20 @@
           if (session?.user?.id !== account || !session.session?.access_token) throw new Error('请重新登录。');
           auth = session;
         }
+        if (name==='mc_adops_submit' &&
+            (signal.aborted || Date.now()>=deadline || !validOperationPage() || document.hidden ||
+             KBAuth.loadSession()?.access_token!==auth.session.access_token)) {
+          throw opProblem('登录、页面或确认时间已改变，已停止提交。请重新读取。');
+        }
         let data;
         try {
           data = await rpc(name,args,signal);
         } catch (error) {
           check();
+          if (name.startsWith('mc_adops_')) {
+            if (error?.ops) throw error;
+            throw opProblem(name==='mc_adops_submit'?'未收到提交回执，请先核对操作记录，切勿重复提交。':'广告服务暂不可用，请刷新记录。');
+          }
           if (error?.shared) throw error;
           throw new Error(name === 'mc_ads_goal_set' ? '保存未确认，请重新读取目标后核对。' : '读取共享数据失败，请稍后重试。');
         }
@@ -319,6 +599,7 @@
         return data;
       }
       const aba = {
+        operation:operationClient(bidIds,callShared,run.signal,validOperationPage),
         shared:sharedData(feed.actualPack,validProduct,bidIds,callShared),
         async readBid({campaign,kind,mode}) {
           const valid=()=>selection===run && !run.signal.aborted && auth?.user?.id===account;

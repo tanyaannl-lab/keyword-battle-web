@@ -562,6 +562,65 @@ body.aba-active :is(.calendar,.review-filters label[for="filter-time"],#hd-start
 #opt-modal .op-budget-row .mc-budget-values{flex-direction:row;align-items:center;gap:10px}
 
 </style>
+<style>
+#page-operations{--o-green:#0d7056;--o-text:#16382f;--o-sub:#566d63;--o-line:#dbe5df;--o-mist:#f3f8f5;color:var(--o-text);font:14px/1.55 var(--font);scroll-margin-top:16px;padding:16px 0 38px}
+#page-operations :is(p,h2,h3){margin:0}
+#page-operations h2{font-size:22px;font-weight:700;letter-spacing:.2px}
+#page-operations h3{font-size:16px;font-weight:650}
+#page-operations p,#page-operations small{color:var(--o-sub);font-size:13px;line-height:1.65}
+#page-operations small{display:block;overflow-wrap:anywhere}
+#page-operations .ops-title,#page-operations .ops-line{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#page-operations .ops-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--o-sub);border-radius:15px;padding:4px 10px;background:#ebefec}
+#page-operations .ops-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#page-operations [data-tone=ok]{color:#096945;background:#e5f4ea}
+#page-operations [data-tone=warn]{background:#fff4e2;color:#864910}
+#page-operations .ops-box{background:white;border:1px solid var(--o-line);border-radius:14px;margin-top:15px;padding:20px 22px;overflow:hidden}
+#page-operations .ops-picker{display:grid;grid-template-columns:minmax(160px,1fr) minmax(280px,2.6fr) auto;align-items:end;gap:15px}
+#page-operations label{display:grid;gap:6px;font-size:13px;color:#355046;font-weight:550;min-width:0;margin:0}
+#page-operations :is(select,input,button){border-radius:7px;border:1px solid #cad8d1;background:white;color:var(--o-text);font:400 14px/1.4 var(--font);padding:8px 11px;min-height:39px;box-shadow:none;max-width:100%}
+#page-operations :is(select,input){min-width:0;width:100%;text-overflow:ellipsis}
+#page-operations button{cursor:pointer;font-weight:600;white-space:nowrap}
+#page-operations :is(button,select,input):focus-visible,.ops-jump:focus-visible{outline:3px solid #68bda2;outline-offset:2px}
+#page-operations button:hover:not(:disabled){background:#edf7f1;border-color:#82b5a0}
+#page-operations .ops-primary{background:var(--o-green);border-color:var(--o-green);color:white;padding-inline:18px}
+#page-operations .ops-primary:hover:not(:disabled){background:#08513f}
+#page-operations #ops-notice{margin-top:14px;border-radius:7px;padding:9px 12px;overflow-wrap:anywhere}
+#page-operations #ops-notice[data-tone=""]{background:#f5f7f5}
+#page-operations button:disabled,#page-operations [inert]{opacity:.55;cursor:default}
+#page-operations .ops-meta{margin:18px 0 0;border-top:1px solid var(--o-line);padding:15px 0 4px}
+#page-operations .ops-meta strong{font-size:16px;overflow-wrap:anywhere}
+#page-operations .ops-summary{display:grid;grid-template-columns:1fr 1fr 1.6fr .7fr;padding:13px 0;background:var(--o-mist);border-radius:9px;margin-top:13px}
+#page-operations .ops-summary>div{padding:0 18px;border-left:1px solid var(--o-line)}
+#page-operations .ops-summary>div:first-child{border:0}
+#page-operations .ops-summary b{font-size:17px;line-height:1.6;font-variant-numeric:tabular-nums}
+#page-operations .ops-actions{display:flex;gap:7px;overflow:auto;padding:12px 3px 16px;margin:0 -3px}
+#page-operations .ops-actions button{padding:7px 14px;background:white;font-weight:500;min-height:35px}
+#page-operations .ops-actions button[aria-pressed=true]{background:#e3f2ed;border-color:#178165;color:#075c47;font-weight:650}
+#page-operations .ops-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:35px;padding-top:16px;border-top:1px solid var(--o-line);align-items:start}
+#ops-form{min-width:0;padding:3px 0}
+#ops-form label{margin-top:12px}
+#ops-check{padding:18px 21px;background:#f8faf9;border:1px solid var(--o-line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+#ops-check .ops-diff{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;background:white;border:1px solid var(--o-line);padding:14px;border-radius:8px;margin:12px 0}
+#ops-check .ops-diff strong{display:block;font-size:18px;line-height:1.5;font-weight:640;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#ops-check .ops-diff b{font-size:19px;color:#749284}
+#ops-check .ops-diff div:last-child strong{color:var(--o-green)}
+#ops-check #ops-error{color:#905010;min-height:24px}
+#page-operations #ops-check p{margin-top:5px}
+#ops-check .ops-primary{margin:8px 0;width:100%}
+#page-operations .ops-empty{padding:18px 0}
+#page-operations .ops-scroll{overflow:auto;margin-top:14px}
+#page-operations table{border-collapse:collapse;font-size:13px;table-layout:auto;min-width:840px;width:100%;margin:0}
+#page-operations :is(th,td){border:0;border-bottom:1px solid #e6ede9;text-align:left;vertical-align:top;white-space:normal;padding:10px 12px;overflow-wrap:anywhere;position:static}
+#page-operations th{background:var(--o-mist);color:var(--o-sub);font-size:13px}
+#page-operations td:first-child{white-space:nowrap}
+#page-operations td:nth-child(2),#page-operations td:nth-child(3){max-width:280px}
+#page-operations td:last-child{width:183px;font-size:12px}
+#page-operations .ops-scroll small{font-size:12px;margin-top:3px}
+#page-advisor .ops-jump,#review-placements .ops-jump,#opt-modal .ops-jump{background:#edf6f2;border:1px solid #cee4db;color:#096649;font:550 13px/1.45 var(--font);padding:4px 8px;border-radius:6px;margin:3px 0 3px 6px;cursor:pointer;display:inline-block}
+#page-advisor .ops-jump:hover,#review-placements .ops-jump:hover,#opt-modal .ops-jump:hover{background:#daeee6}
+@media(max-width:880px){#page-operations .ops-picker,#page-operations .ops-grid{grid-template-columns:1fr;gap:14px}#page-operations .ops-meta .ops-summary{grid-template-columns:1fr 1fr;gap:12px 0}#page-operations .ops-summary>div{border-left:0;padding-inline:12px}#page-operations .ops-box{padding:15px}#page-operations .ops-actions{flex-wrap:wrap}#page-operations .ops-actions button{font-size:13px;padding:6px 9px}#page-operations .ops-summary b{font-size:15px}#ops-check{padding:13px}}
+@media print{#page-operations .ops-primary,.ops-jump{display:none!important}}
+</style>
 </head>
 <body>
 <nav class="site-nav" aria-label="页面导航"><div class="shell nav-inner"><a class="logo" href="#top" data-section-anchor><span class="brandmark">MC</span><span>经营分析</span></a><span class="app-name">SP 广告看板</span><div class="nav-right"><span class="preview" hidden></span><button class="outline" id="print" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M7 8V3h10v5M6 17H3V9h18v8h-3M7 14h10v7H7z"/><path d="M16 11h2"/></svg>打印</button></div></div></nav>
@@ -591,6 +650,7 @@ body.aba-active :is(.calendar,.review-filters label[for="filter-time"],#hd-start
     <button type="button" data-page="periodcompare" aria-controls="page-periodcompare" aria-pressed="false">周期对比</button>
     <button type="button" data-page="diagnosis" aria-controls="page-diagnosis" aria-pressed="false">查问题</button>
     <button type="button" data-page="advisor" aria-controls="page-advisor" aria-pressed="false">广告优化</button>
+    <button type="button" data-page="operations" aria-controls="page-operations" aria-pressed="false">广告操作</button>
     <button type="button" data-page="attributes" aria-controls="page-attributes" aria-pressed="false">属性分析</button>
     <button type="button" data-page="aba" aria-controls="page-aba" aria-pressed="false">ABA 数据</button>
     <button type="button" data-page="drafts" aria-controls="page-drafts" aria-pressed="false">调整草稿</button>
@@ -681,6 +741,7 @@ body.aba-active :is(.calendar,.review-filters label[for="filter-time"],#hd-start
   </div>
 </section>
 <section id="page-diagnosis" aria-label="查问题" hidden><div id="review-diagnosis"></div></section>
+<section id="page-operations" aria-label="广告操作" hidden></section>
 <section id="page-advisor" aria-label="广告优化" hidden><div id="opt-body"></div><dialog id="opt-modal" aria-labelledby="opt-title"></dialog></section>
 <section id="page-attributes" aria-label="属性分析" hidden>
   <div id="attribute-level-nav" class="attr-navigation hier-tools" hidden><label for="attribute-child" id="attribute-child-label">进入下级</label><select id="attribute-child"></select></div>
@@ -729,6 +790,7 @@ body.aba-active :is(.calendar,.review-filters label[for="filter-time"],#hd-start
   <p><b>投放词与搜索词</b>　投放关键词是运营设置的目标。买家搜索词来自搜索词日报，包括买家查询或匹配到的商品 ASIN。两份日报各自汇总，指标可随归因时间变化。</p>
   <p><b>词根属性</b>　买家搜索词按空白拆分并统一小写。一个词根对应一个属性，同一搜索词里重复出现的词根只计一次。不同词根可能覆盖同一搜索词，整体指标按搜索词记录去重。</p>
   <p><b>广告归类</b>　同一活动 ID 在当前范围内合并后，再按点击率和转化率分档。达到分档下限就计入该档，使用未四舍五入的比率。没有曝光或点击时，对应比率单列。</p>
+  <p><b>广告操作</b>　需单独授权，每次确认一项。先读取当前配置，确认后由服务器复查、提交并回读。待核对时暂停同一活动的后续提交。 日期只筛选报表，修改影响所选对象的当前设置。广告组与活动可能包含多个产品。</p>
   <p><b>调整草稿</b>　按选定日期和对象保存指标快照。导出的清单用于内部复盘。</p>
   <p id="method-period"></p>
 </div></section>
@@ -3496,7 +3558,7 @@ const mcPeriodPane = (() => {
   return {show, hide};
 })();
 
-const reviewPages=['effects','analysis','bands','pair','periodcompare','diagnosis','advisor','attributes','aba','drafts','method','daily'];
+const reviewPages=['effects','analysis','bands','pair','periodcompare','diagnosis','advisor','operations','attributes','aba','drafts','method','daily'];
 let reviewPage='effects';
 
 const mcAbaPanel = (() => {
@@ -3744,7 +3806,7 @@ function syncReviewWorkspace(view){
     draftStart.hidden=reviewPage==='pair';
     draftStart.textContent='就地调整投放';
   }else if(!draftStart.hidden)draftStart.textContent=draftLabels[view.kind];
-  if(reviewPage==='periodcompare'||reviewPage==='advisor')draftStart.hidden=true;
+  if(['periodcompare','advisor','operations'].includes(reviewPage))draftStart.hidden=true;
   const switcher=document.getElementById('review-dataset');
   if(switcher)switcher.textContent=view.demo?'返回真实数据':'演示完整层级';
   if(reviewPage==='attributes'){
@@ -6145,7 +6207,7 @@ function restoreBusinessData() {
   }
   applyOperatingResponse(feed.week, runtime.business || {status:'loading'});
   window.MCAdsBusiness = Object.freeze({update(week, response) {
-    if (applyOperatingResponse(week, response) && currentReviewPage()!=='advisor') render();
+    if (applyOperatingResponse(week, response) && !['advisor','operations'].includes(currentReviewPage())) render();
   }});
 }
 
@@ -7573,7 +7635,7 @@ const mcInlineAds = (()=>{
       ? '<div class="mc-inventory-status">当前已开启 · 所选日期无广告位记录</div>' : '';
     const link=context.view.kind==='portfolio'?hierarchyLink(c.campaign.id,c.campaign.label,'hier-name'):h(c.campaign.label);
     return '<tr class="mci-campaign"><th scope="row">'+mark('data-mci-campaign',c.id,'选择'+c.campaign.label+'下的全部可调行')+
-      ' <button data-expand="'+h(c.id)+'" type="button" aria-expanded="'+hasOpen+'" aria-label="'+h((hasOpen?'收起':'展开')+c.campaign.label)+'">'+(hasOpen?'▾':'▸')+'</button> '+link+status+'</th>'+
+      ' <button data-expand="'+h(c.id)+'" type="button" aria-expanded="'+hasOpen+'" aria-label="'+h((hasOpen?'收起':'展开')+c.campaign.label)+'">'+(hasOpen?'▾':'▸')+'</button> '+link+status+'<button type="button" class="ops-jump" data-open-ops="'+h(c.id)+'">调整</button></th>'+
       '<td>'+mcInventoryUI.typeLabel(c.id)+'</td><td>'+h(c.strategy||'—')+'</td><td class="mc-budget-cell">'+budgetHTML(c.id)+'</td>'+placementAmountCells(s)+(s?'<td>'+placementAcos(s)+'</td><td>'+pct(s.clicks,s.impressions)+'</td><td>'+pct(s.adOrders,s.clicks)+'</td><td>'+roas(s)+'</td>':'<td>—</td>'.repeat(4))+'</tr>'+
       (hasOpen?'<tr class="mci-children" data-bid-campaign="'+h(c.id)+'" data-bid-kind="'+mode+'"><td colspan="11">'+bidHeader(c.id)+detail(c)+'</td></tr>':'');
   }
@@ -7605,7 +7667,7 @@ const mcInlineAds = (()=>{
     const openDisclosures=new Set([...host.querySelectorAll('details[data-inline-disclosure][open]')].map(d=>d.dataset.inlineDisclosure));
     const scrollLeft=host.querySelector('.mci-wrap')?.scrollLeft??0;
     host.innerHTML=diagnosisSection(title,coverage+' · '+dateRange(context.period),modesHtml+
-      '<p class="table-note">'+note+suffix+' 展开后读取竞价和加价。每日预算按整场活动显示，历史日期也显示当前设置。调整草稿仅保存在本机。</p><p class="table-note">'+mcBudget.stamp()+'</p>'+batchControls()+
+      '<p class="table-note">'+note+suffix+' 展开后读取竞价和加价。每日预算为整场活动的当前设置。此处批量核对只保存本地草稿，点活动名称旁的「调整」进入广告操作。</p><p class="table-note">'+mcBudget.stamp()+'</p>'+batchControls()+
       '<p id="inline-message" role="status" '+(notice?'':'hidden')+'>'+h(notice)+'</p>'+preview()+(rows?table:noRows));
     for(const detail of host.querySelectorAll('details[data-inline-disclosure]')){
       if(openDisclosures.has(detail.dataset.inlineDisclosure))detail.open=true;
@@ -8243,6 +8305,385 @@ const mcOptBid = (() => {
   return Object.freeze({read, suggest});
 })();
 
+
+const mcOps = (()=>{
+  'use strict';
+  const root=document.getElementById('page-operations'), h=hierarchyText, el=k=>document.getElementById('ops-'+k);
+  const demo=document.documentElement.hasAttribute('data-opt-offline');
+  const api=window.MCAdsOps;
+  const money=v=>Number.isSafeInteger(v)?'$'+(v/100).toFixed(2):'未返回';
+  const pct=v=>Number.isInteger(v)?v+'%':'未返回';
+  const states={ENABLED:'已启用',PAUSED:'已暂停'};
+  const levels={campaign:'广告活动',group:'广告组',keyword:'关键词',target:'商品定投 / 自动投放'};
+  const bids={group:'广告组默认竞价',keyword:'关键词竞价',target:'商品定投 / 自动投放竞价'};
+  const modes={LEGACY_FOR_SALES:'动态竞价 · 只降低',AUTO_FOR_SALES:'动态竞价 · 提高和降低',MANUAL:'固定竞价'};
+  const matches={EXACT:'精准',PHRASE:'词组',BROAD:'广泛',NEGATIVE_EXACT:'否定精准',NEGATIVE_PHRASE:'否定词组'};
+  const slots={top:'搜索结果顶部',rest:'搜索结果其余位置',product:'商品页面'};
+  const actions={state:'启用 / 暂停',add_keyword:'添加关键词',negative:'添加否词',bid:'调整竞价 · Bid',placement:'广告位加价',budget:'每日预算',strategy:'竞价方式'};
+  const labels={...actions,...slots,group_bid:bids.group,keyword_bid:bids.keyword,target_bid:bids.target};
+  const jobs={queued:'排队中',checking:'核对中',sending:'已发送或核验中',succeeded:'已核实',failed:'未执行或被拒绝',review:'待人工核对'};
+  const reasons={RECONCILED:'管理员已核对',RECEIPT_MISSING:'缺少最终回执',REVOKED:'操作权限已撤销',EXPIRED:'任务已过期',AMAZON_REJECTED:'亚马逊拒绝了此项调整，请核对设置',PRODUCT_TARGET_GROUP:'商品定投组不能直接加词',UNSUPPORTED_BIDDING:'竞价方式不支持',NO_RECEIPT:'未取得亚马逊提交结果',SNAPSHOT_CHANGED:'亚马逊设置已变化，请重新读取',SNAPSHOT_EXPIRED:'原设置已过期，请重新读取',SNAPSHOT_TOO_LARGE:'活动数据量过大，请到广告后台处理',TIMEOUT:'请求超时',OFFLINE:'服务离线',NO_EDIT_ACCESS:'当前授权没有广告编辑权限',NETWORK_OR_IO:'连接异常',NOT_VERIFIED:'回读未确认，请查看亚马逊后台',VERIFIED:'回读一致',GRANT_EXPIRED:'确认已过期',DUPLICATE_KEYWORD:'同匹配方式的词已存在'};
+  let scope='',items=[],chosen='',next='',epoch=0,visible=false,access=null,reading=false,loading=false,
+    inspected=null,until=0,timer=null,category='state',currentNotice='',tone='',term='',preferredGroup='',historyBusy=false;
+  const idOK=v=>typeof v==='string'&&/^[1-9]\d{0,29}$/.test(v);
+  const uuid=()=>crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,t=>((crypto.getRandomValues(new Uint8Array(1))[0]&(t==='x'?15:3))|(t==='x'?0:8)).toString(16));
+  const nowPT=t=>Number.isFinite(Date.parse(t))?new Intl.DateTimeFormat('zh-CN',{timeZone:'America/Los_Angeles',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(t)):'—';
+  const opt=(v,name)=>`<option value="${h(v)}">${h(name)}</option>`;
+  const options=obj=>Object.entries(obj).map(([k,t])=>opt(k,t)).join('');
+  const control=(id,label,body)=>`<label><span>${h(label)}</span><select id="ops-${id}">${body}</select></label>`;
+  const snap=()=>inspected?.snapshot;
+  const ready=()=>access?.allowed&&access?.online&&chosen&&items.some(t=>t.id===chosen);
+  const val=k=>el(k)?.value||'';
+  const amount=(label,placeholder)=>`<label><span>${label}</span><input id="ops-amount" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="${h(placeholder)}"></label>`;
+  function notice(text='',type=''){
+    currentNotice=text;tone=type;
+    if(el('notice')){el('notice').textContent=text;el('notice').dataset.tone=type;el('notice').hidden=!text;}
+  }
+  function changeLabel(a){
+    if(!a)return '读取活动设置';
+    const k=a.kind;
+    if(k.endsWith('_state'))return levels[k.split('_')[0]]+' · '+(states[a.value]||'—');
+    if(k==='negative'||k==='add_keyword')return (k==='negative'?(a.group?'组级 ':'活动级 '):'新增 ')+(matches[a.match]||'')+' · '+a.text+(k==='add_keyword'?' '+money(a.value):'');
+    return (labels[k]||k)+' · '+(k==='strategy'?modes[a.value]:Object.hasOwn(slots,k)?pct(a.value):money(a.value));
+  }
+  function history(){
+    if(!el('history'))return;
+    const rows=(access?.jobs||[]).filter(j=>j.kind==='change'||j.state==='failed');
+    el('history').innerHTML=rows.length?`<div class="ops-scroll"><table><thead><tr><th>美西时间</th><th>广告活动</th><th>调整内容</th><th>处理结果</th><th>记录编号</th></tr></thead><tbody>${rows.map(j=>{
+      const a=j.action, names=[a?.group&&'组 '+a.group,a?.entity&&'对象 '+a.entity].filter(Boolean).join(' · ');
+      return `<tr><td>${nowPT(j.at)}</td><td>${h(items.find(x=>x.id===j.campaign)?.name||ACTUAL_PACK.campaigns?.[j.campaign]?.[1]||'活动')}<small>${h(j.campaign)}</small></td><td>${h(changeLabel(a))}<small>${h(names)}</small></td><td><span class="ops-pill" data-tone="${j.state==='succeeded'?'ok':'warn'}">${h(j.reason==='RECONCILED'?'已人工核对':jobs[j.state]||'待核对')}</span><small>${h(reasons[j.reason]||j.reason||'')}</small></td><td><code>${h(j.id)}</code></td></tr>`;
+    }).join('')}</tbody></table></div>`:'<p class="ops-empty">最近没有调整或读取失败记录。</p>';
+  }
+  function pickList(){
+    const q=term.trim().toLowerCase();
+    const list=items.filter(x=>!q||x.name.toLowerCase().includes(q)||x.id.includes(q));
+    if(!list.some(x=>x.id===chosen))chosen='';
+    if(!chosen&&list.length===1)chosen=list[0].id;
+    el('campaign').innerHTML=opt('',list.length?'选择活动（'+list.length+'）':'没有匹配的活动')+list.map(x=>opt(x.id,`${x.name} · ${x.id}`)).join('');
+    el('campaign').value=chosen;
+    el('read').disabled=!ready()||reading||loading;
+  }
+  function clearSettings(){
+    clearTimeout(timer);inspected=null;until=0;
+    if(el('work'))el('work').innerHTML='';
+    if(el('read'))el('read').textContent='读取当前设置';
+  }
+  function controls(){
+    const locked=reading||loading;
+    for(const k of ['search','campaign','refresh'])if(el(k))el(k).disabled=locked;
+    if(el('read'))el('read').disabled=locked||!ready();
+    if(el('work'))el('work').inert=locked;
+  }
+  function header(){
+    const info=el('status');
+    if(!info)return;
+    info.dataset.tone=demo?'warn':access?.allowed&&access.online?'ok':'muted';
+    info.textContent=demo?'离线模拟 · 不连接亚马逊':!access?'正在核对权限':!access.allowed?'只读 · 未开放调整':access.online?'MC 美国站 · 已获操作权限':'处理服务未就绪';
+  }
+  async function status(token,autostart=false){
+    if(historyBusy||reading||token!==epoch)return;
+    historyBusy=true;
+    try{
+      const res=await api.status();
+      if(token!==epoch)return;
+      access=res;header();history();
+      if(!res.allowed||!res.online){
+        clearSettings();notice(!res.allowed?'此账号暂未开通广告操作。请联系管理员核对权限，原看板仍可使用。':'请检查广告操作服务。安装后约 1 分钟可点击「刷新状态」重试。','warn');
+      }else if(!items.length)notice('此范围没有可用活动。请切换报表周或调整上方筛选。','warn');
+      else if(!inspected&&!currentNotice)notice('选择活动并读取当前设置。读取时不会修改广告。');
+      controls();
+      if(autostart&&ready()&&!inspected)void inspect();
+    }catch(e){
+      if(token!==epoch)return;
+      access=null;clearSettings();el('status').textContent='暂未连接';notice(api?e.message||'状态读取失败。':'请先更新看板的全部网页文件。','warn');controls();
+    }finally{if(token===epoch)historyBusy=false;}
+  }
+  function hide(){
+    visible=false;epoch++;scope='';historyBusy=false;reading=false;loading=false;access=null;clearSettings();
+  }
+  function show(view){
+    if(view.demo){hide();root.innerHTML='<div class="ops-box ops-empty">完整层级样例不能调整广告，请返回真实数据。</div>';return;}
+    const sig=JSON.stringify([view.id,mcFilterCriteria,selectedDays(days).map(d=>d.day)]);
+    if(visible&&scope===sig&&!next)return;
+    hide();visible=true;scope=sig;
+    const id=next;next='';chosen='';term='';currentNotice='';tone='';
+    const names=new Map(mcAdsInventory.list().map(c=>[c.id,c.label]));
+    items=mcCampaignsUnder(view).filter(id=>idOK(id)&&mcCampaignAllowed(id)).map(id=>({id,name:names.get(id)||ACTUAL_PACK.campaigns?.[id]?.[1]||id})).sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
+    const path=scopeAncestors(view);
+    preferredGroup=String(path.adgroup?.adGroupId||'');
+    const seed=id||String(path.campaign?.campaignId||'')||(demo?'40000':'');
+    if(items.some(t=>t.id===seed))chosen=seed;
+    root.innerHTML=`<div class="ops-title"><div><h2>广告操作</h2><p>商品推广 SP　·　按当前活动设置调整，历史报表只用于查找活动</p></div><span class="ops-pill" id="ops-status" role="status">核对中</span></div>
+    <div class="ops-box">
+      <div class="ops-picker"><label><span>查找活动</span><input id="ops-search" type="search" placeholder="输入名称或活动 ID" autocomplete="off"></label>
+      ${control('campaign','广告活动','')}<button class="ops-primary" id="ops-read" data-run="read" disabled>读取当前设置</button></div>
+      <p id="ops-notice" role="status" hidden></p><div id="ops-work"></div>
+    </div><div class="ops-box ops-history"><div class="ops-line"><h3>我的操作记录</h3><button id="ops-refresh" data-run="refresh">刷新状态</button></div><div id="ops-history"></div></div>`;
+    pickList();header();void status(epoch,!!chosen);
+  }
+  function jump(cid){
+    if(!idOK(cid))return;
+    next=cid;setReviewPage('operations');root.scrollIntoView?.({block:'start'});
+  }
+  // Single scoped action. Changing a scope always clears dependent choices.
+  function settings(){
+    const s=snap();
+    if(!s)return;
+    const summary=[['活动状态',states[s.state]],['每日预算',money(s.budgetC)],['竞价方式',modes[s.strategy]||'特殊策略 / 未返回'],['广告组',s.groups.length+' 个']];
+    el('read').textContent='重新读取';
+    el('work').innerHTML=`<div class="ops-meta"><div class="ops-line"><strong>${h(s.name)}</strong><small>活动 ${h(s.campaign)}　·　${nowPT(inspected.at)} 美西</small></div>
+      <div class="ops-summary">${summary.map(([k,v])=>`<div><small>${k}</small><b>${h(v)}</b></div>`).join('')}</div></div>
+      <div class="ops-actions" role="group" aria-label="选择调整类型">${Object.entries(actions).map(([k,v])=>`<button data-category="${k}" aria-pressed="${category===k}">${v}</button>`).join('')}</div>
+      <div class="ops-grid"><div id="ops-form"></div><aside id="ops-check"></aside></div>`;
+    fields();
+  }
+  function fields(){
+    const s=snap();
+    if(!s)return;
+    let out='';
+    if(category==='state'||category==='bid')out+=control('level','操作层级',options(category==='state'?levels:bids));
+    if(category==='negative')out+=control('level','否定范围',options({group:'仅所选广告组',campaign:'整个广告活动'}));
+    if(category==='placement')out+=control('slot','广告位',options(slots));
+    el('form').innerHTML=`<h3>${actions[category]}</h3>${out}<div id="ops-scope"></div><div id="ops-values"></div>`;
+    branches();
+  }
+  function branches(){
+    const s=snap();
+    const level=val('level');
+    const grouped=level&&level!=='campaign'||category==='add_keyword';
+    el('scope').innerHTML=grouped?control('group','广告组',opt('','请选择广告组')+s.groups.map(g=>opt(g.id,`${g.name} · ${states[g.state]} · ${g.id}`)).join('')):'';
+    if(grouped&&(s.groups.length===1||s.groups.some(g=>g.id===preferredGroup)))el('group').value=s.groups.length===1?s.groups[0].id:preferredGroup;
+    entities();
+  }
+  function records(){
+    const s=snap();
+    return (val('level')==='keyword'?s.keywords:s.targets).filter(x=>x.group===val('group'));
+  }
+  function entities(){
+    const level=val('level');
+    el('entities')?.remove();
+    if(level==='keyword'||level==='target'){
+      const list=records();
+      el('scope').insertAdjacentHTML('beforeend',`<div id="ops-entities">${control('entity',levels[level],opt('',list.length?'请选择投放对象':'暂无可选对象')+list.map(t=>opt(t.id,[t.text,matches[t.match],states[t.state],money(t.bidC),t.id].filter(Boolean).join(' · '))).join(''))}</div>`);
+      if(list.length===1)el('entity').value=list[0].id;
+    }
+    inputs();
+  }
+  function inputs(){
+    let fields='';
+    if(category==='state')fields=control('state','调整为',opt('','请选择状态')+options({ENABLED:'启用',PAUSED:'暂停'}));
+    if(category==='strategy')fields=control('strategy','目标竞价方式',opt('','请选择竞价方式')+options(modes));
+    if(category==='add_keyword'||category==='negative'){
+      const neg=category==='negative';
+      fields=`<label><span>${neg?'否定关键词':'关键词'}</span><input type="text" id="ops-word" maxlength="80" placeholder="每次输入一个词或短语" autocomplete="off"></label>${control('match','匹配方式',options(Object.fromEntries(Object.entries(matches).filter(([k])=>k.startsWith('NEGATIVE_')===neg))))}`;
+    }
+    if(['bid','add_keyword','budget','placement'].includes(category)){
+      const place=category==='placement',budget=category==='budget';
+      fields+=amount(place?'加价比例（%）':budget?'新每日预算（USD）':'新出价（USD）',place?'0 至 900 的整数':budget?'例如 35.00':'例如 0.80');
+    }
+    el('values').innerHTML=fields;
+    preview();
+  }
+  function build(){
+    const s=snap(), level=val('level'),group=val('group'),entity=val('entity'),word=val('word').trim();
+    const g=s.groups.find(x=>x.id===group),t=entity?records().find(x=>x.id===entity):null;
+    const kind=category==='state'?level+'_state':category==='bid'?level+'_bid':category==='placement'?val('slot'):category;
+    const a={kind,group,entity,value:null,match:'',text:''};
+    const out={a,item:s.name,old:'—',after:'—',tip:'针对整场广告活动，影响活动中的所有产品。',error:''};
+    const fail=msg=>{out.error=msg;return out;};
+    if(el('group')&&!g)return fail('请选择广告组。');
+    if(g){out.item=g.name;out.tip='只调整选定的广告组。组内可能同时投放多个产品。';}
+    if(el('entity')&&!t)return fail('请选择具体的投放对象。');
+    if(t){out.item=t.text+(matches[t.match]?' · '+matches[t.match]:'');out.tip='只修改所选投放对象。';}
+    if(category==='state'){
+      const state=(t||g||s).state;
+      out.old=states[state];a.value=val('state');out.after=states[a.value]||'待选择';
+      if(!Object.hasOwn(states,state))return fail('当前状态不支持此操作。');
+      if(!Object.hasOwn(states,a.value))return fail('请选择启用或暂停。');
+      if(state===a.value)return fail('状态未变化。');
+      if(a.value==='ENABLED'&&(g&&s.state==='PAUSED'||t&&g?.state==='PAUSED'))out.tip+=' 上级处于暂停状态，仍不会投放。';
+      if(a.value==='PAUSED')out.tip+=' 暂停后可再启用。';
+    }else if(category==='strategy'){
+      out.old=modes[s.strategy]||'特殊策略 / 未返回';
+      a.value=val('strategy');out.after=modes[a.value]||'待选择';
+      if(!Object.hasOwn(modes,s.strategy))return fail('此活动使用了特殊策略或缺少设置，请到广告后台处理。');
+      if(!Object.hasOwn(modes,a.value)||s.strategy===a.value)return fail('请选择不同的竞价方式。');
+      out.tip+=' 保留其他广告位加价设置。';
+    }else{
+      if(category==='negative'||category==='add_keyword'){
+        if(!Array.isArray(s.negatives))return fail('否词清单读取不完整，请重新读取。');
+        const negative=category==='negative';
+        if(!negative&&s.targeting!=='MANUAL')return fail('仅支持给手动投放活动添加关键词。');
+        if(!negative&&s.targets.some(x=>x.group===group))return fail('该广告组已使用商品定投，请选择关键词广告组。');
+        a.match=val('match');a.text=word;out.old='未添加';out.after=matches[a.match]||'—';
+        if(!Object.hasOwn(matches,a.match)||a.match.startsWith('NEGATIVE_')!==negative)return fail('请检查匹配方式。');
+        if(!word||word.length>80||/[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]/u.test(word)||word.split(/\s+/).length>(a.match==='NEGATIVE_PHRASE'?4:10))return fail('请输入有效关键词，最多 80 个字符。否定词组限 4 个单词，其他限 10 个。');
+        const norm=x=>x.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' '),same=x=>norm(x.text)===norm(word);
+        const key=s.keywords.filter(x=>x.group===group&&same(x));
+        const neg=s.negatives.filter(x=>(!x.group||x.group===group)&&same(x));
+        if((negative?neg:key).some(x=>x.group===group&&x.match===a.match))return fail('此范围已有同词、同匹配方式，请勿重复添加。');
+        if(!negative&&neg.length)out.tip+=' 活动或广告组存在同名否词，请核对否定范围。';
+        out.item=word;
+        if(negative)out.tip+=' 该词将限制匹配的流量，请核对否定范围。';
+        else out.tip+=' 新词按启用状态添加。';
+        if(negative&&s.keywords.some(x=>(!group||x.group===group)&&same(x)))out.tip+=' 已存在同名投放关键词。';
+      }
+      if(category!=='negative'){
+        const raw=val('amount').trim(),place=category==='placement',budget=category==='budget';
+        if(place)out.item=slots[kind];
+        const old=place?s.placements[kind]:budget?s.budgetC:(t||g)?.bidC;
+        if(category!=='add_keyword'){
+          out.old=place?pct(old):money(old);
+          if(!Number.isInteger(old))return fail('未取得可单独调整的原值，请到广告后台核对。');
+        }
+        if(place){
+          if(!/^\d{1,3}$/.test(raw)||Number(raw)>900)return fail('请输入 0 至 900 的整数。');
+          a.value=Number(raw);out.after=pct(a.value);
+        }else{
+          if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(raw))return fail('请填写美元金额，最多两位小数。');
+          a.value=Math.round(Number(raw)*100);
+          if(a.value<(budget?100:2)||a.value>(budget?100000000:100000))return fail(budget?'请填写 $1 至 $1,000,000 的日预算。':'请填写 $0.02 至 $1,000 的竞价。');
+          out.after=(category==='add_keyword'?matches[a.match]+' · ':'')+money(a.value);
+        }
+        if(category!=='add_keyword'&&old===a.value)return fail('调整前后的数值相同。');
+        if(category!=='add_keyword'&&old>0&&a.value>=old*2)out.tip+=' 本次调整达到原值的两倍或以上。';
+        if(kind==='group_bid')out.tip+=' 单独设置了竞价的投放对象仍使用自己的出价。';
+      }
+    }
+    return out;
+  }
+  function preview(){
+    if(!snap())return;
+    const info=build(),a=info.a,expired=Date.now()>=until;
+    const err=expired?'原设置已过期，请重新读取。':info.error;
+    el('check').innerHTML=`<h3>核对本次调整</h3><p class="ops-short">${h(labels[a.kind]||levels[val('level')]+'状态')} · ${h(info.item)}</p>
+      <div class="ops-diff"><div><small>当前</small><strong>${h(info.old)}</strong></div><b>→</b><div><small>调整后</small><strong>${h(info.after)}</strong></div></div>
+      <small>${h([a.group&&'组 ID '+a.group,a.entity&&'对象 ID '+a.entity].filter(Boolean).join('　'))}</small>
+      <p>${h(info.tip)}</p><p id="ops-error" role="status">${h(err)}</p>
+      <button type="button" class="ops-primary" data-run="submit" ${err||loading||reading||!ready()?'disabled':''}>${demo?'模拟确认':'下一步，核对并确认'}</button>
+      <small>${demo?'离线操作，刷新后重置。':'确认窗口会再次列出对象和改动。只有最终确认后才提交。'}</small>`;
+  }
+  
+  function validReceipt(r,id,cid,kind){
+    if(!r||r.id!==id||r.campaign!==cid||r.kind!==kind||!Object.hasOwn(jobs,r.state))throw Error('操作回执与请求不符。');
+  }
+  async function track(id,cid,kind,token){
+    const start=Date.now(), deadline=start+600000;
+    for(let run=0;Date.now()<deadline&&token===epoch;run++){
+      if(run)await new Promise(r=>setTimeout(r,demo?60:run<10?2200:5000));
+      if(token!==epoch)return;
+      const j=await api.poll(id);
+      if(token!==epoch)return;
+      validReceipt(j,id,cid,kind);
+      if(['succeeded','review','failed'].includes(j.state))return j;
+      const desc=kind==='change'?'调整请求':'读取请求';
+      notice(`${desc} · ${jobs[j.state]}，已等待 ${Math.round((Date.now()-start)/1000)} 秒。${kind==='change'?'请勿重复提交。':''}`);
+    }
+    if(token===epoch)throw Error('等待超时，请查看操作记录。');
+  }
+  function failure(j){
+    if(j.state==='review')return '提交结果待人工核对，已锁定该活动。请在亚马逊后台核对，勿重复提交。';
+    return (j.kind==='inspect'?'读取未完成。':'调整未完成。')+(reasons[j.reason]||j.reason||'请核对记录。');
+  }
+  async function inspect(){
+    if(!ready()||reading||loading||historyBusy&&!access)return;
+    const token=epoch,cid=chosen;
+    clearSettings();reading=true;controls();notice('正在读取所选活动的当前设置…');
+    try{
+      const id=uuid();
+      const req=await api.inspect(id,cid);
+      if(token!==epoch)return;
+      validReceipt(req,id,cid,'inspect');
+      const j=await track(id,cid,'inspect',token);
+      if(token!==epoch)return;
+      if(j.state!=='succeeded'||j.snapshot?.campaign!==cid)throw Error(failure(j));
+      inspected=j;
+      until=Math.min(Date.parse(j.at)+295000,Date.now()+290000);
+      if(!Number.isFinite(until)||until<=Date.now())throw Error('读取记录过期，请检查电脑时间后重新读取。');
+      timer=setTimeout(()=>{if(token===epoch&&snap()){preview();notice('原设置已过期，请重新读取。','warn');}},until-Date.now()+100);
+      notice(demo?'示例数据可自由试调。确认后的修改仅在本次页面内保留。':'已读取整场活动。核对活动编号后选择一项操作，原设置约 5 分钟有效。',demo?'':'ok');
+      settings();
+    }catch(e){if(token===epoch){clearSettings();notice(e.message||'读取失败。','warn');}}
+    finally{if(token===epoch){reading=false;controls();if(snap())preview();}}
+  }
+  async function submit(){
+    if(!ready()||!inspected||loading||reading||historyBusy||Date.now()>=until)return;
+    const proposal=build();
+    if(proposal.error)return preview();
+    const token=epoch,cid=chosen,id=uuid(),a=proposal.a;
+    loading=true;controls();notice('等待最终确认…');
+    try{
+      const sent=await api.submit(id,cid,inspected.id,a);
+      if(token!==epoch)return;
+      clearSettings();
+      validReceipt(sent,id,cid,'change');
+      notice(demo?'正在模拟处理…':'已进入处理队列，正在核对亚马逊当前设置…');
+      const result=await track(id,cid,'change',token);
+      if(token!==epoch)return;
+      if(result.state==='succeeded'){
+        const success=demo?'模拟修改成功':'亚马逊已回读核实';
+        notice(`${success} · ${changeLabel(a)}。${demo?'仅此操作页生效。':a.kind==='budget'?'看板预算列将在下一轮两小时同步后更新。':''} 继续操作请重新读取。`,'ok');
+      }else notice(failure(result)+' 记录 '+id,'warn');
+    }catch(e){
+      if(token!==epoch)return;
+      if(e.code==='cancelled'){notice('已取消，未提交本次修改。');return;}
+      clearSettings();notice((e.message||'未确认提交结果。')+' 请先核对操作记录，勿重复提交。请求编号 '+id,'warn');
+    }finally{
+      if(token===epoch){
+        loading=false;controls();
+        if(snap())preview();else void status(token);
+      }
+    }
+  }
+  root.addEventListener('input',e=>{
+    if(loading||reading)return;
+    if(e.target.id==='ops-search'){
+      term=e.target.value;clearSettings();pickList();
+      if(access?.allowed&&access.online)notice('请核对选中的广告活动并读取当前设置。');
+    }else if(snap())preview();
+  });
+  root.addEventListener('change',e=>{
+    if(loading||reading)return;
+    const id=e.target.id;
+    if(id==='ops-campaign'){
+      chosen=e.target.value;clearSettings();controls();
+      if(access?.allowed&&access.online)notice('请核对选中的广告活动并读取当前设置。');
+      return;
+    }
+    if(!snap())return;
+    if(id==='ops-level')branches();
+    else if(id==='ops-group')entities();
+    else if(id==='ops-entity'||id==='ops-slot')inputs();
+    else preview();
+  });
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(!b||b.disabled||loading||reading)return;
+    if(b.dataset.run==='read')return inspect();
+    if(b.dataset.run==='refresh'){
+      if(!currentNotice||!snap()&&tone!=='ok')notice('');
+      return status(epoch);
+    }
+    if(b.dataset.run==='submit')return submit();
+    if(b.dataset.category&&Object.hasOwn(actions,b.dataset.category)&&snap()){
+      category=b.dataset.category;
+      for(const ctl of root.querySelectorAll('[data-category]'))ctl.setAttribute('aria-pressed',String(ctl===b));
+      fields();
+    }
+  });
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest?.('button[data-open-ops]');
+    if(!btn||btn.disabled||currentView()?.demo)return;
+    const modal=btn.closest('dialog');
+    if(modal?.open)modal.close();
+    jump(btn.dataset.openOps);
+  });
+
+
+  return {show,hide,jump};
+})();
+
+
 const mcOptPanel=(()=>{
 'use strict';
 
@@ -8437,7 +8878,7 @@ const mcOptPanel=(()=>{
         <td>${mcBudget.html(x.cid)}</td><td>${cash(x.m.costC)}</td><td>${n(x.m.clicks)}</td><td>${n(x.m.adOrders)}</td><td>${cash(x.m.adSalesC)}</td>
         <td><strong>${pct(x.result.acos)}</strong>${x.p.unmapped?'':!ready()?'<small>待同步</small>':btn('goal',x.goal?pct(x.goal.target)+' · '+x.goal.stage:'设置目标',x.index,'op-link')}</td>
         <td>${badge(x.result.tag)} <span>${h(x.result.why)}</span><small>${h(x.lock||x.result.action)}</small></td>
-        <td>${btn('detail','详情 ›',x.index,'op-detail')}</td></tr>`).join('')}</tbody></table></div>${nav}`:
+        <td>${btn('detail','详情',x.index,'op-detail')}<button type="button" class="ops-jump" data-open-ops="${h(x.cid)}">调整</button></td></tr>`).join('')}</tbody></table></div>${nav}`:
       `<div class="op-box op-logs"><div class="op-filter"><strong>已在后台执行的操作</strong><span>选择前后各 3、7 或 14 天进行对比，跳过操作当天。</span></div>
         ${slice.map(l=>`<div class="op-record"><div><strong>${h(l.product)} · ${h(l.label)}</strong><small>${h(l.operator)}　${h(l.day)}　${h(l.action)}　活动 ${h(l.cid)}</small><p>${h(l.note)}</p></div><div class="op-tools">${[3,7,14].map(d=>btn('compare',d+' 天',l.id,'',`data-days="${d}"`)).join('')}${btn('remove','删除',l.id,'op-link')}</div></div>`).join('')}${nav}</div>`;
   }
@@ -8578,7 +9019,7 @@ const mcOptPanel=(()=>{
       <div class="op-budget-row"><b>每日预算</b>${mcInlineAds.budgetHTML(x.cid)}<span class="op-muted">整场活动 · 美元 / 天　${mcBudget.stamp()}</span></div>
       <div class="op-summary">${badge(x.result.tag)} <b>${h(x.result.why)}</b><p>${h(x.lock||x.result.action)}</p>
       <p>${g?`目标 ${pct(g.target)}　保本 ${pct(g.limit)}　${h(g.stage)}期　库存${{good:'充足',check:'待确认',low:'偏低'}[g.stock]}${g.protect?'　保护排名':''}`:ready()?'未设置活动目标':'活动目标待同步'}</p></div>
-      <div class="op-tools op-actions">${x.p.unmapped?'':ready()?btn('goal','编辑活动目标',x.index):''}${draftButton()}${x.p.unmapped?'':btn('log','记录已操作',x.index,'op-primary')}</div>
+      <div class="op-tools op-actions"><button type="button" class="ops-jump" data-open-ops="${h(x.cid)}">广告操作</button>${x.p.unmapped?'':ready()?btn('goal','编辑活动目标',x.index):''}${draftButton()}${x.p.unmapped?'':btn('log','记录已操作',x.index,'op-primary')}</div>
       ${statTable(['推广商品口径',...statHead],[['当前范围',...statCells(x.m)]])}
       <details class="op-groups"><summary>广告组明细（${groupRows.length}）</summary>${statTable(['广告组',...statHead],groupRows)}</details>
       <div class="op-head"><h4>投放与搜索词 <span class="op-muted">${targets.length} 项</span></h4><div class="op-tools">${controls}</div></div>
@@ -8973,6 +9414,7 @@ function render(){
   }
   const page=currentReviewPage();
   if(page!=='advisor')mcOptPanel.hide();
+  if(page!=='operations')mcOps.hide();
   if(page!=='aba')mcAbaPanel.hide();
   if(page==='periodcompare'){mcPeriodPane.show(view);return;}
   mcPeriodPane.hide();
@@ -8993,6 +9435,7 @@ function render(){
     renderAnalysisPlacements(view,dates);
     return;
   }
+  if(page==='operations'){mcOps.show(view);return;}
   if(page==='advisor'){mcOptPanel.show(view,dates);return;}
   if(page==='diagnosis'){renderDiagnosis(rows);return;}
   if(page==='attributes'){renderAttributes(view,dates);return;}
