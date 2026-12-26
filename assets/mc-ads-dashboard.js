@@ -8,6 +8,18 @@
   const project = 'https://peykqsnlistkhrqsiulx.supabase.co';
   const maxRaw = 64 * 1024 * 1024, maxPacked = 16 * 1024 * 1024;
   let request, selection, auth, template, weeks = [], abaFocus = null;
+  let validating;
+
+  // KBAuth may rotate the refresh token. Bid reads, budgets, goals and the
+  // action panel must never race that rotation for the same signed-in user.
+  // Keep the in-flight check until KBAuth settles, even if one frame times out.
+  function validateOnce(account) {
+    if (validating?.account === account) return validating.check;
+    const check = KBAuth.getValidSession().catch(() => null);
+    validating = {account,check};
+    check.then(() => { if (validating?.check === check) validating = null; });
+    return check;
+  }
 
   function clearWeek() {
     selection?.abort();
@@ -33,12 +45,23 @@
     loading.textContent = '正在验证登录状态…';
   }
 
-  async function rpc(name, args, signal) {
+  async function rpc(name, args, signal, revalidate) {
+    const token = auth.session.access_token;
     const res = await fetch(project + '/rest/v1/rpc/' + name, {
       method: 'POST', cache: 'no-store', redirect: 'error', signal,
       headers: {'Content-Type':'application/json', apikey:config.SUPABASE_PUBLISHABLE_KEY,
-        Authorization:'Bearer ' + auth.session.access_token}, body:JSON.stringify(args)
+        Authorization:'Bearer ' + token}, body:JSON.stringify(args)
     });
+    // A concurrent tab can refresh the active user's token while a cached
+    // snapshot is loading. Only strictly read-only calls may be repeated,
+    // once, after a 401 and a verified token change. Never requeue a job.
+    if (res.status === 401 && revalidate &&
+        ['mc_ads_budget_snapshot','mc_ads_goals_read','mc_adops_status','mc_adops_poll'].includes(name)) {
+      await revalidate();
+      if (!signal.aborted && auth?.session?.access_token && token !== auth.session.access_token) {
+        return rpc(name,args,signal);
+      }
+    }
     if (!res.ok && ['mc_adops_status','mc_adops_inspect','mc_adops_submit','mc_adops_poll'].includes(name)) {
       throw operationFailure(res.status,await res.json().catch(()=>null),name==='mc_adops_submit');
     }
@@ -111,7 +134,7 @@
 
   async function getTemplate(signal) {
     if (template) return template;
-    const res = await fetch('../assets/mc-ads-view.html?v=20261225-ops151', {signal,redirect:'error'});
+    const res = await fetch('../assets/mc-ads-view.html?v=20261225-inline152', {signal,redirect:'error'});
     if (!res.ok) throw new Error('看板页面文件未能加载，请检查网页包是否已完整发布。');
     template = await res.text();
     return template;
@@ -544,39 +567,40 @@
       const bidIds=new Set([...Object.keys(feed.actualPack?.campaigns||{}),
         ...(inventory.data?.campaigns||[]).map(c=>String(c.id)),
         ...(feed.searchGroups||[]).map(g=>String(g[0]))]);
-      let sessionCheck;
       function validOperationPage() {
         const saved=KBAuth.loadSession();
         return selection===run&&!run.signal.aborted&&auth?.user?.id===account&&
           !!saved?.access_token&&(!saved.user?.id||saved.user.id===account);
       }
-      async function callShared(name,args,signal,deadline=Infinity) {
-        function check() {
-          const saved = KBAuth.loadSession();
-          if (selection !== run || run.signal.aborted || signal.aborted || auth?.user?.id !== account ||
-              !saved?.access_token || (saved.user?.id && saved.user.id !== account)) {
-            throw new Error('登录状态或报表周已切换，请重新加载。');
-          }
-          return saved;
+      function checkPage(signal) {
+        const saved = KBAuth.loadSession();
+        if (selection !== run || run.signal.aborted || signal.aborted || auth?.user?.id !== account ||
+            (saved?.user?.id && saved.user.id !== account)) {
+          throw opProblem('登录状态或报表周已切换，请重新加载。');
         }
+        if (!saved?.access_token) throw opProblem('登录已过期，请重新登录。');
+        return saved;
+      }
+      async function verifySession(signal) {
+        checkPage(signal);
+        const session = await validateOnce(account);
+        const saved = checkPage(signal);
+        if (session?.user?.id !== account || !session.session?.access_token ||
+            saved.access_token !== session.session.access_token) {
+          throw opProblem('无法核实当前登录，请刷新看板或重新登录。');
+        }
+        auth = session;
+      }
+      async function callShared(name,args,signal,deadline=Infinity) {
+        const check = () => checkPage(signal);
         const cached = check();
         // Reads reuse the active account's already validated, unexpired
         // token. The RPC still checks membership on every poll.
         if (name === 'mc_ads_goal_set' || name === 'mc_adops_submit' || cached.user?.id !== account ||
             cached.access_token !== auth.session.access_token ||
             !(Number(cached.expires_at) > Date.now()/1000 + 90)) {
-          // Simultaneous budget and goal requests must not race to refresh the same session.
-          const pending = sessionCheck ||= KBAuth.getValidSession().catch(() => null);
-          // An offline /auth request may outlive the port. Allow a later retry
-          // without letting the late result replace a newer session check.
-          const release = () => { if (sessionCheck === pending) sessionCheck = null; };
-          signal.addEventListener('abort',release,{once:true});
-          const session = await pending;
-          signal.removeEventListener('abort',release);
-          release();
+          await verifySession(signal);
           check();
-          if (session?.user?.id !== account || !session.session?.access_token) throw new Error('请重新登录。');
-          auth = session;
         }
         if (name==='mc_adops_submit' &&
             (signal.aborted || Date.now()>=deadline || !validOperationPage() || document.hidden ||
@@ -585,11 +609,11 @@
         }
         let data;
         try {
-          data = await rpc(name,args,signal);
+          data = await rpc(name,args,signal,()=>verifySession(signal));
         } catch (error) {
           check();
+          if (error?.ops) throw error;
           if (name.startsWith('mc_adops_')) {
-            if (error?.ops) throw error;
             throw opProblem(name==='mc_adops_submit'?'未收到提交回执，请先核对操作记录，切勿重复提交。':'广告服务暂不可用，请刷新记录。');
           }
           if (error?.shared) throw error;
@@ -606,11 +630,10 @@
           if(!valid()||typeof campaign!=='string'||!/^[1-9]\d{0,29}$/.test(campaign)||!bidIds.has(campaign)||
             !['keyword','product','placement'].includes(kind)||!['refresh','open','poll'].includes(mode))
             throw new Error('当前活动无法读取，请刷新看板。');
-          const session=await KBAuth.getValidSession();
-          if(!valid()||session?.user?.id!==account||!session.session?.access_token)throw new Error('请重新登录。');
-          auth=session;
+          await verifySession(run.signal);
+          checkPage(run.signal);
           const data=await rpc('mc_sp_bid_read',{p_campaign:campaign,p_kind:kind,p_mode:mode},run.signal);
-          if(!valid())throw new Error('已切换账号或报表周。');
+          checkPage(run.signal);
           return data;
         },
         restore:abaFocus,
@@ -636,12 +659,11 @@
           } else if (action !== 'read') {
             throw new Error('ABA 操作无效。');
           }
-          const session = await KBAuth.getValidSession();
-          if (!session || session.user?.id !== account || selection !== run || run.signal.aborted) {
-            throw new Error('登录状态或看板已切换，请重新加载。');
-          }
-          auth = session;
-          return rpc(action === 'save' ? 'mc_aba_save' : 'mc_aba_read',args,run.signal);
+          await verifySession(run.signal);
+          checkPage(run.signal);
+          const data = await rpc(action === 'save' ? 'mc_aba_save' : 'mc_aba_read',args,run.signal);
+          checkPage(run.signal);
+          return data;
         }
       };
       MCAdsFrame.mount(frame,html,account,feed,business,options,selectWeek,readPeriodWeek,inventory,aba);

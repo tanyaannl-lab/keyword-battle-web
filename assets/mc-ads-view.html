@@ -563,40 +563,40 @@ body.aba-active :is(.calendar,.review-filters label[for="filter-time"],#hd-start
 
 </style>
 <style>
-#page-operations{--o-green:#0d7056;--o-text:#16382f;--o-sub:#566d63;--o-line:#dbe5df;--o-mist:#f3f8f5;color:var(--o-text);font:14px/1.55 var(--font);scroll-margin-top:16px;padding:16px 0 38px}
-#page-operations :is(p,h2,h3){margin:0}
-#page-operations h2{font-size:22px;font-weight:700;letter-spacing:.2px}
-#page-operations h3{font-size:16px;font-weight:650}
-#page-operations p,#page-operations small{color:var(--o-sub);font-size:13px;line-height:1.65}
-#page-operations small{display:block;overflow-wrap:anywhere}
-#page-operations .ops-title,#page-operations .ops-line{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
-#page-operations .ops-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--o-sub);border-radius:15px;padding:4px 10px;background:#ebefec}
-#page-operations .ops-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-#page-operations [data-tone=ok]{color:#096945;background:#e5f4ea}
-#page-operations [data-tone=warn]{background:#fff4e2;color:#864910}
-#page-operations .ops-box{background:white;border:1px solid var(--o-line);border-radius:14px;margin-top:15px;padding:20px 22px;overflow:hidden}
-#page-operations .ops-picker{display:grid;grid-template-columns:minmax(160px,1fr) minmax(280px,2.6fr) auto;align-items:end;gap:15px}
-#page-operations label{display:grid;gap:6px;font-size:13px;color:#355046;font-weight:550;min-width:0;margin:0}
-#page-operations :is(select,input,button){border-radius:7px;border:1px solid #cad8d1;background:white;color:var(--o-text);font:400 14px/1.4 var(--font);padding:8px 11px;min-height:39px;box-shadow:none;max-width:100%}
-#page-operations :is(select,input){min-width:0;width:100%;text-overflow:ellipsis}
-#page-operations button{cursor:pointer;font-weight:600;white-space:nowrap}
-#page-operations :is(button,select,input):focus-visible,.ops-jump:focus-visible{outline:3px solid #68bda2;outline-offset:2px}
-#page-operations button:hover:not(:disabled){background:#edf7f1;border-color:#82b5a0}
-#page-operations .ops-primary{background:var(--o-green);border-color:var(--o-green);color:white;padding-inline:18px}
-#page-operations .ops-primary:hover:not(:disabled){background:#08513f}
-#page-operations #ops-notice{margin-top:14px;border-radius:7px;padding:9px 12px;overflow-wrap:anywhere}
-#page-operations #ops-notice[data-tone=""]{background:#f5f7f5}
-#page-operations button:disabled,#page-operations [inert]{opacity:.55;cursor:default}
-#page-operations .ops-meta{margin:18px 0 0;border-top:1px solid var(--o-line);padding:15px 0 4px}
-#page-operations .ops-meta strong{font-size:16px;overflow-wrap:anywhere}
-#page-operations .ops-summary{display:grid;grid-template-columns:1fr 1fr 1.6fr .7fr;padding:13px 0;background:var(--o-mist);border-radius:9px;margin-top:13px}
-#page-operations .ops-summary>div{padding:0 18px;border-left:1px solid var(--o-line)}
-#page-operations .ops-summary>div:first-child{border:0}
-#page-operations .ops-summary b{font-size:17px;line-height:1.6;font-variant-numeric:tabular-nums}
-#page-operations .ops-actions{display:flex;gap:7px;overflow:auto;padding:12px 3px 16px;margin:0 -3px}
-#page-operations .ops-actions button{padding:7px 14px;background:white;font-weight:500;min-height:35px}
-#page-operations .ops-actions button[aria-pressed=true]{background:#e3f2ed;border-color:#178165;color:#075c47;font-weight:650}
-#page-operations .ops-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:35px;padding-top:16px;border-top:1px solid var(--o-line);align-items:start}
+:is(#page-operations,#ops-inline){--o-green:#0d7056;--o-text:#16382f;--o-sub:#566d63;--o-line:#dbe5df;--o-mist:#f3f8f5;color:var(--o-text);font:14px/1.55 var(--font);scroll-margin-top:16px;padding:16px 0 38px}
+:is(#page-operations,#ops-inline) :is(p,h2,h3){margin:0}
+:is(#page-operations,#ops-inline) h2{font-size:22px;font-weight:700;letter-spacing:.2px}
+:is(#page-operations,#ops-inline) h3{font-size:16px;font-weight:650}
+:is(#page-operations,#ops-inline) p,:is(#page-operations,#ops-inline) small{color:var(--o-sub);font-size:13px;line-height:1.65}
+:is(#page-operations,#ops-inline) small{display:block;overflow-wrap:anywhere}
+:is(#page-operations,#ops-inline) .ops-title,:is(#page-operations,#ops-inline) .ops-line{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+:is(#page-operations,#ops-inline) .ops-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--o-sub);border-radius:15px;padding:4px 10px;background:#ebefec}
+:is(#page-operations,#ops-inline) .ops-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+:is(#page-operations,#ops-inline) [data-tone=ok]{color:#096945;background:#e5f4ea}
+:is(#page-operations,#ops-inline) [data-tone=warn]{background:#fff4e2;color:#864910}
+:is(#page-operations,#ops-inline) .ops-box{background:white;border:1px solid var(--o-line);border-radius:14px;margin-top:15px;padding:20px 22px;overflow:hidden}
+:is(#page-operations,#ops-inline) .ops-picker{display:grid;grid-template-columns:minmax(160px,1fr) minmax(280px,2.6fr) auto;align-items:end;gap:15px}
+:is(#page-operations,#ops-inline) label{display:grid;gap:6px;font-size:13px;color:#355046;font-weight:550;min-width:0;margin:0}
+:is(#page-operations,#ops-inline) :is(select,input,button){border-radius:7px;border:1px solid #cad8d1;background:white;color:var(--o-text);font:400 14px/1.4 var(--font);padding:8px 11px;min-height:39px;box-shadow:none;max-width:100%}
+:is(#page-operations,#ops-inline) :is(select,input){min-width:0;width:100%;text-overflow:ellipsis}
+:is(#page-operations,#ops-inline) button{cursor:pointer;font-weight:600;white-space:nowrap}
+:is(#page-operations,#ops-inline) :is(button,select,input):focus-visible,.ops-jump:focus-visible{outline:3px solid #68bda2;outline-offset:2px}
+:is(#page-operations,#ops-inline) button:hover:not(:disabled){background:#edf7f1;border-color:#82b5a0}
+:is(#page-operations,#ops-inline) .ops-primary{background:var(--o-green);border-color:var(--o-green);color:white;padding-inline:18px}
+:is(#page-operations,#ops-inline) .ops-primary:hover:not(:disabled){background:#08513f}
+:is(#page-operations,#ops-inline) #ops-notice{margin-top:14px;border-radius:7px;padding:9px 12px;overflow-wrap:anywhere}
+:is(#page-operations,#ops-inline) #ops-notice[data-tone=""]{background:#f5f7f5}
+:is(#page-operations,#ops-inline) button:disabled,:is(#page-operations,#ops-inline) [inert]{opacity:.55;cursor:default}
+:is(#page-operations,#ops-inline) .ops-meta{margin:18px 0 0;border-top:1px solid var(--o-line);padding:15px 0 4px}
+:is(#page-operations,#ops-inline) .ops-meta strong{font-size:16px;overflow-wrap:anywhere}
+:is(#page-operations,#ops-inline) .ops-summary{display:grid;grid-template-columns:1fr 1fr 1.6fr .7fr;padding:13px 0;background:var(--o-mist);border-radius:9px;margin-top:13px}
+:is(#page-operations,#ops-inline) .ops-summary>div{padding:0 18px;border-left:1px solid var(--o-line)}
+:is(#page-operations,#ops-inline) .ops-summary>div:first-child{border:0}
+:is(#page-operations,#ops-inline) .ops-summary b{font-size:17px;line-height:1.6;font-variant-numeric:tabular-nums}
+:is(#page-operations,#ops-inline) .ops-actions{display:flex;gap:7px;overflow:auto;padding:12px 3px 16px;margin:0 -3px}
+:is(#page-operations,#ops-inline) .ops-actions button{padding:7px 14px;background:white;font-weight:500;min-height:35px}
+:is(#page-operations,#ops-inline) .ops-actions button[aria-pressed=true]{background:#e3f2ed;border-color:#178165;color:#075c47;font-weight:650}
+:is(#page-operations,#ops-inline) .ops-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:35px;padding-top:16px;border-top:1px solid var(--o-line);align-items:start}
 #ops-form{min-width:0;padding:3px 0}
 #ops-form label{margin-top:12px}
 #ops-check{padding:18px 21px;background:#f8faf9;border:1px solid var(--o-line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
@@ -605,21 +605,106 @@ body.aba-active :is(.calendar,.review-filters label[for="filter-time"],#hd-start
 #ops-check .ops-diff b{font-size:19px;color:#749284}
 #ops-check .ops-diff div:last-child strong{color:var(--o-green)}
 #ops-check #ops-error{color:#905010;min-height:24px}
-#page-operations #ops-check p{margin-top:5px}
+:is(#page-operations,#ops-inline) #ops-check p{margin-top:5px}
 #ops-check .ops-primary{margin:8px 0;width:100%}
-#page-operations .ops-empty{padding:18px 0}
-#page-operations .ops-scroll{overflow:auto;margin-top:14px}
-#page-operations table{border-collapse:collapse;font-size:13px;table-layout:auto;min-width:840px;width:100%;margin:0}
-#page-operations :is(th,td){border:0;border-bottom:1px solid #e6ede9;text-align:left;vertical-align:top;white-space:normal;padding:10px 12px;overflow-wrap:anywhere;position:static}
-#page-operations th{background:var(--o-mist);color:var(--o-sub);font-size:13px}
-#page-operations td:first-child{white-space:nowrap}
-#page-operations td:nth-child(2),#page-operations td:nth-child(3){max-width:280px}
-#page-operations td:last-child{width:183px;font-size:12px}
-#page-operations .ops-scroll small{font-size:12px;margin-top:3px}
+:is(#page-operations,#ops-inline) .ops-empty{padding:18px 0}
+:is(#page-operations,#ops-inline) .ops-scroll{overflow:auto;margin-top:14px}
+:is(#page-operations,#ops-inline) table{border-collapse:collapse;font-size:13px;table-layout:auto;min-width:840px;width:100%;margin:0}
+:is(#page-operations,#ops-inline) :is(th,td){border:0;border-bottom:1px solid #e6ede9;text-align:left;vertical-align:top;white-space:normal;padding:10px 12px;overflow-wrap:anywhere;position:static}
+:is(#page-operations,#ops-inline) th{background:var(--o-mist);color:var(--o-sub);font-size:13px}
+:is(#page-operations,#ops-inline) td:first-child{white-space:nowrap}
+:is(#page-operations,#ops-inline) td:nth-child(2),:is(#page-operations,#ops-inline) td:nth-child(3){max-width:280px}
+:is(#page-operations,#ops-inline) td:last-child{width:183px;font-size:12px}
+:is(#page-operations,#ops-inline) .ops-scroll small{font-size:12px;margin-top:3px}
 #page-advisor .ops-jump,#review-placements .ops-jump,#opt-modal .ops-jump{background:#edf6f2;border:1px solid #cee4db;color:#096649;font:550 13px/1.45 var(--font);padding:4px 8px;border-radius:6px;margin:3px 0 3px 6px;cursor:pointer;display:inline-block}
 #page-advisor .ops-jump:hover,#review-placements .ops-jump:hover,#opt-modal .ops-jump:hover{background:#daeee6}
-@media(max-width:880px){#page-operations .ops-picker,#page-operations .ops-grid{grid-template-columns:1fr;gap:14px}#page-operations .ops-meta .ops-summary{grid-template-columns:1fr 1fr;gap:12px 0}#page-operations .ops-summary>div{border-left:0;padding-inline:12px}#page-operations .ops-box{padding:15px}#page-operations .ops-actions{flex-wrap:wrap}#page-operations .ops-actions button{font-size:13px;padding:6px 9px}#page-operations .ops-summary b{font-size:15px}#ops-check{padding:13px}}
-@media print{#page-operations .ops-primary,.ops-jump{display:none!important}}
+@media(max-width:880px){:is(#page-operations,#ops-inline) .ops-picker,:is(#page-operations,#ops-inline) .ops-grid{grid-template-columns:1fr;gap:14px}:is(#page-operations,#ops-inline) .ops-meta .ops-summary{grid-template-columns:1fr 1fr;gap:12px 0}:is(#page-operations,#ops-inline) .ops-summary>div{border-left:0;padding-inline:12px}:is(#page-operations,#ops-inline) .ops-box{padding:15px}:is(#page-operations,#ops-inline) .ops-actions{flex-wrap:wrap}:is(#page-operations,#ops-inline) .ops-actions button{font-size:13px;padding:6px 9px}:is(#page-operations,#ops-inline) .ops-summary b{font-size:15px}#ops-check{padding:13px}}
+@media print{:is(#page-operations,#ops-inline) .ops-primary,.ops-jump{display:none!important}}
+
+
+#review-placements .mci-wrap{container-type:inline-size;scroll-padding-top:50px}
+#review-placements .mci-campaign.mci-current-edit>:is(th,td){background:#e8f5ee;border-color:#c7dfd5}
+#review-placements .mci-current-edit [data-inline-ops]{color:white;background:#106a52;border-color:#106a52}
+#review-placements .mci-op-row>td{position:static;white-space:normal;text-align:left;padding:0;background:#f4f9f6;border-block-end:1px solid #afd3c6}
+#review-placements .mci-fast{font:550 12.5px/1.4 var(--font);color:#0e6b52;background:#fff;border:1px solid #c8dfd7;border-radius:5px;cursor:pointer;margin:2px 0 2px 5px;padding:3px 7px}
+#review-placements .mci-fast:hover,#review-placements .mci-fast:focus-visible{background:#e2f3eb;border-color:#5ea691}
+#review-placements .mci-quick{display:inline-flex;flex-wrap:wrap;margin-inline-start:5px}
+#review-placements .mci-quick .mci-fast{font-size:12px}
+#review-placements .mci-fast-value{display:inline-flex;gap:5px;align-items:center;border:none;border-radius:5px;padding:4px 5px;cursor:pointer;font:inherit;color:#1a493b;background:transparent}
+#review-placements .mci-fast-value:hover{background:#e7f4ed}
+#review-placements .mci-fast-value svg{width:13px;height:13px;stroke:#468170;fill:none;stroke-width:1.55}
+#review-placements .mci-fresh{display:block;font-size:11px;color:#1c7057;line-height:1.5;font-weight:500}
+#review-placements .mci-campaign .mc-budget-cell{padding-right:4px}
+#review-placements .mci-bid-info .mci-fast{margin-left:5px}
+#review-placements .mci-bid-info .mci-quick{align-items:center;flex-wrap:wrap}
+#review-placements .mci-bid-info{flex-wrap:wrap}
+#review-placements .mci-bid-info [data-bid-reload]{margin-left:auto}
+#review-placements .mci-inputcell .mci-field input{width:53px}
+#review-placements .mci-child-table :is(td,th){padding-inline:6px}
+#ops-inline{position:sticky;left:0;width:min(1180px,calc(100vw - 100px));width:100cqw;max-width:100%;box-sizing:border-box;background:#fcfefd;padding:13px 17px 11px;border-left:3px solid #20876a;scroll-margin:48px 0;white-space:normal;overflow-wrap:anywhere}
+#ops-inline .dock-info,#ops-inline .dock-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-width:0}
+#ops-inline .dock-info{font-size:12px;color:var(--o-sub);flex:1 1 450px}
+#ops-inline .dock-info strong{font-size:15px;color:var(--o-text)}
+#ops-inline .dock-tools button,#ops-inline #ops-refresh{min-height:29px;padding:4px 9px;font-size:12.5px}
+#ops-inline #ops-notice{margin-top:8px;padding:5px 9px;font-size:12.5px}
+#ops-inline .ops-meta{margin:0;padding:0;border:none}
+#ops-inline .ops-meta .ops-line strong{font-size:14px}
+#ops-inline .ops-meta .ops-line{margin-top:5px}
+#ops-inline .ops-meta .ops-line small{font-size:12px}
+#ops-inline .ops-summary{margin-top:7px;padding:7px 3px}
+#ops-inline .ops-summary>div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-inline:12px}
+#ops-inline .ops-summary b{font-size:14px}
+#ops-inline .ops-actions{flex-wrap:wrap;padding:10px 3px;gap:6px}
+#ops-inline .ops-actions button{font-size:13px;min-height:32px;padding:5px 10px}
+#ops-inline .ops-grid{grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);padding-top:10px;gap:18px}
+#ops-inline #ops-form label{margin-top:6px}
+#ops-inline #ops-form :is(select,input){min-height:35px;padding:6px 9px}
+#ops-inline #ops-form,#ops-inline #ops-scope,#ops-inline #ops-values,#ops-inline #ops-entities{display:contents}
+#ops-inline .ops-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(320px,1.6fr);grid-template-rows:auto;align-items:start;grid-auto-flow:row}
+#ops-inline .ops-grid h3{font-size:14px}
+#ops-inline #ops-form h3{grid-column:1/3}
+#ops-inline #ops-check{grid-column:3;grid-row:1/5;padding:12px 15px}
+#ops-inline #ops-check .ops-diff{margin:6px 0;gap:8px;padding:6px 10px}
+#ops-inline #ops-check .ops-diff strong{font-size:15px}
+#ops-inline #ops-check p,#ops-inline #ops-check small{font-size:12px;line-height:1.5}
+#ops-inline #ops-check p:empty,#ops-inline #ops-check small:empty{display:none}
+#ops-inline #ops-check #ops-error{min-height:0}
+#ops-inline #ops-check .ops-primary{padding:6px 12px;min-height:34px}
+#ops-inline #ops-form label:has(#ops-entity,#ops-word,#ops-strategy){grid-column:1/3}
+#ops-inline .dock-records{margin-top:9px;color:#446b5f;font-size:12.5px;text-align:left}
+#ops-inline .dock-records summary{font-weight:550;cursor:pointer;display:list-item}
+#ops-inline .dock-records[open] summary{margin-bottom:6px}
+#ops-inline .ops-scroll :is(td,th){white-space:normal;position:static}
+@container(max-width:830px){
+ #ops-inline{padding:10px 12px}
+ #ops-inline .ops-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px}
+ #ops-inline #ops-check{grid-column:1/3;grid-row:auto;margin-top:8px}
+ #ops-inline .ops-meta .ops-summary{grid-template-columns:1fr 1fr;gap:4px}
+ #ops-inline .ops-summary>div{border:0}
+}
+@container(max-width:490px){
+ #ops-inline .ops-grid{grid-template-columns:minmax(0,1fr)}
+ #ops-inline #ops-form h3,#ops-inline #ops-check,#ops-inline #ops-form label{grid-column:1!important}
+ #ops-inline .ops-actions button{flex:1 0 auto}
+ #ops-inline .ops-summary>div{align-items:flex-start;flex-direction:column;gap:1px}
+}
+@media print{#review-placements :is(.mci-op-row,.mci-fast,.mci-fast-value svg){display:none!important}}
+
+</style>
+
+<style id="mc-portfolio-picker-css">
+.review-filters :is(#operator-filter-label,#product-filter-label,#portfolio-filter-label){grid-template-columns:minmax(0,1fr)}
+.review-filters :is(#filter-operator,#filter-product,#portfolio-filter){min-width:0;text-overflow:ellipsis}
+.review-filters #portfolio-filter:disabled{opacity:1;background:#f4f7f5;color:#61746e;cursor:not-allowed}
+.review-filters #portfolio-filter-label[data-selected="true"] #portfolio-filter{border-color:#29836a;color:#0f5745;background-color:#f2faf6}
+@media(min-width:701px){
+  .review-filters #operator-filter-label{width:130px}
+  .review-filters #product-filter-label{width:clamp(178px,17.5vw,250px);min-width:0}
+  .review-filters #portfolio-filter-label{width:clamp(168px,15vw,220px)}
+}
+@media(min-width:701px) and (max-width:1299px){
+  .review-filters{gap:10px;padding-inline:14px}
+}
 </style>
 </head>
 <body>
@@ -637,6 +722,7 @@ body.aba-active :is(.calendar,.review-filters label[for="filter-time"],#hd-start
   <div class="review-filters">
     <label id="operator-filter-label" for="filter-operator">运营人员<select id="filter-operator"></select></label>
     <label id="product-filter-label" for="filter-product">产品<select id="filter-product"></select></label>
+    <label id="portfolio-filter-label" for="portfolio-filter">广告组合<select id="portfolio-filter" disabled><option value="">请先选择产品</option></select></label>
     <label for="filter-time">统计日期<select id="filter-time"></select></label>
     <label for="filter-week" hidden>选择周<select id="filter-week"></select></label>
     <button type="button" id="hd-start" class="outline" hidden>选择广告加入草稿</button>
@@ -3787,6 +3873,30 @@ function syncHourlyLink(view,path){
   link.search=params.toString();
 }
 
+
+function syncPortfolioPicker(path){
+  const label=document.getElementById('portfolio-filter-label');
+  const select=document.getElementById('portfolio-filter');
+  label.hidden=reviewPage==='pair'||reviewPage==='aba';
+  const product=path.product;
+  const portfolios=product?mcSourceChildren(product.id).filter(n=>n.kind==='portfolio'):[];
+  const scope=path.portfolio?.id||'';
+  const empty=!product?'请先选择产品':!portfolios.length?'暂无广告组合':'全部广告组合';
+  const title=n=>String(n.label||'').trim()||(n.portfolioId?'广告组合 '+n.portfolioId:'未分配广告组合');
+  const labels=new Map();
+  for(const n of portfolios)labels.set(title(n),(labels.get(title(n))||0)+1);
+  const options=portfolios.map(n=>{
+    const name=title(n);
+    const id=labels.get(name)>1?' · '+(n.portfolioId||'未分配'):'';
+    const filtered=mcProjectedIds!==null&&!(hierarchyChildren.get(n.id)?.length);
+    return [n.id,name+id+(filtered?'（无匹配活动）':'')];
+  });
+  setFilterOptions(select,[['',empty],...options],scope);
+  select.disabled=!portfolios.length;
+  select.title=select.selectedOptions[0]?.text||empty;
+  label.dataset.selected=String(Boolean(scope));
+}
+
 function syncReviewWorkspace(view){
   document.body.classList.toggle('aba-active',reviewPage==='aba');
   const path=scopeAncestors(view);
@@ -3797,6 +3907,7 @@ function syncReviewWorkspace(view){
   const items=products.map(n=>[n.id,n.label]);
   setFilterOptions(document.getElementById('filter-operator'),[['','全部运营'],...ops],path.operator?.id||'');
   setFilterOptions(document.getElementById('filter-product'),[['','全部产品'],...items],path.product?.id||'');
+  syncPortfolioPicker(path);
   document.getElementById('filter-time').value=String(state.selection);
   const draftStart=document.getElementById('hd-start');
   const draftLabels={portfolio:'选择广告加入草稿',campaign:'选择广告组加入草稿',adgroup:'选择投放加入草稿'};
@@ -3894,6 +4005,16 @@ function initReviewWorkspace(){
     const path=scopeAncestors(currentView());
     route(event.target.value||path.operator?.id||path.store.id);
   });
+
+  byId('portfolio-filter').addEventListener('change',event=>{
+    const path=scopeAncestors(currentView()), product=path.product;
+    if(!product)return;
+    const id=event.target.value;
+    if(!id){route(product.id);return;}
+    const node=hierarchyById.get(id);
+    if(node?.kind==='portfolio'&&node.parent===product.id)route(node.id);
+    else syncPortfolioPicker(path);
+  });
   byId('review-dataset')?.addEventListener('click',()=>{
     const view=currentView();
     if(view.demo){route(demoReturnId);return;}
@@ -3956,7 +4077,8 @@ function demoPlacementRows(campaign){
   return rows;
 }
 function placementScope(view,period){
-  const campaigns=(view.kind==='campaign'?[view]:(hierarchyChildren.get(view.id)||[])).filter(c=>view.demo||mcCampaignAllowed(c.campaignId));
+  const direct=hierarchyChildren.get(view.id)||[];
+  const campaigns=(view.kind==='campaign'?[view]:view.kind==='product'?direct.flatMap(p=>hierarchyChildren.get(p.id)||[]):direct).filter(c=>c.kind==='campaign'&&(view.demo||mcCampaignAllowed(c.campaignId)));
   const campaignIds=new Set(campaigns.map(c=>c.campaignId));
   const dateSet=new Set(period.map(row=>row.day));
   const source=view.demo?campaigns.flatMap(demoPlacementRows):placementState.rows;
@@ -7273,20 +7395,35 @@ function initializeHierarchyDraftSelection(){
 const mcBudget = (()=>{
   const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
   const clock=new Intl.DateTimeFormat('zh-CN',{timeZone:'America/Los_Angeles',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  let data=null, busy=false, error=false, next=0, started=false;
+  let data=null, busy=false, error=false, loginError=false, next=0, started=false;
   const ok=c=>Number.isSafeInteger(c)&&c>=0;
   const old=()=>data?.at&&Date.now()-Date.parse(data.at)>130*60000;
   function note(){
+    if(loginError)return (data?.at?'预算更新于美西 '+clock.format(new Date(data.at))+' · 保留上次数据。':'')+'请重新登录后读取预算。';
     if(!data?.at)return error?'预算读取失败，稍后自动重试':data?'预算等待首次同步':'正在加载每日预算…';
     return '预算更新于美西 '+clock.format(new Date(data.at))+(error?' · 读取失败，保留上次数据':old()?' · 同步延迟':' · 每 2 小时更新');
   }
   function stamp(){
     return `<span data-mc-budget-time class="${error||old()?'mc-late':''}">${note()}</span>`;
   }
+  // A synced budget may predate an individual verified edit. Do not show an
+  // effective (rule-adjusted) budget as current until a new snapshot arrives.
+  const latest=new Map();
+  function verified(cid,cents){
+    if(!ok(cents))return;
+    latest.set(String(cid),{at:new Date().toISOString(),dailyBudgetC:cents});
+    paint();
+  }
+  function budgetFor(cid){
+    const recent=latest.get(cid);
+    if(recent&&(!data?.at||Date.parse(data.at)<Date.parse(recent.at)))return recent;
+    if(recent)latest.delete(cid);
+    return data?.budgets?.[cid];
+  }
   function inner(id){
-    const b=data?.budgets?.[id],c=b?.dailyBudgetC,e=b?.effectiveBudgetC;
+    const b=budgetFor(id),c=b?.dailyBudgetC,e=b?.effectiveBudgetC;
     const base=ok(c)?usd.format(c/100):error&&!data?'读取失败':!data?'加载中…':data.at?'未返回':'待同步';
-    const extra=ok(e)&&e!==c?`<small>生效 ${usd.format(e/100)}</small>`:'';
+    const extra=b?.at?`<small>本次核实 · ${clock.format(new Date(b.at))}</small>`:ok(e)&&e!==c?`<small>生效 ${usd.format(e/100)}</small>`:'';
     return `<span class="mc-budget-values" title="整场活动的当前日预算 · ${note()}"><strong${ok(c)?'':' class="mc-missing"'}>${base}</strong>${extra}</span>`;
   }
   function html(id){
@@ -7294,8 +7431,8 @@ const mcBudget = (()=>{
     return /^[1-9]\d{0,29}$/.test(id)?`<span class="mc-budget" data-mc-budget="${id}">${inner(id)}</span>`:'—';
   }
   function columns(id){
-    const b=data?.budgets?.[id],money=c=>ok(c)?(c/100).toFixed(2):'';
-    return [money(b?.dailyBudgetC),money(b?.effectiveBudgetC),data?.at||''];
+    const b=budgetFor(id),money=c=>ok(c)?(c/100).toFixed(2):'';
+    return [money(b?.dailyBudgetC),money(b?.effectiveBudgetC),b?.at||data?.at||''];
   }
   function paint(){
     for(const el of document.querySelectorAll('[data-mc-budget]'))el.innerHTML=inner(el.dataset.mcBudget);
@@ -7310,8 +7447,8 @@ const mcBudget = (()=>{
       const r=await window.MCAdsShared.budgets();
       if(!r?.budgets||typeof r.budgets!=='object'||Array.isArray(r.budgets)||
          (r.at===null?Object.keys(r.budgets).length||data?.at:!Number.isFinite(Date.parse(r.at))||Date.parse(r.at)>Date.now()+120000||data?.at&&Date.parse(r.at)<Date.parse(data.at)))throw Error();
-      data=r;error=false;
-    }catch{error=true;}
+      data=r;error=false;loginError=false;
+    }catch(e){error=true;loginError=/登录/.test(e?.message||'');}
     finally{busy=false;next=Date.now()+(error||!data?.at?60000:300000);paint();}
   }
   function init(){
@@ -7321,7 +7458,7 @@ const mcBudget = (()=>{
     document.addEventListener('visibilitychange',()=>check());
     window.addEventListener('focus',()=>check());
   }
-  return {html,stamp,columns,init};
+  return {html,stamp,columns,init,verified};
 })();
 
 
@@ -7337,7 +7474,7 @@ const mcInlineAds = (()=>{
   const saved=new Map(), campaignOrders=new Map();
   const storeName=key=>'mc-ads:review:inline-v1:'+feed.week+':'+key;
   const root=()=>document.getElementById('review-placements');
-  const canUse=view=>!view.demo && ['portfolio','campaign','adgroup'].includes(view.kind);
+  const canUse=view=>!view.demo && ['product','portfolio','campaign','adgroup'].includes(view.kind);
   function valid(raw,kind){
     const s=String(raw??'').trim();
     const validText=kind==='placement'?/^\d+$/.test(s):/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(s);
@@ -7478,7 +7615,7 @@ const mcInlineAds = (()=>{
       key==='name'?row.term:placementSortValue(row,key));
     const table=detail.querySelector('.mci-terms-table');
     table.innerHTML=placementSortHead(scope,termHeadings,placementSortKeys)+'<tbody>'+rows.map(row=>
-      '<tr><th scope="row">'+h(row.term)+'</th>'+placementDetailCells(row)+'</tr>').join('')+'</tbody>';
+      '<tr><th scope="row">'+h(row.term)+termButtons(target,row)+'</th>'+placementDetailCells(row)+'</tr>').join('')+'</tbody>';
   }
 
   function refreshOpenTermTables() {
@@ -7596,7 +7733,7 @@ const mcInlineAds = (()=>{
     const dateLink=isPlacement&&r.dates.length?'<details class="mci-dates" data-inline-disclosure="'+h(r.id)+'"><summary>按日期查看</summary>'+
       '<div>'+placementDateTable(r.dates,r.label,paint)+'</div></details>':'';
     return '<tr class="mci-record"><th scope="row">'+(r.editable?mark('data-mark',r.id,'选择'+label)+' ':'')+rowName(r)+'</th>'+
-      placementDetailCells(r.sum)+(r.editable?'<td class="mci-current" data-bid-key="'+h(r.kind==='placement'?r.slot:String(r.group)+'/'+String(r.objectId))+'">读取中…</td>':'<td>—</td>')+'<td class="mci-inputcell">'+field+'</td></tr>'+
+      placementDetailCells(r.sum)+(r.editable?'<td class="mci-current" data-bid-key="'+h(r.kind==='placement'?r.slot:String(r.group)+'/'+String(r.objectId))+'">读取中…</td>':'<td>—</td>')+'<td class="mci-inputcell">'+field+rowButtons(r)+'</td></tr>'+
       (dateLink?'<tr class="mci-date-row"><td colspan="12">'+dateLink+'</td></tr>':'')+
       (r.terms?.size?'<tr class="mci-terms-row"><td colspan="12">'+termDisclosure(r)+'</td></tr>':'');
   }
@@ -7611,7 +7748,7 @@ const mcInlineAds = (()=>{
     return Array.from(groups,([gid,items])=>{
       const groupNode=gid&&(hierarchyChildren.get(c.campaign.id)||[]).find(n=>String(n.adGroupId)===gid);
       const groupLabel=groupNode?hierarchyLink(groupNode.id,items[0].groupLabel,'hier-name'):h(items[0].groupLabel);
-      const groupTitle=gid?'<div class="mci-group">广告组 · '+groupLabel+' <small>ID '+h(gid)+'</small></div>':'';
+      const groupTitle=gid?'<div class="mci-group">广告组 · '+groupLabel+' <small>ID '+h(gid)+'</small>'+groupButtons(c,gid)+'</div>':'';
       const scope='inline-detail:'+mode+':'+c.id+':'+gid;
       mcLevelSort.onRender(scope,paint);
       const original=items.slice();
@@ -7629,14 +7766,107 @@ const mcInlineAds = (()=>{
       ],[...placementSortKeys,null,'edited'])+'<tbody>'+ranked.map(r=>childRow(r,c)).join('')+'</tbody></table>';
     }).join('');
   }
+
+  function fast(cid,action,title,options={}){
+    const values={...options,cid,action};
+    return `<button type="button" class="mci-fast" ${Object.entries(values).map(([k,v])=>`data-fast-${k}="${h(v)}"`).join(' ')}>${title}</button>`;
+  }
+  function termButtons(r,row){
+    
+    if(!row.term)return '';
+    const attrs={row:r.id,term:row.term};
+    return `<span class="mci-quick">${r.kind==='keyword'?fast(r.campaign,'add_keyword','加词',attrs):''}${fast(r.campaign,'negative','否词',attrs)}</span>`;
+  }
+  function rowButtons(r){
+    if(!r.editable)return '';
+    const a={row:r.id};
+    return r.kind==='placement'?fast(r.campaign,'placement','调整',a):
+       `${fast(r.campaign,'bid','调价',a)}${fast(r.campaign,'state','启停',a)}`;
+  }
+  function groupButtons(c,gid){
+    if(!gid)return '';
+    const a={group:gid};
+    return `<span class="mci-quick">${fast(c.id,'state','组启停',a)}${fast(c.id,'bid','默认竞价',a)}${mode==='keyword'?fast(c.id,'add_keyword','加词',a):''}${fast(c.id,'negative','否词',a)}</span>`;
+  }
+  function openInTable(b){
+    const d=b.dataset, cid=d.inlineOps||d.fastCid;
+    const c=context?.campaigns.get(cid);
+    if(!c||!mcCampaignAllowed(cid)||currentView().id!==context.view.id)return;
+    if(d.inlineOps){mcOps.dockPanel(cid,c.campaign.label,null,root());return;}
+    const category=d.fastAction, intent={campaign:cid,category};
+    if(d.fastRow){
+      const r=context.rows.get(d.fastRow);
+      if(!r||r.campaign!==cid||!r.editable)return;
+      if(d.fastTerm!==undefined){
+        const term=r.terms?.get(d.fastTerm)?.term;
+        if(!term||!['add_keyword','negative'].includes(category))return;
+        intent.word=term;intent.group=r.group;
+      }else{
+        if(r.kind==='placement')intent.slot=r.slot;
+        else Object.assign(intent,{level:r.kind==='keyword'?'keyword':'target',group:r.group,entity:String(r.objectId)});
+        if(['bid','placement'].includes(category)&&inputs.has(r.id)){
+          const raw=inputs.get(r.id);
+          if(raw?.trim())intent.amount=valid(raw,r.kind)??raw;
+        }
+      }
+    }else if(d.fastGroup){
+      if(!c.children.some(r=>r.group===d.fastGroup))return;
+      intent.group=d.fastGroup;
+      if(['state','bid'].includes(category))intent.level='group';
+    }
+    mcOps.dockPanel(cid,c.campaign.label,intent,root());
+  }
+
+
+  const acks=new Map();
+  const shortStrategies={LEGACY_FOR_SALES:'只降低',AUTO_FOR_SALES:'提高和降低',MANUAL:'固定竞价'};
+  function editValue(cid,kind,title,body){
+    return `<button type="button" class="mci-fast-value" data-fast-action="${kind}" data-fast-cid="${h(cid)}" title="${title}" aria-label="${title} · ${h(cid)}"><span>${body}</span><svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 16l1-4 10-10 3 3-10 10zM11 4l3 3"/></svg></button>`;
+  }
+  function showAcknowledgments(){
+    const host=root();
+    if(!host||!context)return;
+    for(const el of host.querySelectorAll('[data-mci-verified]')){
+      const cid=el.dataset.mciVerified, record=acks.get(cid);
+      if(!record)continue;
+      el.className='mci-fresh';el.textContent=record.label;
+      const cell=el.closest('tr')?.querySelector('[data-fast-action="strategy"] span');
+      if(cell&&record.strategy)cell.textContent=record.strategy+'（核实）';
+    }
+  }
+  function ack(cid,a,item){
+    // Only called after the worker has read the value back from Amazon.
+    const k=a.kind, label=k==='strategy'?shortStrategies[a.value]:k==='budget'?'预算 '+money(a.value):
+      k.endsWith('_state')?(a.value==='ENABLED'?'已启用':'已暂停'):
+      k==='negative'?'已加否词':k==='add_keyword'?'已加词':Object.hasOwn(placementLabels,k)?a.value+'%':money(a.value);
+    const prior=acks.get(cid);
+    acks.set(cid,{strategy:k==='strategy'?shortStrategies[a.value]:prior?.strategy,
+      label:`${document.documentElement.hasAttribute('data-opt-offline')?'模拟':'已核实'} · ${bidDate.format(new Date())} · ${a.group||k==='negative'||Object.hasOwn(placementLabels,k)?String(item).slice(0,55)+' · ':''}${label}`});
+    if(k==='budget')mcBudget.verified(cid,a.value);
+    const type=Object.hasOwn(placementLabels,k)?'placement':k==='keyword_bid'?'keyword':k==='target_bid'?'product':null;
+    if(type){
+      const rowId=idOf(type,cid,a.group,type==='placement'?k:a.entity);
+      const val=inputs.get(rowId);
+      if(val!=null&&valid(val,type)===valid(type==='placement'?a.value:a.value/100,type)){
+        inputs.delete(rowId);selected.delete(rowId);
+        for(const el of root()?.querySelectorAll('[data-edit]')||[])if(el.dataset.edit===rowId)el.value='';
+        if(context&&root()?.querySelector('#inline-selected-count')){dismiss();syncChecks();}
+      }
+      const key=type+'/'+cid;
+      bidCache.delete(key);
+      if(context&&currentReviewPage()==='effects'&&mode===type&&expanded.has(cid)&&context.campaigns.has(cid))void startBidRead(cid,type,true);
+    }
+    showAcknowledgments();
+  }
+
   function campaignBlock(c){
     const hasOpen=expanded.has(c.id),s=c.sum;
     const status=!s&&window.mcAdsInventory?.isEnabled(c.id)
       ? '<div class="mc-inventory-status">当前已开启 · 所选日期无广告位记录</div>' : '';
-    const link=context.view.kind==='portfolio'?hierarchyLink(c.campaign.id,c.campaign.label,'hier-name'):h(c.campaign.label);
+    const link=['product','portfolio'].includes(context.view.kind)?hierarchyLink(c.campaign.id,c.campaign.label,'hier-name'):h(c.campaign.label);
     return '<tr class="mci-campaign"><th scope="row">'+mark('data-mci-campaign',c.id,'选择'+c.campaign.label+'下的全部可调行')+
-      ' <button data-expand="'+h(c.id)+'" type="button" aria-expanded="'+hasOpen+'" aria-label="'+h((hasOpen?'收起':'展开')+c.campaign.label)+'">'+(hasOpen?'▾':'▸')+'</button> '+link+status+'<button type="button" class="ops-jump" data-open-ops="'+h(c.id)+'">调整</button></th>'+
-      '<td>'+mcInventoryUI.typeLabel(c.id)+'</td><td>'+h(c.strategy||'—')+'</td><td class="mc-budget-cell">'+budgetHTML(c.id)+'</td>'+placementAmountCells(s)+(s?'<td>'+placementAcos(s)+'</td><td>'+pct(s.clicks,s.impressions)+'</td><td>'+pct(s.adOrders,s.clicks)+'</td><td>'+roas(s)+'</td>':'<td>—</td>'.repeat(4))+'</tr>'+
+      ' <button data-expand="'+h(c.id)+'" type="button" aria-expanded="'+hasOpen+'" aria-label="'+h((hasOpen?'收起':'展开')+c.campaign.label)+'">'+(hasOpen?'▾':'▸')+'</button> '+link+status+'<button type="button" class="ops-jump" aria-expanded="false" data-inline-ops="'+h(c.id)+'">调整</button><span data-mci-verified="'+h(c.id)+'"></span></th>'+
+      '<td>'+mcInventoryUI.typeLabel(c.id)+'</td><td>'+editValue(c.id,'strategy','调整竞价方式',h(c.strategy||'—'))+'</td><td class="mc-budget-cell">'+editValue(c.id,'budget','调整每日预算',budgetHTML(c.id))+'</td>'+placementAmountCells(s)+(s?'<td>'+placementAcos(s)+'</td><td>'+pct(s.clicks,s.impressions)+'</td><td>'+pct(s.adOrders,s.clicks)+'</td><td>'+roas(s)+'</td>':'<td>—</td>'.repeat(4))+'</tr>'+
       (hasOpen?'<tr class="mci-children" data-bid-campaign="'+h(c.id)+'" data-bid-kind="'+mode+'"><td colspan="11">'+bidHeader(c.id)+detail(c)+'</td></tr>':'');
   }
   function selectedRows(){return Array.from(selected,id=>context.rows.get(id)).filter(Boolean);}
@@ -7644,11 +7874,11 @@ const mcInlineAds = (()=>{
     return '<div class="mci-tools"><span>已选 <b id="inline-selected-count">0</b> 项</span><button type="button" class="hier-action" id="inline-clear">清除选择</button>'+
       '<label>统一设为 <span class="mci-field"><input id="inline-bulk-input" aria-label="批量目标值" type="text" autocomplete="off" inputmode="'+(mode==='placement'?'numeric':'decimal')+
       '" value="'+h(bulk)+'" placeholder="数值"><span>'+(mode==='placement'?'%':'USD')+'</span></span></label><button type="button" class="hier-action" id="inline-bulk-set">填入所选行</button>'+
-      '<button type="button" class="mci-primary" id="inline-review-open">核对调整</button></div>';
+      '<button type="button" class="mci-primary" id="inline-review-open">核对本地草稿</button></div>';
   }
   function preview(){
     return '<div id="inline-preview"'+(pending.length?'':' hidden')+'><div class="mci-preview-head"><b>核对 '+pending.length+' 项本地调整</b><button class="hier-action" id="inline-cancel-preview" type="button">返回修改</button>'+
-      '<button class="mci-primary" id="inline-confirm-local" type="button">确认本地调整</button></div><div class="mci-preview-list">'+pending.map(({r,value})=>'<p><b>'+h(r.label)+'</b> · '+h(context.campaigns.get(r.campaign).campaign.label)+
+      '<button class="mci-primary" id="inline-confirm-local" type="button">保存本地草稿</button></div><div class="mci-preview-list">'+pending.map(({r,value})=>'<p><b>'+h(r.label)+'</b> · '+h(context.campaigns.get(r.campaign).campaign.label)+
       (r.group?' · '+h(r.groupLabel):'')+' <strong>'+displayValue(value)+'</strong></p>').join('')+'</div></div>';
   }
   function paint(){
@@ -7666,14 +7896,16 @@ const mcInlineAds = (()=>{
     const coverage=context.reported+' / '+ranked.length+' 个活动有广告位记录 · 报告覆盖 '+context.daysCovered+' / '+context.period.length+' 天';
     const openDisclosures=new Set([...host.querySelectorAll('details[data-inline-disclosure][open]')].map(d=>d.dataset.inlineDisclosure));
     const scrollLeft=host.querySelector('.mci-wrap')?.scrollLeft??0;
+    const scrollTop=host.querySelector('.mci-wrap')?.scrollTop??0;
     host.innerHTML=diagnosisSection(title,coverage+' · '+dateRange(context.period),modesHtml+
-      '<p class="table-note">'+note+suffix+' 展开后读取竞价和加价。每日预算为整场活动的当前设置。此处批量核对只保存本地草稿，点活动名称旁的「调整」进入广告操作。</p><p class="table-note">'+mcBudget.stamp()+'</p>'+batchControls()+
+      '<p class="table-note">'+note+suffix+' 点活动旁「调整」在本行操作，也可点预算、策略或明细行的按钮。批量编辑只保存本地草稿。</p><p class="table-note">'+mcBudget.stamp()+'</p>'+batchControls()+
       '<p id="inline-message" role="status" '+(notice?'':'hidden')+'>'+h(notice)+'</p>'+preview()+(rows?table:noRows));
     for(const detail of host.querySelectorAll('details[data-inline-disclosure]')){
       if(openDisclosures.has(detail.dataset.inlineDisclosure))detail.open=true;
     }
     const wrap=host.querySelector('.mci-wrap');
-    if(wrap)wrap.scrollLeft=scrollLeft;
+    mcOps.reconnect(host);showAcknowledgments();
+    if(wrap){wrap.scrollLeft=scrollLeft;wrap.scrollTop=scrollTop;}
     refreshOpenTermTables();
     syncChecks();
     refreshExpandedBids();
@@ -7725,6 +7957,8 @@ const mcInlineAds = (()=>{
   function onClick(event){
     if(!canUse(currentView())||!context)return;
     const button=event.target.closest('button');if(!button)return;
+    if(button.closest('#ops-inline'))return;
+    if(button.matches('[data-inline-ops],[data-fast-action]')){openInTable(button);return;}
     if(button.matches('[data-bid-reload]')){
       const cid=button.dataset.bidReload;
       if(context.campaigns.has(cid)&&expanded.has(cid)) startBidRead(cid,mode,true);
@@ -7784,7 +8018,7 @@ const mcInlineAds = (()=>{
     if(!bound){const host=root();host.addEventListener('toggle',openTermTable,true);host.addEventListener('click',onClick);host.addEventListener('change',changeMark);host.addEventListener('input',edit);bound=true;}
     paint();return true;
   }
-  return {render,canUse,budgetHTML};
+  return {render,canUse,budgetHTML,ack};
 })();
 
 const days=reportWeek.dates.map((date,index)=>({day:16+index,salesC:null,orders:null}));
@@ -8308,7 +8542,9 @@ const mcOptBid = (() => {
 
 const mcOps = (()=>{
   'use strict';
-  const root=document.getElementById('page-operations'), h=hierarchyText, el=k=>document.getElementById('ops-'+k);
+  const home=document.getElementById('page-operations');
+  let root=home;
+  const h=hierarchyText, el=k=>document.getElementById('ops-'+k);
   const demo=document.documentElement.hasAttribute('data-opt-offline');
   const api=window.MCAdsOps;
   const money=v=>Number.isSafeInteger(v)?'$'+(v/100).toFixed(2):'未返回';
@@ -8348,7 +8584,7 @@ const mcOps = (()=>{
   }
   function history(){
     if(!el('history'))return;
-    const rows=(access?.jobs||[]).filter(j=>j.kind==='change'||j.state==='failed');
+    const rows=(access?.jobs||[]).filter(j=>(!dock||j.campaign===chosen)&&(j.kind==='change'||j.state==='failed'));
     el('history').innerHTML=rows.length?`<div class="ops-scroll"><table><thead><tr><th>美西时间</th><th>广告活动</th><th>调整内容</th><th>处理结果</th><th>记录编号</th></tr></thead><tbody>${rows.map(j=>{
       const a=j.action, names=[a?.group&&'组 '+a.group,a?.entity&&'对象 '+a.entity].filter(Boolean).join(' · ');
       return `<tr><td>${nowPT(j.at)}</td><td>${h(items.find(x=>x.id===j.campaign)?.name||ACTUAL_PACK.campaigns?.[j.campaign]?.[1]||'活动')}<small>${h(j.campaign)}</small></td><td>${h(changeLabel(a))}<small>${h(names)}</small></td><td><span class="ops-pill" data-tone="${j.state==='succeeded'?'ok':'warn'}">${h(j.reason==='RECONCILED'?'已人工核对':jobs[j.state]||'待核对')}</span><small>${h(reasons[j.reason]||j.reason||'')}</small></td><td><code>${h(j.id)}</code></td></tr>`;
@@ -8373,6 +8609,7 @@ const mcOps = (()=>{
     for(const k of ['search','campaign','refresh'])if(el(k))el(k).disabled=locked;
     if(el('read'))el('read').disabled=locked||!ready();
     if(el('work'))el('work').inert=locked;
+    if(dock)root.querySelector('[data-run=close]').disabled=loading;
   }
   function header(){
     const info=el('status');
@@ -8398,12 +8635,117 @@ const mcOps = (()=>{
       access=null;clearSettings();el('status').textContent='暂未连接';notice(api?e.message||'状态读取失败。':'请先更新看板的全部网页文件。','warn');controls();
     }finally{if(token===epoch)historyBusy=false;}
   }
+
+  // One editor, one confirmation channel. A campaign row owns its editor until its scope changes.
+  let dock=null, seed=null;
+  const signature=view=>JSON.stringify([view.id,mcFilterCriteria,selectedDays(days).map(d=>d.day)]);
+  function detach(){
+    if(!dock)return;
+    const {toggle,row}=dock;
+    toggle?.setAttribute('aria-expanded','false');
+    if(toggle)toggle.textContent='调整';
+    toggle?.closest('tr')?.classList.remove('mci-current-edit');
+    row.remove();dock=null;seed=null;root=home;
+  }
+  function keep(view,page){
+    if(dock && (page!=='effects'||view.demo||signature(view)!==scope||!mcCampaignAllowed(chosen)))hide();
+    if(!dock&&page!=='operations'&&visible)hide();
+  }
+  function reconnect(host){
+    if(!dock)return;
+    const toggle=Array.from(host.querySelectorAll('[data-inline-ops]')).find(t=>t.dataset.inlineOps===chosen);
+    if(!toggle||currentReviewPage()!=='effects'||signature(currentView())!==scope||!mcCampaignAllowed(chosen)){
+      hide();return;
+    }
+    const parent=toggle.closest('tr');
+    dock.toggle=toggle;
+    toggle.setAttribute('aria-expanded','true');
+    toggle.textContent='收起调整';
+    parent.classList.add('mci-current-edit');
+    if(parent.nextElementSibling!==dock.row)parent.after(dock.row);
+  }
+  function scrollDock(){
+    if(!dock)return;
+    const panel=root.closest('.mci-wrap');
+    if(!panel)return;
+    panel.scrollLeft=0;
+    const tr=dock.toggle.closest('tr');
+    if(tr?.getBoundingClientRect&&panel.getBoundingClientRect){
+      const add=tr.getBoundingClientRect().top-panel.getBoundingClientRect().top-(panel.querySelector('thead')?.offsetHeight||45)-3;
+      panel.scrollTop+=add;
+    }
+    panel.scrollIntoView?.({block:'nearest',inline:'nearest'});
+  }
+  function collapse(){
+    if(!dock||loading)return;
+    const t=dock.toggle;
+    hide();t?.focus?.({preventScroll:true});
+    t?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+  }
+  function dockPanel(cid,label,shortcut,host){
+    const view=currentView();
+    if(view?.demo||currentReviewPage()!=='effects'||!idOK(cid)||!mcCampaignAllowed(cid)||!mcCampaignsUnder(view).includes(cid))return;
+    if(loading){scrollDock();return;}
+    if(dock&&cid===chosen&&scope===signature(view)){
+      if(!shortcut)return collapse();
+      seed=shortcut;
+      if(snap()&&Date.now()<until)applySeed();
+      else if(!reading&&ready())void inspect();
+      else if(!reading)void status(epoch,true);
+      scrollDock();return;
+    }
+    hide();
+    home.innerHTML='';
+    const row=document.createElement('tr');
+    row.className='mci-op-row';
+    row.innerHTML='<td colspan="11"><div id="ops-inline" role="region" aria-label="当前活动的广告操作"></div></td>';
+    root=row.querySelector('#ops-inline');
+    bindEditor(root);
+    next='';chosen=cid;items=[{id:cid,name:label}];visible=true;scope=signature(view);
+    term='';currentNotice='';tone='';access=null;
+    preferredGroup=String(scopeAncestors(view).adgroup?.adGroupId||'');
+    dock={row,toggle:null};seed=shortcut;category=shortcut?.category||'state';
+    root.innerHTML=`<header class="ops-line dock-header">
+        <div class="dock-info"><span class="ops-pill" id="ops-status" role="status">核对中</span>
+        <strong>${h(label)}</strong><span>活动 ID ${h(cid)}</span></div>
+        <div class="dock-tools"><button id="ops-read" type="button" data-run="read" disabled>读取当前设置</button>
+        <button type="button" data-run="close" aria-label="收起当前活动调整">收起</button></div></header>
+      <p id="ops-notice" role="status" hidden></p><div id="ops-work"></div>
+      <details class="dock-records"><summary>该活动的个人操作记录</summary>
+      <button id="ops-refresh" type="button" data-run="refresh">刷新状态</button><div id="ops-history"></div></details>`;
+    reconnect(host);if(!dock)return;
+    header();scrollDock();void status(epoch,true);
+  }
+  function selectCategory(k){
+    category=k;
+    for(const b of root.querySelectorAll('[data-category]'))b.setAttribute('aria-pressed',String(b.dataset.category===k));
+    fields();
+  }
+  function applySeed(){
+    if(!dock||!seed||!snap())return;
+    const t=seed;seed=null;
+    const s=snap();
+    const mismatch=()=>{el('work').innerHTML='';clearSettings();notice('最新设置中找不到这条投放，未带入任何数值。请刷新报表并核实广告组与投放编号。','warn');};
+    if(t.campaign!==s.campaign||!Object.hasOwn(actions,t.category))return mismatch();
+    if(t.group&&!s.groups.some(g=>g.id===t.group))return mismatch();
+    if(t.entity&&!(t.level==='target'?s.targets:s.keywords).some(r=>r.id===t.entity&&r.group===t.group))return mismatch();
+    selectCategory(t.category);
+    if(t.level){el('level').value=t.level;if(val('level')!==t.level)return mismatch();branches();}
+    if(t.group){el('group').value=t.group;if(val('group')!==t.group)return mismatch();entities();}
+    if(t.entity){el('entity').value=t.entity;if(val('entity')!==t.entity)return mismatch();inputs();}
+    if(t.slot){el('slot').value=t.slot;if(val('slot')!==t.slot)return mismatch();inputs();}
+    if(t.word&&el('word'))el('word').value=t.word;
+    if(t.amount!=null&&el('amount'))el('amount').value=t.amount;
+    preview();
+  }
+
   function hide(){
-    visible=false;epoch++;scope='';historyBusy=false;reading=false;loading=false;access=null;clearSettings();
+    visible=false;epoch++;scope='';historyBusy=false;reading=false;loading=false;access=null;clearSettings();detach();
   }
   function show(view){
     if(view.demo){hide();root.innerHTML='<div class="ops-box ops-empty">完整层级样例不能调整广告，请返回真实数据。</div>';return;}
-    const sig=JSON.stringify([view.id,mcFilterCriteria,selectedDays(days).map(d=>d.day)]);
+    if(dock)hide();
+    const sig=signature(view);
     if(visible&&scope===sig&&!next)return;
     hide();visible=true;scope=sig;
     const id=next;next='';chosen='';term='';currentNotice='';tone='';
@@ -8602,7 +8944,7 @@ const mcOps = (()=>{
       if(!Number.isFinite(until)||until<=Date.now())throw Error('读取记录过期，请检查电脑时间后重新读取。');
       timer=setTimeout(()=>{if(token===epoch&&snap()){preview();notice('原设置已过期，请重新读取。','warn');}},until-Date.now()+100);
       notice(demo?'示例数据可自由试调。确认后的修改仅在本次页面内保留。':'已读取整场活动。核对活动编号后选择一项操作，原设置约 5 分钟有效。',demo?'':'ok');
-      settings();
+      settings();applySeed();
     }catch(e){if(token===epoch){clearSettings();notice(e.message||'读取失败。','warn');}}
     finally{if(token===epoch){reading=false;controls();if(snap())preview();}}
   }
@@ -8622,7 +8964,8 @@ const mcOps = (()=>{
       if(token!==epoch)return;
       if(result.state==='succeeded'){
         const success=demo?'模拟修改成功':'亚马逊已回读核实';
-        notice(`${success} · ${changeLabel(a)}。${demo?'仅此操作页生效。':a.kind==='budget'?'看板预算列将在下一轮两小时同步后更新。':''} 继续操作请重新读取。`,'ok');
+        try{if(typeof mcInlineAds!=='undefined')mcInlineAds.ack(cid,a,proposal.item);if(dock)scrollDock();}catch{ /* A rendering issue cannot change a verified receipt. */ }
+        notice(`${success} · ${changeLabel(a)}。${demo?'刷新演示页将还原。':a.kind==='budget'?'预算报表仍按两小时同步。':''} 继续操作请重新读取。`,'ok');
       }else notice(failure(result)+' 记录 '+id,'warn');
     }catch(e){
       if(token!==epoch)return;
@@ -8635,14 +8978,15 @@ const mcOps = (()=>{
       }
     }
   }
-  root.addEventListener('input',e=>{
+  function bindEditor(container){
+  container.addEventListener('input',e=>{
     if(loading||reading)return;
     if(e.target.id==='ops-search'){
       term=e.target.value;clearSettings();pickList();
       if(access?.allowed&&access.online)notice('请核对选中的广告活动并读取当前设置。');
     }else if(snap())preview();
   });
-  root.addEventListener('change',e=>{
+  container.addEventListener('change',e=>{
     if(loading||reading)return;
     const id=e.target.id;
     if(id==='ops-campaign'){
@@ -8656,9 +9000,11 @@ const mcOps = (()=>{
     else if(id==='ops-entity'||id==='ops-slot')inputs();
     else preview();
   });
-  root.addEventListener('click',e=>{
+  container.addEventListener('click',e=>{
     const b=e.target.closest('button');
-    if(!b||b.disabled||loading||reading)return;
+    if(!b||b.disabled||loading)return;
+    if(b.dataset.run==='close')return collapse();
+    if(reading)return;
     if(b.dataset.run==='read')return inspect();
     if(b.dataset.run==='refresh'){
       if(!currentNotice||!snap()&&tone!=='ok')notice('');
@@ -8666,11 +9012,11 @@ const mcOps = (()=>{
     }
     if(b.dataset.run==='submit')return submit();
     if(b.dataset.category&&Object.hasOwn(actions,b.dataset.category)&&snap()){
-      category=b.dataset.category;
-      for(const ctl of root.querySelectorAll('[data-category]'))ctl.setAttribute('aria-pressed',String(ctl===b));
-      fields();
+      seed=null;selectCategory(b.dataset.category);
     }
   });
+  }
+  bindEditor(home);
   document.addEventListener('click',e=>{
     const btn=e.target.closest?.('button[data-open-ops]');
     if(!btn||btn.disabled||currentView()?.demo)return;
@@ -8680,7 +9026,7 @@ const mcOps = (()=>{
   });
 
 
-  return {show,hide,jump};
+  return {show,hide,jump,keep,dockPanel,reconnect};
 })();
 
 
@@ -9414,7 +9760,7 @@ function render(){
   }
   const page=currentReviewPage();
   if(page!=='advisor')mcOptPanel.hide();
-  if(page!=='operations')mcOps.hide();
+  mcOps.keep(view,page);
   if(page!=='aba')mcAbaPanel.hide();
   if(page==='periodcompare'){mcPeriodPane.show(view);return;}
   mcPeriodPane.hide();
